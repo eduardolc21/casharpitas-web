@@ -27,6 +27,7 @@
 - Logo Perro Bravo en SVG redibujado (DEMO): fase 2.
 - En las páginas de muestra las fuentes vienen de Google Fonts; en la fase 2 van en woff2 a `public/fonts/` con su licencia OFL.
 - Dirección de Moyobamba: `TODO: confirmar` (en el pie).
+- Fase 2: la foto del hero de A (IMG 17) muestra «ESENCIA AMAZÓNICA» en las camisas (marca de terceros). Reencuadrar o cambiar de foto (observación del Líder).
 
 ## 5. Qué necesito de quién
 - **Eduardo (puerta 1):** elegir A o B (o A con elementos de B).
