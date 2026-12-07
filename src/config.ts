@@ -40,3 +40,15 @@ export const ADDRESS = {
   country: 'PE',
   confirmed: false,
 } as const;
+
+/**
+ * Horario de atención. DEMO: dato simulado (docs/datos-demo.md §6), reemplazar antes de casharpitas.com.
+ * Formato pensado para el pie, Contacto y el JSON-LD (OpeningHoursSpecification).
+ * Los textos visibles ("Lunes a sábado, 8:00–18:00") los pone A1 en src/i18n/.
+ */
+export const HOURS = {
+  days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  opens: '08:00',
+  closes: '18:00',
+  demo: true, // DEMO
+} as const;
