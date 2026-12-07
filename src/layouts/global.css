@@ -3,17 +3,29 @@
  * los define A3 en src/styles/tokens.css; cuando exista, se importa aquí debajo de Tailwind.
  */
 @import 'tailwindcss';
-/* @import '../styles/tokens.css'; ← TODO: activar cuando A3 entregue los tokens */
+@import '../styles/tokens.css';
 
 @layer base {
   html {
+    background: var(--paleta-crema);
+    color: var(--paleta-cafe);
+    font-family: var(--familia-texto);
+    font-size: 100%;
+    line-height: var(--interlinea-texto);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
   }
+
+  [id] {
+    scroll-margin-top: calc(var(--alto-header) + 1rem);
+  }
+
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid var(--paleta-foco);
     outline-offset: 3px;
   }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -23,5 +35,149 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  .wrap {
+    width: min(100% - 2 * var(--margen-lateral), var(--ancho-max));
+    margin-inline: auto;
+  }
+
+  .tipo-titular {
+    font-family: var(--familia-display);
+    font-stretch: var(--ancho-condensado);
+    font-variation-settings: 'wdth' 62;
+    font-weight: var(--peso-display);
+    text-transform: uppercase;
+    line-height: var(--interlinea-display);
+    letter-spacing: var(--tracking-display);
+  }
+
+  .tipo-acento {
+    font-family: var(--familia-acento);
+    font-style: italic;
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: var(--tracking-acento);
+    font-variation-settings: normal;
+  }
+
+  .tipo-marca {
+    font-family: var(--familia-display);
+    font-stretch: var(--ancho-extendido);
+    font-variation-settings: 'wdth' 125;
+    font-weight: var(--peso-black);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-marca);
+  }
+
+  .tipo-semi {
+    font-family: var(--familia-display);
+    font-stretch: var(--ancho-semi);
+    font-variation-settings: 'wdth' 75;
+    font-weight: var(--peso-display);
+  }
+
+  .tipo-mono {
+    font-family: var(--familia-mono);
+    font-stretch: var(--ancho-mono);
+    font-variation-settings: 'wdth' 87.5;
+    font-size: var(--texto-mono);
+    line-height: var(--interlinea-mono);
+    letter-spacing: var(--tracking-mono);
+    text-transform: uppercase;
+  }
+
+  .btn-ui {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.72rem 1.35rem;
+    border-radius: var(--radio-pildora);
+    border: 2px solid transparent;
+    font-family: var(--familia-texto);
+    font-stretch: var(--ancho-normal);
+    font-variation-settings: 'wdth' 100;
+    font-weight: var(--peso-bold);
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    letter-spacing: var(--tracking-boton);
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform var(--duracion-media) var(--curva-rebote),
+      background-color var(--duracion-instantanea) var(--curva-salida),
+      border-color var(--duracion-instantanea) var(--curva-salida),
+      color var(--duracion-instantanea) var(--curva-salida);
+  }
+
+  .btn-ui:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .btn-ui:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .btn-ui:disabled,
+  .btn-ui[aria-disabled='true'] {
+    opacity: var(--opacidad-desactivado);
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-primario {
+    background: var(--paleta-cafe);
+    border-color: var(--paleta-cafe);
+    color: var(--paleta-crema);
+  }
+
+  .btn-secundario {
+    background: transparent;
+    border-color: var(--paleta-cafe);
+    color: var(--paleta-cafe);
+  }
+
+  .btn-secundario:hover:not(:disabled) {
+    background: var(--paleta-cafe);
+    color: var(--paleta-crema);
+  }
+
+  .btn-claro {
+    background: var(--paleta-crema);
+    border-color: var(--paleta-crema);
+    color: var(--paleta-cafe);
+  }
+
+  .btn-claro-borde {
+    background: transparent;
+    border-color: var(--paleta-crema);
+    color: var(--paleta-crema);
+  }
+
+  .btn-claro-borde:hover:not(:disabled) {
+    background: var(--paleta-crema);
+    color: var(--paleta-cafe);
+  }
+
+  .btn-whatsapp {
+    background: var(--paleta-verde);
+    border-color: var(--paleta-verde);
+    color: var(--paleta-blanco);
+  }
+
+  .btn-whatsapp:hover:not(:disabled) {
+    background: #1c5340;
+    border-color: #1c5340;
+  }
+
+  /* Carrusel horizontal nativo sin barra intrusiva */
+  .carrusel-x {
+    scrollbar-width: thin;
+    scrollbar-color: var(--paleta-linea) transparent;
   }
 }

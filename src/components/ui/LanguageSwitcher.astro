@@ -1,5 +1,8 @@
 ---
-/** Selector de idioma: enlaces a la misma página en cada idioma (no un <select>, para que funcione sin JS). */
+/**
+ * Selector de idioma ES | EN (dos enlaces visibles, nunca un <select>).
+ * Lleva a la página equivalente en el otro idioma y conserva el ancla si existe.
+ */
 import { HTML_LANG, LOCALES, type Locale } from '../../config';
 import { getDict } from '../../i18n';
 
@@ -7,23 +10,31 @@ interface Props {
   lang: Locale;
   /** URL absoluta de esta página en cada idioma (la calcula BaseLayout). */
   hrefs: Record<Locale, string>;
+  class?: string;
 }
 
-const { lang, hrefs } = Astro.props;
+const { lang, hrefs, class: className = '' } = Astro.props;
 
 const { idioma } = getDict(lang).ui;
 const names: Record<Locale, string> = { es: idioma.es, en: idioma.en };
-const navLabel = idioma.etiqueta;
 const toPath = (href: string) => new URL(href).pathname;
 ---
 
-<nav aria-label={navLabel}>
-  <ul class="flex gap-1 text-sm">
+<nav aria-label={idioma.etiqueta} class:list={['inline-flex items-center', className]}>
+  <ul class="tipo-mono flex items-center gap-0.5">
     {
-      LOCALES.map((l) => (
-        <li>
+      LOCALES.map((l, idx) => (
+        <li class="inline-flex items-center">
+          {idx > 0 && (
+            <span aria-hidden="true" class="opacity-40 select-none px-0.5">
+              |
+            </span>
+          )}
           {l === lang ? (
-            <span aria-current="true" class="rounded px-2 py-1 font-semibold">
+            <span
+              aria-current="true"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[34px] px-1.5 font-bold underline decoration-2 underline-offset-4"
+            >
               <span aria-hidden="true">{l.toUpperCase()}</span>
               <span class="sr-only">{names[l]}</span>
             </span>
@@ -32,7 +43,8 @@ const toPath = (href: string) => new URL(href).pathname;
               href={toPath(hrefs[l])}
               hreflang={HTML_LANG[l]}
               lang={HTML_LANG[l]}
-              class="rounded px-2 py-1 underline-offset-4 hover:underline"
+              data-lang-switch
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[34px] px-1.5 opacity-75 hover:opacity-100 underline-offset-4 hover:underline transition-opacity"
             >
               <span aria-hidden="true">{l.toUpperCase()}</span>
               <span class="sr-only">{names[l]}</span>

@@ -67,6 +67,8 @@ const cursos = defineCollection({
     checkDemo(
       z.object({
         ...base,
+        /** Bajada corta (1 línea) bajo el H1 de la ficha del curso. */
+        tagline: z.string().optional(),
         /** Nombre oficial del programa ("Q Arabica Grader", "Barista Skills"), aparte de `title`. */
         program: z.string(),
         certifier: z.enum(['SCA', 'CQI', 'propio']),

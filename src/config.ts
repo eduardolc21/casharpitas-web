@@ -52,3 +52,34 @@ export const HOURS = {
   closes: '18:00',
   demo: true, // DEMO
 } as const;
+
+/**
+ * Envío del formulario de contacto / laboratorio:
+ * - En la vista previa estática (GitHub Pages): configurar PUBLIC_FORM_ENDPOINT con Web3Forms o Formspree.
+ *   TODO: activar endpoint real cuando el cliente indique el correo/clave del servicio.
+ * - Al migrar a Hostinger (casharpitas.com): apuntar FORM_ACTION a '/contacto.php'
+ *   (ver estructura documentada en src/components/ui/ContactForm.astro).
+ */
+export const FORM_ENDPOINT: string = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+
+/**
+ * Mapa de rutas espejo ES ↔ EN (docs/ux/mapa-del-sitio.md §2.5).
+ * Los slugs de fichas de cursos y ediciones se mantienen iguales, salvo a-medida ↔ custom.
+ */
+export const SECTION_PATHS = {
+  inicio: { es: '', en: '' },
+  escuela: { es: 'escuela', en: 'school' },
+  laboratorio: { es: 'laboratorio', en: 'lab' },
+  cafe: { es: 'cafe', en: 'coffee' },
+  nosotros: { es: 'nosotros', en: 'about' },
+  contacto: { es: 'contacto', en: 'contact' },
+  gracias: { es: 'contacto/gracias', en: 'contact/thanks' },
+  privacidad: { es: 'privacidad', en: 'privacy' },
+} as const;
+
+export type SectionKey = keyof typeof SECTION_PATHS;
+
+/** Formatea precio en céntimos PEN: 2500 → 'S/ 25.00'. */
+export function formatPricePen(priceCents: number): string {
+  return `S/ ${(priceCents / 100).toFixed(2)}`;
+}

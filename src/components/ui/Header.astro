@@ -1,0 +1,417 @@
+---
+/**
+ * Cabecera global (docs/ux/mapa-del-sitio.md §3–4, docs/ux/wireframes/sistema.md §A).
+ * - Escritorio (>=1024px): Logo | Escuela · Laboratorio · Café (Perro Bravo) · Nosotros · Contacto | ES|EN | [carrito oculto etapa 2] | WhatsApp
+ * - Tablet (768–1023px): Logo | Escuela · Laboratorio · Café | Menú | ES|EN | WhatsApp
+ * - Móvil (<768px): Logo | ES|EN | Menú (56 px); panel completo con las 3 puertas + Nosotros + Contacto + WhatsApp + trampa de foco.
+ * - Sobre hero con foto (`transparentHero`): logo claro y texto claro; al desplazarse, fondo crema sólido.
+ * - Se oculta al bajar y reaparece al subir (nunca bloquea el scroll ni se oculta si el foco o el menú están activos).
+ */
+import logoOscuro from '../../assets/logo/casharpitas.svg';
+import logoClaro from '../../assets/logo/casharpitas-claro.svg';
+import {
+  CONTACT_EMAIL,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  type Locale,
+  type SectionKey,
+} from '../../config';
+import { getDict } from '../../i18n';
+import { sectionUrl } from '../../lib/url';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  hrefs: Record<Locale, string>;
+  activeSection?: SectionKey;
+  whatsappMessage?: string;
+  transparentHero?: boolean;
+}
+
+const {
+  lang,
+  hrefs,
+  activeSection,
+  whatsappMessage,
+  transparentHero = false,
+} = Astro.props;
+
+const t = getDict(lang).ui;
+const waMessage = whatsappMessage ?? t.whatsapp.general;
+
+const navLinks: Array<{ key: SectionKey; label: string; sub?: string; primary?: boolean }> = [
+  { key: 'escuela', label: t.nav.escuela, primary: true },
+  { key: 'laboratorio', label: t.nav.laboratorio, primary: true },
+  { key: 'cafe', label: t.nav.cafe, sub: t.nav.cafeSub, primary: true },
+  { key: 'nosotros', label: t.nav.nosotros },
+  { key: 'contacto', label: t.nav.contacto },
+];
+
+const mobileDoors: Array<{ key: SectionKey; titulo: string; seccion: string }> = [
+  { key: 'escuela', titulo: t.puertas.aprender.titulo, seccion: t.nav.escuela },
+  { key: 'laboratorio', titulo: t.puertas.organizacion.titulo, seccion: t.nav.laboratorio },
+  {
+    key: 'cafe',
+    titulo: t.puertas.cafe.titulo,
+    seccion: `${t.nav.cafe} · ${t.nav.cafeSub}`,
+  },
+];
+---
+
+<header
+  id="site-header"
+  data-transparent-hero={transparentHero ? 'true' : 'false'}
+  data-scrolled="false"
+  class:list={[
+    'site-header fixed top-0 inset-x-0 z-[var(--z-header)] transition-all duration-[var(--duracion-media)] ease-salida',
+    transparentHero
+      ? 'text-crema bg-gradient-to-b from-cafe/70 via-cafe/35 to-transparent'
+      : 'bg-crema/95 text-cafe border-b border-linea backdrop-blur-sm',
+  ]}
+>
+  <div class="wrap flex items-center justify-between gap-3 h-[56px] lg:h-[72px]">
+    <!-- Logo (sin enlace "Inicio" aparte: el logo lleva al inicio del idioma) -->
+    <a
+      href={sectionUrl(lang, 'inicio')}
+      aria-label={t.a11y.inicio}
+      class="inline-flex items-center shrink-0 min-h-[44px] py-1 focus-visible:rounded-sm"
+    >
+      <img
+        src={logoOscuro.src}
+        alt={t.sitio.nombre}
+        width="44"
+        height="56"
+        class="logo-oscuro h-[44px] lg:h-[52px] w-auto"
+      />
+      <img
+        src={logoClaro.src}
+        alt={t.sitio.nombre}
+        width="44"
+        height="56"
+        class="logo-claro h-[44px] lg:h-[52px] w-auto hidden"
+      />
+    </a>
+
+    <!-- Navegación escritorio (5 enlaces) y tablet (3 puertas principales) -->
+    <nav aria-label={t.a11y.menuPrincipal} class="hidden md:flex items-center gap-1 lg:gap-6">
+      {
+        navLinks.map((item) => {
+          const isActive = activeSection === item.key;
+          return (
+            <a
+              href={sectionUrl(lang, item.key)}
+              aria-current={isActive ? 'page' : undefined}
+              class:list={[
+                'group relative inline-flex flex-col justify-center min-h-[44px] px-2.5 lg:px-1 py-1 text-[0.9375rem] font-semibold leading-tight transition-opacity hover:opacity-100',
+                !item.primary && 'hidden lg:inline-flex',
+                isActive ? 'opacity-100' : 'opacity-85',
+              ]}
+            >
+              <span class="relative">
+                {item.label}
+                <span
+                  aria-hidden="true"
+                  class:list={[
+                    'block h-[2px] mt-0.5 rounded-full bg-current transition-transform duration-200 origin-left',
+                    isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
+                  ]}
+                />
+              </span>
+              {item.sub && (
+                <span class="tipo-mono text-[0.625rem] leading-none opacity-80 mt-0.5">
+                  {item.sub}
+                </span>
+              )}
+            </a>
+          );
+        })
+      }
+    </nav>
+
+    <!-- Acciones a la derecha: ES|EN + ranura carrito oculta (etapa 2) + WhatsApp + botón Menú -->
+    <div class="flex items-center gap-1 sm:gap-2 lg:gap-3">
+      <LanguageSwitcher lang={lang} hrefs={hrefs} />
+
+      <!-- Espacio reservado y oculto para el carrito de la Etapa 2 (A7 · decisión Puerta 1) -->
+      <div data-slot="cart" hidden aria-hidden="true" class="hidden"></div>
+
+      <div class="hidden md:inline-flex">
+        <WhatsAppButton
+          lang={lang}
+          message={waMessage}
+          label={t.nav.whatsapp}
+          size="sm"
+        />
+      </div>
+
+      <button
+        id="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t.a11y.abrirMenu}
+        class="lg:hidden inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3 rounded-pildora border-2 border-current text-[0.8125rem] font-bold uppercase tracking-[var(--tracking-boton)] cursor-pointer transition-colors"
+      >
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          class="w-5 h-5"
+        >
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span class="hidden sm:inline">{t.nav.menu}</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Panel de menú móvil / tablet a pantalla completa -->
+<div
+  id="mobile-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label={t.a11y.menuPrincipal}
+  data-tema="oscuro"
+  hidden
+  class="fixed inset-0 z-[var(--z-menu)] bg-tema-fondo text-tema-texto overflow-y-auto"
+>
+  <div class="wrap flex flex-col min-h-dvh py-4 pb-8">
+    <div class="flex items-center justify-between gap-4 min-h-[56px]">
+      <a
+        href={sectionUrl(lang, 'inicio')}
+        aria-label={t.a11y.inicio}
+        class="inline-flex items-center min-h-[44px]"
+        data-menu-close
+      >
+        <img src={logoClaro.src} alt={t.sitio.nombre} width="44" height="56" class="h-[48px] w-auto" />
+      </a>
+      <button
+        id="menu-close"
+        type="button"
+        aria-label={t.a11y.cerrarMenu}
+        class="inline-flex items-center justify-center min-h-[48px] min-w-[48px] rounded-pildora border-2 border-crema/60 text-crema hover:bg-crema hover:text-cafe transition-colors cursor-pointer"
+      >
+        <svg
+          aria-hidden="true"
+          focusable="false"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          class="w-6 h-6"
+        >
+          <path d="M6 6l12 12M18 6 6 18" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 3 puertas en lenguaje del usuario -->
+    <nav aria-label={t.a11y.menuPrincipal} class="mt-6 flex-1 flex flex-col justify-between gap-6">
+      <div>
+        <ul class="divide-y divide-crema/20 border-y border-crema/20">
+          {
+            mobileDoors.map((door) => (
+              <li>
+                <a
+                  href={sectionUrl(lang, door.key)}
+                  aria-current={activeSection === door.key ? 'page' : undefined}
+                  data-menu-close
+                  class="flex items-center justify-between gap-4 py-4 min-h-[64px] group"
+                >
+                  <div>
+                    <span class="tipo-titular block text-[clamp(1.75rem,7vw,2.5rem)] text-crema group-hover:text-oro transition-colors">
+                      {door.titulo}
+                    </span>
+                    <span class="tipo-mono block text-crema/75 mt-1">{door.seccion}</span>
+                  </div>
+                  <span aria-hidden="true" class="text-2xl text-oro shrink-0">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+
+        <!-- Enlaces institucionales -->
+        <ul class="mt-4 divide-y divide-crema/15">
+          {
+            (['nosotros', 'contacto'] as const).map((key) => (
+              <li>
+                <a
+                  href={sectionUrl(lang, key)}
+                  aria-current={activeSection === key ? 'page' : undefined}
+                  data-menu-close
+                  class="flex items-center justify-between py-3.5 min-h-[48px] text-lg font-semibold text-crema/90 hover:text-oro transition-colors"
+                >
+                  <span>{t.nav[key]}</span>
+                  <span aria-hidden="true" class="text-crema/60">
+                    →
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- WhatsApp ancho + datos de contacto -->
+      <div class="pt-4 border-t border-crema/20 space-y-4">
+        <WhatsAppButton
+          lang={lang}
+          message={waMessage}
+          label={t.botones.whatsapp}
+          fullWidth={true}
+        />
+        <p class="tipo-mono text-center text-crema/80 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+          <a href={`mailto:${CONTACT_EMAIL}`} class="underline underline-offset-4 hover:text-oro">
+            {CONTACT_EMAIL}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="underline underline-offset-4 hover:text-oro"
+          >
+            @{INSTAGRAM_HANDLE}
+            <span class="sr-only"> {t.a11y.abreEnNuevaPestana}</span>
+          </a>
+        </p>
+      </div>
+    </nav>
+  </div>
+</div>
+
+<style>
+  .site-header[data-transparent-hero='true'][data-scrolled='false'] .logo-oscuro {
+    display: none;
+  }
+  .site-header[data-transparent-hero='true'][data-scrolled='false'] .logo-claro {
+    display: block;
+  }
+  .site-header[data-transparent-hero='true'][data-scrolled='true'] {
+    background: rgb(246 238 227 / 0.96);
+    color: var(--paleta-cafe);
+    border-bottom: 1px solid var(--paleta-linea);
+    backdrop-filter: blur(8px);
+  }
+  .site-header[data-hidden='true'] {
+    transform: translateY(-100%);
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const toggleBtn = document.getElementById('menu-toggle');
+  const closeBtn = document.getElementById('menu-close');
+  const menu = document.getElementById('mobile-menu');
+
+  // Conservar hash al cambiar de idioma
+  document.querySelectorAll<HTMLAnchorElement>('[data-lang-switch]').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (window.location.hash && !link.hash) {
+        link.href = `${link.pathname}${window.location.hash}`;
+      }
+    });
+  });
+
+  // Cabecera: fondo sólido al desplazarse y ocultar al bajar / mostrar al subir
+  if (header) {
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const updateHeader = () => {
+      const y = window.scrollY;
+      const isMenuOpen = menu && !menu.hidden;
+      const hasFocus = header.contains(document.activeElement);
+
+      header.dataset.scrolled = y > 36 ? 'true' : 'false';
+
+      if (isMenuOpen || hasFocus || y < 96) {
+        header.dataset.hidden = 'false';
+      } else if (y > lastY + 8) {
+        header.dataset.hidden = 'true';
+      } else if (y < lastY - 6) {
+        header.dataset.hidden = 'false';
+      }
+
+      lastY = y;
+      ticking = false;
+    };
+
+    updateHeader();
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (!ticking) {
+          window.requestAnimationFrame(updateHeader);
+          ticking = true;
+        }
+      },
+      { passive: true },
+    );
+  }
+
+  // Menú móvil accesible con trampa de foco y cierre por Esc
+  if (toggleBtn && closeBtn && menu) {
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    const openMenu = () => {
+      menu.hidden = false;
+      toggleBtn.setAttribute('aria-expanded', 'true');
+      document.documentElement.style.overflow = 'hidden';
+      if (header) header.dataset.hidden = 'false';
+      closeBtn.focus();
+    };
+
+    const closeMenu = (restoreFocus = true) => {
+      if (menu.hidden) return;
+      menu.hidden = true;
+      toggleBtn.setAttribute('aria-expanded', 'false');
+      document.documentElement.style.overflow = '';
+      if (restoreFocus) toggleBtn.focus();
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      if (menu.hidden) openMenu();
+      else closeMenu();
+    });
+
+    closeBtn.addEventListener('click', () => closeMenu(true));
+
+    menu.querySelectorAll('[data-menu-close]').forEach((el) => {
+      el.addEventListener('click', () => closeMenu(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (menu.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMenu(true);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = Array.from(menu.querySelectorAll<HTMLElement>(focusableSelector));
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+</script>

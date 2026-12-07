@@ -1,12 +1,27 @@
 ---
+import { getCollection } from 'astro:content';
+import HomePage from '../../components/ui/HomePage.astro';
+import { getDict } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import EnConstruccion from '../../components/ui/EnConstruccion.astro';
+import { sectionAlternates } from '../../lib/url';
+
+const pages = await getCollection('paginas', ({ data }) => data.key === 'inicio');
+const page = pages.find((p) => p.data.lang === 'en') ?? pages.find((p) => p.data.lang === 'es');
+const title = page?.data.title ?? 'Casharpitas · Coffee School and Lab from San Martín';
+const description =
+  page?.data.description ??
+  'Coffee school and lab in Moyobamba, San Martín, Peru: SCA and CQI courses, cupping and lot analysis, and Perro Bravo roasted coffee.';
+const t = getDict('en').ui;
 ---
 
 <BaseLayout
   lang="en"
-  title="Casharpitas"
-  description="Casharpitas, coffee school and lab from San Martín (Moyobamba, Peru). Site under construction."
+  title={title}
+  description={description}
+  alternates={sectionAlternates('inicio')}
+  activeSection="inicio"
+  headerWhatsappMessage={t.whatsapp.general}
+  transparentHero={true}
 >
-  <EnConstruccion lang="en" />
+  <HomePage lang="en" />
 </BaseLayout>

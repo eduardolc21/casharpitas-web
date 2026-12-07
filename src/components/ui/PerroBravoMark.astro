@@ -1,0 +1,27 @@
+---
+/**
+ * Isotipo Perro Bravo en SVG inline (DEMO redibujo de A3, reemplazo pendiente por vector original).
+ * Usa `currentColor` y `--perro-fondo` para adaptarse a cualquier banda de edición (docs/diseno/sistema.md §6).
+ */
+import perroSvg from '../../assets/logo/perro-bravo.svg?raw';
+
+interface Props {
+  class?: string;
+  decorative?: boolean;
+  label?: string;
+}
+
+const { class: className = 'w-10 h-auto', decorative = true, label = 'Perro Bravo' } = Astro.props;
+
+const cleanedSvg = perroSvg
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(
+    '<svg ',
+    decorative
+      ? '<svg aria-hidden="true" focusable="false" class="w-full h-full block" '
+      : `<svg role="img" aria-label="${label}" class="w-full h-full block" `,
+  )
+  .replace(/\srole="img"\saria-label="[^"]*"(?=\sviewBox)/, '');
+---
+
+<span class:list={['inline-block shrink-0', className]} set:html={cleanedSvg} />

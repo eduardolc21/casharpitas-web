@@ -1,0 +1,12 @@
+<!-- DEMO: redibujo provisional del logo Perro Bravo hecho por A3 a partir del PNG del catálogo (304×262). Reemplazar por el vector original cuando el cliente lo entregue. -->
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Perro Bravo" viewBox="0 0 608 524" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+  <rect x="60" y="69" width="488" height="429" rx="100" stroke-width="28"/>
+  <path d="M168 55 6 6l40 200h28v-37A100 100 0 0 1 160 69h8zM440 55 602 6l-40 200h-28v-37A100 100 0 0 0 448 69h-8z" fill="currentColor" stroke="none"/>
+  <path d="M128 185l124 53M480 185l-124 53" stroke-width="26"/>
+  <circle cx="201" cy="281" r="19" fill="currentColor" stroke="none"/>
+  <circle cx="408" cy="281" r="19" fill="currentColor" stroke="none"/>
+  <ellipse cx="304" cy="352" rx="58" ry="42" fill="currentColor" stroke="none"/>
+  <path d="M259 371c18-30 40 4 58-16s32-18 37-12" style="stroke:var(--perro-fondo,#fff)" stroke-width="10"/>
+  <path d="M304 394v16M198 437c44-28 166-30 212 0" stroke-width="22"/>
+  <path d="M236 434h42l-17 44z" style="fill:var(--perro-fondo,#fff)" stroke-width="10"/>
+</svg>

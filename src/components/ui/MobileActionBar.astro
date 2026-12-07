@@ -1,0 +1,81 @@
+---
+/**
+ * Barra de acción fija en móvil (docs/ux/wireframes/sistema.md §C).
+ * Uso previsto: fichas de curso, fichas de edición, Café y Laboratorio.
+ * - 64 px de alto + env(safe-area-inset-bottom).
+ * - Aparece tras el primer bloque y se oculta al llegar al pie (#site-footer).
+ * - No es un popup ni bloquea el contenido.
+ */
+import type { Locale } from '../../config';
+import Button from './Button.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  label: string;
+  whatsappMessage?: string;
+  href?: string;
+}
+
+const { lang, label, whatsappMessage, href } = Astro.props;
+---
+
+<aside
+  data-mobile-action-bar
+  aria-label={label}
+  class="mobile-action-bar md:hidden fixed bottom-0 inset-x-0 z-[var(--z-header)] bg-crema/95 backdrop-blur-sm border-t border-linea px-4 py-2.5 shadow-lg transition-transform duration-[var(--duracion-media)] ease-salida translate-y-full"
+>
+  <div class="max-w-lg mx-auto">
+    {
+      whatsappMessage ? (
+        <WhatsAppButton
+          lang={lang}
+          message={whatsappMessage}
+          label={label}
+          fullWidth={true}
+        />
+      ) : (
+        <Button href={href} variant="primario" fullWidth={true}>
+          {label}
+        </Button>
+      )
+    }
+  </div>
+</aside>
+
+<style>
+  .mobile-action-bar {
+    padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+  }
+  .mobile-action-bar[data-visible='true'] {
+    transform: translateY(0);
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-mobile-action-bar]');
+  const footer = document.getElementById('site-footer');
+
+  if (bar) {
+    let footerVisible = false;
+
+    const syncBar = () => {
+      const pastFirstBlock = window.scrollY > 320;
+      bar.dataset.visible = pastFirstBlock && !footerVisible ? 'true' : 'false';
+    };
+
+    if (footer && 'IntersectionObserver' in window) {
+      const obs = new IntersectionObserver(
+        (entries) => {
+          footerVisible = entries.some((e) => e.isIntersecting);
+          syncBar();
+        },
+        { threshold: 0.05 },
+      );
+      obs.observe(footer);
+    }
+
+    window.addEventListener('scroll', syncBar, { passive: true });
+    syncBar();
+  }
+</script>

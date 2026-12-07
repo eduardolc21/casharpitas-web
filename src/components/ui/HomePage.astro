@@ -1,0 +1,983 @@
+---
+/**
+ * Plantilla de Inicio (/es/ y /en/).
+ * Fiel a docs/ux/wireframes/inicio.md y docs/diseno/sistema.md (Dirección A «Etiqueta» + foto a sangre y alternancia papel/foto de B).
+ * - Un solo H1 (en el Hero).
+ * - Las 3 puertas visibles sin hacer scroll en 360×640 y 1440×900.
+ * - Manifiesto listo para integrar KineticText de A4 (`data-slot="kinetic-text"`).
+ * - Bloque Café con diagrama estático limpio listo para integrar ExplodedView de A4 (`data-slot="exploded-view"`).
+ * - Testimonios omitido mientras la lista real esté vacía (render condicional).
+ */
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+
+import bolsaFloral from '../../assets/bolsas/floral.png';
+import bolsaFunky from '../../assets/bolsas/funky.png';
+import bolsaMielesNegras from '../../assets/bolsas/mieles-negras.png';
+import bolsaOldTimes from '../../assets/bolsas/old-times.png';
+import bolsaRobusta from '../../assets/bolsas/robusta.png';
+
+import bandaB2bCampo from '../../assets/fotos/banda-b2b-campo.jpg';
+import heroCata from '../../assets/fotos/hero-cata.jpg';
+import heroCerezas from '../../assets/fotos/hero-cerezas.jpg';
+import heroSecado from '../../assets/fotos/hero-secado.jpg';
+import labProductores from '../../assets/fotos/laboratorio-productores.jpg';
+import nosotrosEquipo from '../../assets/fotos/nosotros-equipo.jpg';
+import rutaAMedida from '../../assets/fotos/ruta-a-tu-medida.jpg';
+import rutaBarra from '../../assets/fotos/ruta-barra.jpg';
+import rutaCata from '../../assets/fotos/ruta-cata.jpg';
+import rutaEmpieza from '../../assets/fotos/ruta-empieza-aqui.jpg';
+import rutaTuesteVerde from '../../assets/fotos/ruta-tueste-cafe-verde.jpg';
+
+import { formatPricePen, type Locale } from '../../config';
+import { fmt, getDict } from '../../i18n';
+import { editionUrl, sectionUrl } from '../../lib/url';
+import Button from './Button.astro';
+import CtaBand from './CtaBand.astro';
+import PerroBravoMark from './PerroBravoMark.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const b = dict.bloques.inicio;
+const rutasDict = dict.bloques.rutas;
+const metodoPasos = dict.bloques.laboratorio.metodo.pasos;
+
+// Colecciones con respaldo automático a ES mientras A1 termina las traducciones EN.
+const allCursos = await getCollection('cursos', ({ data }) => !data.draft);
+const cursosLang = allCursos.filter((c) => c.data.lang === lang);
+const cursos = (cursosLang.length ? cursosLang : allCursos.filter((c) => c.data.lang === 'es')).sort(
+  (a, c) => a.data.order - c.data.order,
+);
+
+const allCafes = await getCollection('cafes', ({ data }) => !data.draft);
+const cafesLang = allCafes.filter((c) => c.data.lang === lang);
+const cafes = (cafesLang.length ? cafesLang : allCafes.filter((c) => c.data.lang === 'es')).sort(
+  (a, c) => a.data.order - c.data.order,
+);
+
+const bagByKey: Record<string, ImageMetadata> = {
+  'old-times': bolsaOldTimes,
+  floral: bolsaFloral,
+  funky: bolsaFunky,
+  'mieles-negras': bolsaMielesNegras,
+  robusta: bolsaRobusta,
+};
+
+const heroSlides: Array<{ img: ImageMetadata; alt: string; position: string }> = [
+  {
+    img: heroSecado,
+    alt: b.hero.fotosAlt[0],
+    position: 'object-[center_42%]',
+  },
+  {
+    img: heroCata,
+    alt: b.hero.fotosAlt[1],
+    position: 'object-center',
+  },
+  {
+    img: heroCerezas,
+    alt: b.hero.fotosAlt[2],
+    position: 'object-center',
+  },
+];
+
+const doors = [
+  {
+    key: 'escuela' as const,
+    accent: 'border-l-[#B34B28] md:border-l-0 md:border-t-[#B34B28]',
+    ...t.puertas.aprender,
+  },
+  {
+    key: 'laboratorio' as const,
+    accent: 'border-l-[#23644D] md:border-l-0 md:border-t-[#23644D]',
+    ...t.puertas.organizacion,
+  },
+  {
+    key: 'cafe' as const,
+    accent: 'border-l-[#642D4D] md:border-l-0 md:border-t-[#642D4D]',
+    ...t.puertas.cafe,
+  },
+];
+
+type RouteKey = keyof typeof rutasDict;
+const routeOrder: Array<{
+  key: RouteKey;
+  num: string;
+  tema: string;
+  img: ImageMetadata;
+  fallbackAlt: string;
+}> = [
+  {
+    key: 'empieza-aqui',
+    num: '01',
+    tema: 'papel',
+    img: rutaEmpieza,
+    fallbackAlt: 'Aula de la escuela de café con alumnos y presentación de Barista Skills Foundation',
+  },
+  {
+    key: 'barra',
+    num: '02',
+    tema: 'old-times',
+    img: rutaBarra,
+    fallbackAlt: 'Alumna preparando café filtrado en V60 con tetera de cuello de ganso',
+  },
+  {
+    key: 'cata',
+    num: '03',
+    tema: 'floral',
+    img: rutaCata,
+    fallbackAlt: 'Equipo y alumnos catando café en la mesa de cata con tazas y muestras',
+  },
+  {
+    key: 'tueste-y-cafe-verde',
+    num: '04',
+    tema: 'funky',
+    img: rutaTuesteVerde,
+    fallbackAlt: 'Evaluación física de granos de café verde sobre la mesa de laboratorio',
+  },
+  {
+    key: 'a-tu-medida',
+    num: '05',
+    tema: 'mieles-negras',
+    img: rutaAMedida,
+    fallbackAlt: 'Taller práctico grupal de café con instructor en el aula de Moyobamba',
+  },
+];
+
+const labAnchor = lang === 'en' ? 'lets-talk' : 'hablemos';
+const nameAnchor = lang === 'en' ? 'the-name' : 'el-nombre';
+
+// Testimonios reales con permiso: vacío por ahora → la sección NO se renderiza (docs/ux/wireframes/inicio.md §8).
+const testimonials: Array<{ quote: string; author: string; role: string }> = [];
+
+/** Divide un texto para resaltar en Instrument Serif itálica una sola frase corta (docs/diseno/sistema.md §2). */
+function splitAccent(text: string, targets: string[]): [string, string, string] {
+  for (const target of targets) {
+    const idx = text.toLowerCase().indexOf(target.toLowerCase());
+    if (idx !== -1) {
+      return [text.slice(0, idx), text.slice(idx, idx + target.length), text.slice(idx + target.length)];
+    }
+  }
+  return [text, '', ''];
+}
+
+const [heroPre, heroAccent, heroPost] = splitAccent(b.hero.h1, ['de la finca', 'from farm']);
+const [lemaPre, lemaAccent, lemaPost] = splitAccent(b.presentacion.lema, ['más acción,', 'more action,']);
+const [escPre, escAccent, escPost] = splitAccent(b.escuela.titulo, ['sin salir', 'without leaving']);
+const [labPre, labAccent, labPost] = splitAccent(b.laboratorio.titulo, ['de vuelta a la finca', 'back to the farm']);
+const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:', 'One origin:']);
+---
+
+<!-- ═══════════════════ 1. HERO + 3 PUERTAS ═══════════════════ -->
+<section
+  aria-label={t.sitio.nombre}
+  data-tema="oscuro"
+  class="hero-inicio relative min-h-[calc(100svh-1.25rem)] lg:min-h-[calc(100svh-2.5rem)] flex flex-col justify-end overflow-hidden bg-cafe text-crema pt-[68px] lg:pt-[88px] pb-4 sm:pb-6 lg:pb-8"
+>
+  <!-- Carrusel de 3 fotos reales con fundido lento -->
+  <div class="absolute inset-0" data-hero-carousel>
+    {
+      heroSlides.map((slide, idx) => (
+        <div
+          data-hero-slide={idx}
+          aria-hidden={idx !== 0 ? 'true' : undefined}
+          class:list={[
+            'absolute inset-0 transition-opacity duration-[1200ms] ease-salida',
+            idx === 0 ? 'opacity-100 z-[1]' : 'opacity-0 z-0',
+          ]}
+        >
+          <Picture
+            src={slide.img}
+            alt={slide.alt}
+            widths={[640, 1280, 1920]}
+            sizes="100vw"
+            formats={['avif', 'webp']}
+            loading={idx === 0 ? 'eager' : 'lazy'}
+            fetchpriority={idx === 0 ? 'high' : 'low'}
+            decoding={idx === 0 ? 'sync' : 'async'}
+            class:list={['w-full h-full object-cover', slide.position]}
+          />
+        </div>
+      ))
+    }
+    <!-- Velo oscuro direccional para contraste AA/AAA sobre las 3 fotos -->
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 z-[2] bg-gradient-to-t from-cafe/92 via-cafe/58 to-cafe/42"
+    ></div>
+  </div>
+
+  <!-- Contenido fijo encima del carrusel -->
+  <div class="wrap relative z-10 flex flex-col gap-3 sm:gap-5 lg:gap-7">
+    <div class="max-w-4xl">
+      <p class="tipo-mono text-oro/95 mb-2 hidden sm:block">
+        Moyobamba · San Martín · Perú
+      </p>
+      <h1 class="tipo-titular text-[clamp(2.15rem,7.8vw,6.25rem)] text-crema drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
+        {heroPre}
+        {
+          heroAccent && (
+            <span class="tipo-acento text-oro text-[0.84em] inline-block leading-none">
+              {heroAccent}
+            </span>
+          )
+        }
+        {heroPost}
+      </h1>
+      <p class="hero-bajada text-lead text-crema/92 max-w-[46ch] mt-2.5 sm:mt-3.5 leading-snug">
+        {b.hero.bajada}
+      </p>
+    </div>
+
+    <!-- Las 3 puertas: siempre visibles sin hacer scroll en 360×640 y 1440×900 -->
+    <div class="grid gap-2 sm:gap-3 md:grid-cols-3 lg:gap-4">
+      {
+        doors.map((door) => (
+          <a
+            href={sectionUrl(lang, door.key)}
+            class:list={[
+              'group flex md:flex-col justify-between items-center md:items-start gap-3 min-h-[60px] md:min-h-[156px] rounded-md bg-papel/96 hover:bg-crema text-cafe px-4 py-2.5 md:p-5 border-l-4 md:border-l-0 md:border-t-4 shadow-md transition-transform duration-[var(--duracion-media)] ease-rebote hover:-translate-y-1',
+              door.accent,
+            ]}
+          >
+            <div class="min-w-0">
+              <strong class="tipo-titular block text-[clamp(1.2rem,2.4vw,1.85rem)] text-cafe leading-none">
+                {door.titulo}
+              </strong>
+              <span class="block text-xs sm:text-sm text-cafe-2 mt-1 md:hidden truncate">
+                {door.corta}
+              </span>
+              <span class="hidden md:block text-sm lg:text-base text-cafe-2 mt-2 leading-snug">
+                {door.promesa}
+              </span>
+            </div>
+
+            <span
+              aria-hidden="true"
+              class="md:hidden text-xl font-bold text-verde shrink-0 transition-transform group-hover:translate-x-1"
+            >
+              →
+            </span>
+            <span class="hidden md:inline-flex items-center gap-1.5 mt-auto pt-3 text-xs lg:text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-verde group-hover:text-cafe transition-colors">
+              <span>{door.cta}</span>
+              <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">
+                →
+              </span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- Indicadores y botón de pausa visible (WCAG 2.2.2) -->
+    <div class="flex items-center justify-between sm:justify-end gap-3 pt-0.5">
+      <div class="flex items-center gap-1.5" role="group" aria-label={t.sitio.nombre}>
+        {
+          heroSlides.map((_, idx) => (
+            <button
+              type="button"
+              data-hero-dot={idx}
+              aria-pressed={idx === 0 ? 'true' : 'false'}
+              aria-label={fmt(t.a11y.diapositiva, { n: idx + 1, total: heroSlides.length })}
+              class="inline-flex items-center justify-center w-8 h-8 cursor-pointer group"
+            >
+              <span
+                class:list={[
+                  'block h-2 rounded-full transition-all duration-300',
+                  idx === 0 ? 'w-6 bg-oro' : 'w-2 bg-crema/55 group-hover:bg-crema/90',
+                ]}
+              />
+            </button>
+          ))
+        }
+      </div>
+
+      <button
+        type="button"
+        data-hero-pause
+        data-pause-label={t.a11y.pausarCarrusel}
+        data-play-label={t.a11y.reanudarCarrusel}
+        aria-pressed="false"
+        aria-label={t.a11y.pausarCarrusel}
+        class="tipo-mono inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-pildora border border-crema/55 bg-cafe/65 text-crema hover:bg-crema hover:text-cafe transition-colors cursor-pointer"
+      >
+        <span data-hero-pause-icon aria-hidden="true">❚❚</span>
+        <span data-hero-pause-text>{lang === 'en' ? 'Pause' : 'Pausa'}</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. PRESENTACIÓN (QUIÉNES SOMOS) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-7 space-y-5">
+      <p class="tipo-mono text-cafe-2">Moyobamba · San Martín · Perú</p>
+      <h2 class="tipo-titular text-h2 text-cafe max-w-[16ch]">
+        {b.presentacion.titulo}
+      </h2>
+      <p class="text-lead text-cafe-2 max-w-[48ch] leading-relaxed">
+        {b.presentacion.texto}
+      </p>
+      <p class="tipo-semi text-h3 uppercase text-cafe pt-1 leading-[1.05]">
+        {lemaPre}
+        {
+          lemaAccent && (
+            <span class="tipo-acento text-verde text-[0.92em] inline-block">
+              {lemaAccent}
+            </span>
+          )
+        }
+        {lemaPost}
+      </p>
+      <div class="pt-2">
+        <a
+          href={sectionUrl(lang, 'nosotros')}
+          class="inline-flex items-center gap-2 min-h-[44px] font-bold uppercase tracking-[var(--tracking-boton)] text-sm text-verde hover:text-cafe underline decoration-2 underline-offset-4 transition-colors"
+        >
+          <span>{b.presentacion.cta}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 3 hechos reales del cliente (número final siempre en HTML; nunca "+0" ni "+") -->
+    <div class="lg:col-span-5 grid gap-4">
+      {
+        b.presentacion.hechos.map((hecho) => {
+          const isNumeric = /^\d+$/.test(hecho.cifra);
+          return (
+            <article class="bg-crema rounded-md p-5 sm:p-6 border border-linea/70 flex flex-col gap-1.5">
+              <p
+                data-countup={isNumeric ? hecho.cifra : undefined}
+                class="tipo-titular text-[clamp(2.5rem,4.5vw,3.75rem)] text-verde leading-none"
+              >
+                {hecho.cifra}
+              </p>
+              <p class="text-base text-cafe max-w-[40ch] leading-snug">
+                {hecho.texto}
+              </p>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. MANIFIESTO (PROTAGONISTA 1 · KINETIC TYPOGRAPHY) ═══════════════════ -->
+<section
+  data-tema="oscuro"
+  data-slot="kinetic-text"
+  class="bg-tema-fondo text-tema-texto py-3xl"
+>
+  <div class="wrap max-w-5xl space-y-6 sm:space-y-8">
+    <div class="space-y-4 sm:space-y-6" data-manifesto-lines>
+      {
+        b.manifiesto.frases.map((frase, idx) => (
+          <p
+            data-manifesto-line={idx}
+            class:list={[
+              'manifesto-line tipo-titular text-[clamp(1.9rem,5vw,4.5rem)] leading-[0.98] max-w-[22ch] transition-opacity duration-[var(--duracion-lenta)] ease-salida',
+              idx === b.manifiesto.frases.length - 1 ? 'text-oro' : 'text-crema',
+            ]}
+          >
+            {frase}
+          </p>
+        ))
+      }
+    </div>
+
+    <div class="pt-6 border-t border-crema/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <p class="tipo-mono text-crema/75">{b.manifiesto.firma}</p>
+      <a
+        href={sectionUrl(lang, 'nosotros', nameAnchor)}
+        class="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-oro hover:text-crema underline underline-offset-4 transition-colors"
+      >
+        <span>{b.manifiesto.enlace}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4. ESCUELA (PUERTA 1 AMPLIADA · 5 RUTAS) ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
+      <div class="space-y-3 max-w-3xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="tipo-mono text-cafe-2">{b.escuela.sobretitulo}</p>
+          <span class="tipo-mono px-2.5 py-0.5 rounded-pildora border border-cafe/30 text-cafe">
+            SCA
+          </span>
+          <span class="tipo-mono px-2.5 py-0.5 rounded-pildora border border-cafe/30 text-cafe">
+            CQI
+          </span>
+        </div>
+        <h2 class="tipo-titular text-h2 text-cafe">
+          {escPre}
+          {
+            escAccent && (
+              <span class="tipo-acento text-verde text-[0.86em] inline-block leading-none">
+                {escAccent}
+              </span>
+            )
+          }
+          {escPost}
+        </h2>
+        <p class="text-lead text-cafe-2 max-w-[46ch]">{b.escuela.prueba}</p>
+      </div>
+      <p class="tipo-mono text-cafe-2 shrink-0">{b.escuela.rutasTitulo}</p>
+    </div>
+
+    <!-- 5 rutas: carrusel horizontal con scroll-snap en móvil, 5 columnas en escritorio -->
+    <div
+      class="carrusel-x grid grid-flow-col auto-cols-[80%] sm:auto-cols-[46%] lg:grid-flow-row lg:grid-cols-5 lg:auto-cols-auto gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0"
+    >
+      {
+        routeOrder.map((r) => {
+          const routeInfo = rutasDict[r.key];
+          const routeCourses = cursos.filter((c) => c.data.route === r.key);
+          return (
+            <a
+              href={sectionUrl(lang, 'escuela', r.key)}
+              data-tema={r.tema}
+              class="group snap-start flex flex-col rounded-md overflow-hidden bg-tema-fondo text-tema-texto border border-linea/70 shadow-sm hover:shadow-md transition-transform duration-[var(--duracion-media)] ease-rebote hover:-translate-y-1"
+            >
+              <div class="relative aspect-[4/3] overflow-hidden bg-cafe">
+                <Picture
+                  src={r.img}
+                  alt={r.fallbackAlt}
+                  widths={[420, 720]}
+                  sizes="(min-width: 1024px) 20vw, (min-width: 640px) 46vw, 80vw"
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover transition-transform duration-[var(--duracion-lenta)] ease-salida group-hover:scale-105"
+                />
+                <span class="tipo-mono absolute top-3 left-3 px-2.5 py-1 rounded-pildora bg-cafe/85 text-crema">
+                  {r.num}
+                </span>
+              </div>
+
+              <div class="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+                <div>
+                  <h3 class="tipo-titular text-h3 text-tema-texto leading-[0.96]">
+                    {routeInfo.nombre}
+                  </h3>
+                  <p class="text-sm text-cafe-2 mt-1.5 leading-snug">
+                    {routeInfo.linea}
+                  </p>
+                </div>
+
+                <ul class="flex flex-wrap gap-1.5 mt-auto pt-2 border-t border-linea/70">
+                  {routeCourses.map((course) => (
+                    <li class="tipo-mono text-[0.65rem] px-2 py-0.5 rounded-pildora border border-current/35 bg-papel/60 text-cafe">
+                      {course.data.program}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <Button href={sectionUrl(lang, 'escuela')} variant="primario">
+        {t.botones.verCursos}
+      </Button>
+      <WhatsAppButton
+        lang={lang}
+        message={t.whatsapp.escuela}
+        label={t.botones.inscribeteWhatsapp}
+        variant="secundario"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 5. LABORATORIO (PUERTA 2 AMPLIADA) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-7 space-y-6">
+      <div class="space-y-3">
+        <p class="tipo-mono text-cafe-2">{b.laboratorio.sobretitulo}</p>
+        <h2 class="tipo-titular text-h2 text-cafe">
+          {labPre}
+          {
+            labAccent && (
+              <span class="tipo-acento text-verde text-[0.86em] inline-block leading-none">
+                {labAccent}
+              </span>
+            )
+          }
+          {labPost}
+        </h2>
+        <p class="text-lead text-cafe-2 max-w-[46ch]">{b.laboratorio.bajada}</p>
+      </div>
+
+      <!-- Método en 4 pasos -->
+      <ol class="grid gap-3 sm:grid-cols-2">
+        {
+          metodoPasos.map((paso, idx) => (
+            <li class="bg-crema rounded-md p-4 border border-linea/70 flex flex-col gap-1">
+              <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
+              <strong class="tipo-semi text-lg uppercase text-cafe leading-tight">
+                {paso.titulo}
+              </strong>
+              <p class="text-sm text-cafe-2 leading-snug">{paso.texto}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="tipo-semi text-h3 uppercase text-cafe pt-1">
+        {b.laboratorio.resultado}
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <WhatsAppButton
+          lang={lang}
+          message={t.whatsapp.laboratorio}
+          label={t.botones.hablemosLote}
+          variant="whatsapp"
+        />
+        <Button href={sectionUrl(lang, 'laboratorio')} variant="secundario">
+          {b.laboratorio.verServicios}
+        </Button>
+      </div>
+    </div>
+
+    <!-- Foto real de productores y muestras -->
+    <figure class="lg:col-span-5">
+      <div class="overflow-hidden rounded-lg shadow-md border border-linea/60 bg-cafe">
+        <Picture
+          src={labProductores}
+          alt="Familia de productores junto a muestras de café pergamino, café verde y café tostado en bandejas de laboratorio"
+          widths={[540, 960, 1440]}
+          sizes="(min-width: 1024px) 42vw, 100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[4/3] lg:aspect-[4/4.4] object-cover"
+        />
+      </div>
+      <figcaption class="tipo-mono text-cafe-2 mt-2.5">
+        Moyobamba · {b.laboratorio.sobretitulo}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ═══════════════════ 6. CAFÉ PERRO BRAVO (PUERTA 3 · EXPLODED VIEW + 5 EDICIONES) ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap">
+    <div class="space-y-3 max-w-3xl mb-10">
+      <p class="tipo-mono text-cafe-2">{b.cafe.sobretitulo}</p>
+      <h2 class="tipo-titular text-h2 text-cafe">
+        {cafePre}
+        {
+          cafeAccent && (
+            <span class="tipo-acento text-verde text-[0.86em] inline-block leading-none">
+              {cafeAccent}
+            </span>
+          )
+        }
+        {cafePost}
+      </h2>
+    </div>
+
+    <!-- Escena "De la cereza a la bolsa" (respaldo estático limpio; punto de integración para ExplodedView de A4) -->
+    <div
+      data-slot="exploded-view"
+      class="bg-papel rounded-lg border border-linea shadow-md overflow-hidden mb-10"
+    >
+      <div class="grid lg:grid-cols-12 items-center">
+        <!-- Diagrama visual de capas: bolsa recortada + cereza + café verde -->
+        <div
+          data-tema="old-times"
+          class="lg:col-span-6 relative bg-tema-fondo p-6 sm:p-10 flex items-center justify-center min-h-[290px] sm:min-h-[360px]"
+        >
+          <div class="grid grid-cols-3 items-center gap-3 sm:gap-5 w-full max-w-md">
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-full aspect-square rounded-md overflow-hidden border border-linea/50 shadow-sm">
+                <Picture
+                  src={heroCerezas}
+                  alt={b.hero.fotosAlt[2]}
+                  widths={[240, 400]}
+                  sizes="140px"
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center">
+                {b.cafe.escenaCapas[3]}
+              </span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2 -my-2">
+              <Picture
+                src={bolsaOldTimes}
+                alt={b.cafe.escenaAlt}
+                widths={[240, 420]}
+                sizes="180px"
+                formats={['avif', 'webp']}
+                loading="lazy"
+                decoding="async"
+                class="w-full max-w-[160px] h-auto object-contain [filter:var(--sombra-bolsa)]"
+              />
+              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center font-bold">
+                {b.cafe.escenaCapas[0]}
+              </span>
+            </div>
+
+            <div class="flex flex-col items-center gap-2">
+              <div class="w-full aspect-square rounded-md overflow-hidden border border-linea/50 shadow-sm">
+                <Picture
+                  src={rutaTuesteVerde}
+                  alt="Granos de café verde en evaluación física"
+                  widths={[240, 400]}
+                  sizes="140px"
+                  formats={['avif', 'webp']}
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full h-full object-cover"
+                />
+              </div>
+              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center">
+                {b.cafe.escenaCapas[2]}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Capas etiquetadas -->
+        <div class="lg:col-span-6 p-6 sm:p-10 space-y-5">
+          <div class="flex items-center gap-3">
+            <div
+              data-tema="old-times"
+              style="--perro-fondo: var(--tema-acento);"
+              class="inline-flex items-center justify-center w-11 h-11 rounded-sm bg-tema-acento text-tema-sobre-acento p-2"
+            >
+              <PerroBravoMark class="w-full h-full" />
+            </div>
+            <div>
+              <p class="tipo-marca text-base text-cafe leading-none">{t.sitio.perroBravo}</p>
+              <p class="tipo-mono text-cafe-2 mt-1">{t.edicion.tostado} · 250 g</p>
+            </div>
+          </div>
+
+          <h3 class="tipo-titular text-h3 text-cafe">{b.cafe.escenaTitulo}</h3>
+
+          <ol class="grid grid-cols-2 gap-2.5">
+            {
+              b.cafe.escenaCapas.map((capa, idx) => (
+                <li class="flex items-center gap-2.5 rounded-sm bg-crema px-3.5 py-2.5 border border-linea/70">
+                  <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
+                  <span class="text-sm font-semibold text-cafe">{capa}</span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <p class="text-sm text-cafe-2 leading-relaxed">
+            {t.edicion.letraChica}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fila de las 5 ediciones Perro Bravo con su color de banda y bolsa recortada -->
+    <div
+      class="carrusel-x grid grid-flow-col auto-cols-[78%] sm:auto-cols-[44%] lg:grid-flow-row lg:grid-cols-5 lg:auto-cols-auto gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-3 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0"
+    >
+      {
+        cafes.map((cafe) => {
+          const bagImg = bagByKey[cafe.data.key] ?? bolsaOldTimes;
+          const price = formatPricePen(cafe.data.priceCents);
+          const bagAlt = fmt(dict.bloques.cafeEdicion.bolsaAlt, { edicion: cafe.data.edition });
+          return (
+            <a
+              href={editionUrl(lang, cafe.data.slug)}
+              data-tema={cafe.data.key}
+              class="group snap-start flex flex-col rounded-md overflow-hidden bg-tema-fondo text-tema-texto shadow-sm hover:shadow-lg transition-transform duration-[var(--duracion-media)] ease-rebote hover:-translate-y-1.5"
+            >
+              <!-- Banda de etiqueta + bolsa -->
+              <div
+                style="--perro-fondo: var(--tema-acento);"
+                class="bg-tema-acento text-tema-sobre-acento px-4 pt-4 pb-5 flex flex-col gap-3"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <PerroBravoMark class="w-8 h-auto" />
+                  <span class="tipo-mono text-[0.65rem] opacity-90">{cafe.data.weightGrams} g</span>
+                </div>
+                <div class="flex items-center justify-center py-2">
+                  <Picture
+                    src={bagImg}
+                    alt={bagAlt}
+                    widths={[220, 360]}
+                    sizes="(min-width: 1024px) 18vw, (min-width: 640px) 40vw, 70vw"
+                    formats={['avif', 'webp']}
+                    loading="lazy"
+                    decoding="async"
+                    class="h-[170px] sm:h-[190px] w-auto object-contain [filter:var(--sombra-bolsa)] transition-transform duration-[var(--duracion-lenta)] ease-salida group-hover:scale-105"
+                  />
+                </div>
+              </div>
+
+              <!-- Cuerpo de ficha -->
+              <div class="p-4 sm:p-5 flex-1 flex flex-col gap-2">
+                <h3 class="tipo-titular text-[clamp(1.65rem,2.2vw,2.15rem)] text-tema-texto leading-[0.94]">
+                  {cafe.data.edition}
+                </h3>
+                <p class="tipo-acento text-lg leading-snug text-tema-texto/95">
+                  {cafe.data.notes.slice(0, 3).join(' · ')}
+                </p>
+                <p class="tipo-mono text-[0.68rem] text-cafe-2 mt-1">
+                  {cafe.data.variety}
+                  {cafe.data.process ? ` · ${cafe.data.process}` : ''}
+                </p>
+
+                <div class="mt-auto pt-3 border-t border-linea flex items-baseline justify-between gap-2">
+                  <span class="tipo-semi text-xl text-cafe whitespace-nowrap">{price}</span>
+                  <span class="tipo-mono text-[0.68rem] text-tema-texto font-bold group-hover:underline">
+                    {lang === 'en' ? 'View →' : 'Ver →'}
+                  </span>
+                </div>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+
+    <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <Button href={sectionUrl(lang, 'cafe')} variant="primario">
+        {t.botones.verEdiciones}
+      </Button>
+      <WhatsAppButton
+        lang={lang}
+        message={t.whatsapp.cafe}
+        label={t.botones.pedirWhatsapp}
+        variant="whatsapp"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 7. NOSOTROS (PUENTE HUMANO) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+    <figure class="lg:col-span-6">
+      <div class="overflow-hidden rounded-lg shadow-md border border-linea/60 bg-cafe">
+        <Picture
+          src={nosotrosEquipo}
+          alt="Equipo de Casharpitas y jóvenes con mandiles alrededor de la mesa de catación en Moyobamba"
+          widths={[540, 960, 1440]}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[16/10] object-cover"
+        />
+      </div>
+    </figure>
+
+    <div class="lg:col-span-6 space-y-5">
+      <p class="tipo-mono text-cafe-2">{t.nav.nosotros} · Moyobamba</p>
+      <h2 class="tipo-titular text-h2 text-cafe">{b.nosotros.titulo}</h2>
+      <p class="text-lead text-cafe-2 max-w-[46ch]">{b.nosotros.texto}</p>
+
+      <blockquote class="bg-crema border-l-4 border-verde rounded-r-md p-5 text-base sm:text-lg text-cafe leading-relaxed max-w-[54ch]">
+        {b.nosotros.nombre}
+      </blockquote>
+
+      <div class="pt-2">
+        <Button href={sectionUrl(lang, 'nosotros')} variant="secundario">
+          {b.nosotros.cta}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 8. TESTIMONIOS (RENDER CONDICIONAL: OMITIDO SIN DATOS REALES) ═══════════════════ -->
+{
+  testimonials.length > 0 && (
+    <section class="bg-crema text-cafe py-2xl border-t border-linea">
+      <div class="wrap">
+        <div class="grid gap-6 md:grid-cols-3">
+          {testimonials.map((item) => (
+            <blockquote class="bg-papel rounded-md p-6 border border-linea">
+              <p class="text-base text-cafe">«{item.quote}»</p>
+              <footer class="tipo-mono text-cafe-2 mt-4">
+                {item.author} · {item.role}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- ═══════════════════ 9. BANDA CTA B2B (FOTO A SANGRE OSCURA) ═══════════════════ -->
+<CtaBand
+  lang={lang}
+  eyebrow={b.laboratorio.sobretitulo}
+  title={b.bandaCta.titulo}
+  text={b.bandaCta.texto}
+  whatsappMessage={t.whatsapp.laboratorio}
+  whatsappLabel={t.botones.hablemosLote}
+  secondaryHref={sectionUrl(lang, 'laboratorio', labAnchor)}
+  secondaryLabel={b.bandaCta.secundario}
+  backgroundImage={bandaB2bCampo}
+  backgroundAlt="Taller técnico con productores de café en un beneficio de madera en San Martín"
+/>
+
+<style>
+  @media (max-width: 767px) and (max-height: 680px) {
+    .hero-bajada {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. Hero: carrusel de 3 fotos con fundido lento (7 s) y pausa visible (WCAG 2.2.2)
+  const carousel = document.querySelector<HTMLElement>('[data-hero-carousel]');
+  const slides = carousel ? Array.from(carousel.querySelectorAll<HTMLElement>('[data-hero-slide]')) : [];
+  const dots = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
+  const pauseBtn = document.querySelector<HTMLButtonElement>('[data-hero-pause]');
+
+  if (slides.length > 1) {
+    let current = 0;
+    let paused = prefersReducedMotion;
+    let timer: number | undefined;
+
+    const showSlide = (nextIdx: number) => {
+      current = (nextIdx + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === current;
+        slide.classList.toggle('opacity-100', active);
+        slide.classList.toggle('opacity-0', !active);
+        slide.classList.toggle('z-[1]', active);
+        slide.classList.toggle('z-0', !active);
+        if (active) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === current;
+        dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const pill = dot.querySelector('span');
+        if (pill) {
+          pill.classList.toggle('w-6', active);
+          pill.classList.toggle('bg-oro', active);
+          pill.classList.toggle('w-2', !active);
+          pill.classList.toggle('bg-crema/55', !active);
+        }
+      });
+    };
+
+    const syncPauseButton = () => {
+      if (!pauseBtn) return;
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseBtn.setAttribute(
+        'aria-label',
+        paused ? (pauseBtn.dataset.playLabel ?? 'Play') : (pauseBtn.dataset.pauseLabel ?? 'Pause'),
+      );
+      const icon = pauseBtn.querySelector('[data-hero-pause-icon]');
+      const text = pauseBtn.querySelector('[data-hero-pause-text]');
+      const isEn = document.documentElement.lang.startsWith('en');
+      if (icon) icon.textContent = paused ? '▶' : '❚❚';
+      if (text) text.textContent = paused ? (isEn ? 'Play' : 'Reanudar') : (isEn ? 'Pause' : 'Pausa');
+    };
+
+    const restartTimer = () => {
+      if (timer) window.clearInterval(timer);
+      if (!paused) {
+        timer = window.setInterval(() => showSlide(current + 1), 7000);
+      }
+    };
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = Number(dot.dataset.heroDot ?? 0);
+        showSlide(idx);
+        restartTimer();
+      });
+    });
+
+    pauseBtn?.addEventListener('click', () => {
+      paused = !paused;
+      syncPauseButton();
+      restartTimer();
+    });
+
+    syncPauseButton();
+    restartTimer();
+  }
+
+  // 2. Count-up progresivo suave en hechos numéricos (150, 8): el número real siempre está en el HTML.
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const counters = document.querySelectorAll<HTMLElement>('[data-countup]');
+    const counterObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target as HTMLElement;
+          counterObs.unobserve(el);
+          const target = Number(el.dataset.countup);
+          if (!Number.isFinite(target) || target <= 1) return;
+          const start = Math.max(1, Math.floor(target * 0.45));
+          const duration = 650;
+          const t0 = performance.now();
+          const tick = (now: number) => {
+            const p = Math.min(1, (now - t0) / duration);
+            const eased = 1 - Math.pow(1 - p, 3);
+            el.textContent = String(Math.round(start + (target - start) * eased));
+            if (p < 1) requestAnimationFrame(tick);
+            else el.textContent = String(target);
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.5 },
+    );
+    counters.forEach((el) => counterObs.observe(el));
+  }
+
+  // 3. Manifiesto: iluminación suave progresiva por línea mientras A4 entrega KineticText (sin secuestrar scroll)
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    const lines = document.querySelectorAll<HTMLElement>('[data-manifesto-line]');
+    lines.forEach((line, idx) => {
+      if (idx > 0) line.classList.add('opacity-45');
+    });
+    const lineObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('opacity-45');
+            entry.target.classList.add('opacity-100');
+          }
+        });
+      },
+      { rootMargin: '-12% 0px -18% 0px', threshold: 0.35 },
+    );
+    lines.forEach((line) => lineObs.observe(line));
+  }
+</script>
