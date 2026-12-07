@@ -26,3 +26,8 @@ Páginas: `/lab/` · `/lab/exploded-view/` · `/lab/image-accordion/` · `/lab/l
 - **A3:** `tokens.css`, que incluya los tokens de movimiento propuestos y los temas `[data-ed]`.
 - **A5:** excluir `/lab/` del sitemap.
 - **Líder:** fotos de grano tostado y grano oro, o el visto bueno a las ilustraciones para la demo.
+
+## Anexo (7 dic) — prueba en navegador
+- **Image accordion** (1920 px): arranca con «Empieza aquí» abierto. El clic abre la ruta y deja los paneles cerrados `inert`. ←/→ mueve el foco y abre la ruta siguiente. Hay 10 tarjetas y los enlaces de WhatsApp están bien formados. OK.
+- **Liquid transition:** la pestaña, `aria-selected`, el hash, la ficha y el fondo cambian bien. Al probar, el navegador de pruebas no entregaba frames (rAF detenido), así que agregué una **salvaguarda**: la ficha nueva se muestra igual al acabar el tiempo del vertido, aunque no haya frames. Verificado.
+- **Pendiente:** ver el vertido y el kinetic con el renderer activo y medir 60 fps con CPU ×4. Queda para A6 (QA), en un navegador que dibuje.
