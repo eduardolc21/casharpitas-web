@@ -21,6 +21,24 @@
     scroll-margin-top: calc(var(--alto-header) + 1rem);
   }
 
+  p, li, dd, figcaption, blockquote {
+    text-wrap: pretty;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  /* Cifras: alineadas y del mismo ancho en métricas, precios y tablas. */
+  .cifra, table, [data-cifra] {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
+  ::selection {
+    background: var(--paleta-oro);
+    color: var(--paleta-cafe);
+  }
+
   :focus-visible {
     outline: 3px solid var(--paleta-foco);
     outline-offset: 3px;
@@ -45,13 +63,23 @@
   }
 
   .tipo-titular {
-    font-family: var(--familia-display);
+    font-family: var(--familia-titular);
     font-stretch: var(--ancho-condensado);
     font-variation-settings: 'wdth' 62;
     font-weight: var(--peso-display);
     text-transform: uppercase;
     line-height: var(--interlinea-display);
     letter-spacing: var(--tracking-display);
+    /* Reparte las palabras entre líneas de forma pareja: nunca una palabra por línea ni viudas. */
+    text-wrap: balance;
+    hyphens: none;
+    font-kerning: normal;
+  }
+
+  /* Titular de la portada de Café: 2 frases, 2 líneas en escritorio (DESIGN.md §3.2). */
+  .titular-cafe {
+    font-size: clamp(2.75rem, 1.35rem + 5.4vw, 6.5rem);
+    line-height: 0.9;
   }
 
   .tipo-acento {

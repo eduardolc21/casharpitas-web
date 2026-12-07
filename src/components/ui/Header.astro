@@ -94,7 +94,7 @@ const mobileDoors: Array<{ key: SectionKey; titulo: string; seccion: string }> =
     </a>
 
     <!-- Navegación escritorio (5 enlaces) y tablet (3 puertas principales) -->
-    <nav aria-label={t.a11y.menuPrincipal} class="hidden md:flex items-center gap-1 lg:gap-6">
+    <nav aria-label={t.a11y.menuPrincipal} class="hidden lg:flex items-center gap-6">
       {
         navLinks.map((item) => {
           const isActive = activeSection === item.key;

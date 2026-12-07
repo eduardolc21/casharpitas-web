@@ -22,6 +22,7 @@
  *   - prefers-reduced-motion: dos imágenes apiladas con sus rótulos y pies claros, sin deslizador.
  */
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 
 export interface CaraBeforeAfter {
   img: ImageMetadata;
@@ -37,6 +38,8 @@ interface Props {
   proporcion?: string;
   ariaLabel?: string;
   lang?: 'es' | 'en';
+  /** true en el hero: carga inmediata y fetchpriority alta (es la imagen LCP). */
+  prioridad?: boolean;
 }
 
 const {
@@ -46,7 +49,14 @@ const {
   proporcion = '4 / 3',
   ariaLabel,
   lang = 'es',
+  prioridad = false,
 } = Astro.props;
+
+// WebP con srcset (antes: JPG original de 2000 px). Con `prioridad` (hero) se carga sin lazy y con fetchpriority alta.
+const opt = (img: ImageMetadata) =>
+  getImage({ src: img, format: 'webp', widths: [480, 800, 1200], sizes: '(min-width: 1024px) 45vw, 100vw', quality: 74 });
+const [imgDespues, imgAntes] = await Promise.all([opt(despues.img), opt(antes.img)]);
+const carga = prioridad ? 'eager' : 'lazy';
 
 const clampedInit = Math.min(95, Math.max(5, Math.round(inicial)));
 const label =
@@ -64,11 +74,14 @@ const pistaTeclado =
   <div class="ba__marco">
     <div class="ba__capa ba__capa--despues">
       <img
-        src={despues.img.src}
+        src={imgDespues.src}
+        srcset={imgDespues.srcSet.attribute}
+        sizes="(min-width: 1024px) 45vw, 100vw"
         width={despues.img.width}
         height={despues.img.height}
         alt={despues.alt}
-        loading="lazy"
+        loading={carga}
+        fetchpriority={prioridad ? 'high' : undefined}
         decoding="async"
         draggable="false"
       />
@@ -78,11 +91,13 @@ const pistaTeclado =
 
     <div class="ba__capa ba__capa--antes">
       <img
-        src={antes.img.src}
+        src={imgAntes.src}
+        srcset={imgAntes.srcSet.attribute}
+        sizes="(min-width: 1024px) 45vw, 100vw"
         width={antes.img.width}
         height={antes.img.height}
         alt={antes.alt}
-        loading="lazy"
+        loading={carga}
         decoding="async"
         draggable="false"
       />
@@ -173,6 +188,43 @@ const pistaTeclado =
   .ba__rango,
   .ba__ayuda {
     display: none;
+  }
+
+  /* ---------- Anti-CLS (R2-1): con JS activo, el marco único 4/3 se reserva desde el primer
+     pintado, antes de que el script añada .ba--js. Sin JS o con reduced-motion queda la base apilada. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .ba__marco {
+      display: block;
+      aspect-ratio: var(--ba-ratio, 4 / 3);
+      border-radius: var(--radio-lg, 20px);
+      overflow: hidden;
+    }
+    .ba__capa {
+      position: absolute;
+      inset: 0;
+      border-radius: 0;
+    }
+    .ba__capa img {
+      height: 100%;
+      aspect-ratio: auto;
+    }
+    .ba__pie { display: none; }
+    .ba__capa--antes {
+      z-index: 2;
+      clip-path: inset(0 calc(100% - var(--ba-pos, 50%)) 0 0);
+    }
+    .ba__etiqueta--despues {
+      left: auto;
+      right: var(--espacio-xs, 0.75rem);
+    }
+    .ba__ayuda {
+      display: block;
+      visibility: hidden;
+      margin-top: var(--espacio-2xs, 0.5rem);
+      font-size: var(--texto-mono, 0.75rem);
+      line-height: 1.5;
+    }
+    .ba--js .ba__ayuda { visibility: visible; }
   }
 
   /* ---------- Modo interactivo (JS añade .ba--js fuera de reduced-motion) ---------- */

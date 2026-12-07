@@ -68,12 +68,20 @@
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
+/* Respaldos con métricas ajustadas (anti-CLS): mientras carga la woff2, el texto ocupa
+   el mismo ancho que con la fuente final, así el cambio por `font-display: swap` no reacomoda líneas.
+   Ratios medidos en Chromium contra Arial/Liberation Sans y Georgia (DESIGN.md §3.4). */
+@font-face { font-family: "Archivo Titular Fallback"; src: local("Arial Bold"), local("Arial"), local("Liberation Sans Bold"), local("Liberation Sans"); font-weight: 100 900; size-adjust: 68.2%; }
+@font-face { font-family: "Archivo Fallback"; src: local("Arial"), local("Liberation Sans"), local("Helvetica Neue"); font-weight: 100 900; size-adjust: 98.9%; }
+@font-face { font-family: "Instrument Serif Fallback"; src: local("Georgia Italic"), local("Georgia"); font-style: italic; size-adjust: 88.9%; }
+
 /* ───────────────────────── 2. Variables ───────────────────────── */
 :root {
   /* — Familias (máximo 3) — */
-  --familia-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;  /* display Y texto */
-  --familia-texto:   "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --familia-acento:  "Instrument Serif", Georgia, "Times New Roman", serif;          /* solo itálica */
+  --familia-display: "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;  /* display Y texto */
+  --familia-titular: "Archivo", "Archivo Titular Fallback", "Arial Narrow", sans-serif; /* solo .tipo-titular (ancho 62) */
+  --familia-texto:   "Archivo", "Archivo Fallback", "Helvetica Neue", Arial, sans-serif;
+  --familia-acento:  "Instrument Serif", "Instrument Serif Fallback", Georgia, serif;   /* solo itálica */
   --familia-mono:    "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   /* — Anchos de Archivo (font-stretch, eje wdth) — */
@@ -179,8 +187,8 @@
   /* — Radios — */
   --radio-xs: 4px;     /* chips TODO / etiquetas pequeñas */
   --radio-sm: 8px;
-  --radio-md: clamp(12px, 0.6667rem + 0.7407vw, 18px);  /* tarjetas, fichas */
-  --radio-lg: clamp(16px, 0.8333rem + 1.1111vw, 24px);  /* fotos grandes, bloques */
+  --radio-md: clamp(6px, 0.3333rem + 0.3704vw, 10px);   /* tarjetas, fichas (editorial: esquinas contenidas) */
+  --radio-lg: clamp(10px, 0.5417rem + 0.3704vw, 14px);  /* fotos grandes, bloques */
   --radio-pildora: 999px;  /* botones y chips */
 
   /* — Sombras (cálidas, tono café) — */

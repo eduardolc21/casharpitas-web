@@ -153,7 +153,7 @@ const techRows: Array<{ label: string; value: string; full?: boolean }> = [
         </div>
 
         <div class="flex flex-wrap items-baseline gap-3 pt-2">
-          <p class="tipo-semi text-precio text-cafe leading-none">{price}</p>
+          <p class="tipo-semi cifra text-precio text-cafe leading-none">{price}</p>
           <p class="tipo-mono text-cafe-2">
             {cafe.data.weightGrams} g · {t.edicion.tostado}
           </p>
@@ -248,7 +248,7 @@ const techRows: Array<{ label: string; value: string; full?: boolean }> = [
                 {other.data.notes.slice(0, 2).join(' · ')}
               </p>
               <div class="mt-auto pt-2.5 border-t border-linea flex items-baseline justify-between">
-                <span class="tipo-semi text-lg text-cafe">{formatPricePen(other.data.priceCents)}</span>
+                <span class="tipo-semi cifra text-lg text-cafe">{formatPricePen(other.data.priceCents)}</span>
                 <span class="tipo-mono text-xs text-tema-texto font-bold">→</span>
               </div>
             </div>

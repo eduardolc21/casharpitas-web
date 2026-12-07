@@ -126,6 +126,7 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
         proporcion="4 / 3"
         ariaLabel={t.a11y.compararCafe}
         lang={lang}
+        prioridad
       />
     </div>
   </div>
@@ -135,7 +136,7 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
 <section id={anchors.whatWeDo} class="bg-crema text-cafe py-2xl border-b border-linea">
   <div class="wrap space-y-8">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div class="space-y-3 max-w-3xl">
+      <div class="space-y-3 max-w-[48rem]">
         <p class="tipo-mono text-cafe-2">01 · {b.hero.sobretitulo}</p>
         <h2 class="tipo-titular text-h2 text-cafe">{b.queHacemos.titulo}</h2>
         <p class="text-lead text-cafe-2 max-w-[48ch]">{b.queHacemos.bajada}</p>
@@ -149,27 +150,30 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
       </a>
     </div>
 
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <!-- Índice editorial (sin tarjetas): número grande + regla fina, 2 columnas en escritorio. -->
+    <ol class="grid gap-x-xl sm:grid-cols-2 lg:grid-cols-3 border-b border-linea">
       {
         b.queHacemos.servicios.map((srv, idx) => (
-          <article
+          <li
             data-tema={cardTemas[idx % cardTemas.length]}
-            class="bg-tema-fondo text-tema-texto rounded-md p-6 border border-linea/70 shadow-sm hover:-translate-y-1 transition-transform duration-[var(--duracion-media)] ease-rebote flex flex-col gap-2"
+            class="grid grid-cols-[3.25rem_1fr] gap-x-4 py-md border-t border-linea"
           >
-            <span class="tipo-mono text-xs font-bold opacity-85">0{idx + 1}</span>
-            <h3 class="tipo-titular text-h3 text-tema-texto leading-[0.98]">{srv.titulo}</h3>
-            <p class="text-base text-cafe-2 leading-relaxed mt-1">{srv.texto}</p>
-          </article>
+            <span class="tipo-titular cifra text-h3 text-tema-texto leading-none" aria-hidden="true">0{idx + 1}</span>
+            <div class="space-y-2">
+              <h3 class="tipo-semi text-h4 uppercase text-tema-texto leading-[1.05]">{srv.titulo}</h3>
+              <p class="text-base text-cafe-2 leading-relaxed">{srv.texto}</p>
+            </div>
+          </li>
         ))
       }
-    </div>
+    </ol>
   </div>
 </section>
 
 <!-- ═══════════════════ 3. MÉTODO EN 4 PASOS · LINE DRAW (PROTAGONISTA 2 A4) ═══════════════════ -->
 <section data-tema="oscuro" class="bg-tema-fondo text-tema-texto py-2xl">
   <div class="wrap space-y-8">
-    <div class="max-w-3xl space-y-2">
+    <div class="max-w-[48rem] space-y-2">
       <p class="tipo-mono text-oro">02 · {b.hero.sobretitulo}</p>
       <h2 class="tipo-titular text-h2 text-crema">{b.metodo.titulo}</h2>
     </div>
@@ -187,7 +191,7 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
 <!-- ═══════════════════ 4. QUÉ PUEDE PEDIR HOY (4 FICHAS DE SERVICIO) ═══════════════════ -->
 <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
   <div class="wrap space-y-8">
-    <div class="max-w-3xl space-y-3">
+    <div class="max-w-[48rem] space-y-3">
       <h2 class="tipo-titular text-h2 text-cafe">{b.fichas.titulo}</h2>
       <p class="text-lead text-cafe-2 max-w-[54ch]">{b.fichas.comun}</p>
     </div>
@@ -405,7 +409,7 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
 <!-- ═══════════════════ 8. #HABLEMOS (FORMULARIO B2B EN "USTED" + CONTACTO DIRECTO) ═══════════════════ -->
 <section id={anchors.letsTalk} data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-t border-linea">
   <div class="wrap space-y-8">
-    <div class="max-w-3xl space-y-3">
+    <div class="max-w-[48rem] space-y-3">
       <h2 class="tipo-titular text-h2 text-cafe">{b.hablemos.titulo}</h2>
       <p class="text-lead text-cafe-2">{b.hablemos.bajada}</p>
     </div>

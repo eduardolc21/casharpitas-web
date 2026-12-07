@@ -9,7 +9,7 @@
  *   frases   string[]            Cada frase es un párrafo. *palabras entre asteriscos* van en itálica de acento.
  *   firma    string              Firma pequeña al pie en mono (opcional)
  *   as       'div' | 'blockquote' Elemento contenedor (defecto 'blockquote')
- *   tenue    number              Opacidad 0–1 de las palabras aún no leídas (defecto 0.18)
+ *   tenue    number              Opacidad 0–1 de las palabras aún no leídas (defecto 0.45: las palabras sin leer mantienen ≈ 4,5:1, AA)
  *   tema     Tema                Tema data-tema opcional (p. ej. 'oscuro', 'verde', 'papel'); si se omite hereda del padre
  *
  * Estados
@@ -26,7 +26,7 @@ interface Props {
   tenue?: number;
   tema?: Tema;
 }
-const { frases, firma, as: Tag = 'blockquote', tenue = 0.18, tema } = Astro.props;
+const { frases, firma, as: Tag = 'blockquote', tenue = 0.45, tema } = Astro.props;
 
 let i = 0;
 const parrafos = frases.map((f) =>

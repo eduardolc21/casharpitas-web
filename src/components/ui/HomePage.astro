@@ -8,6 +8,7 @@
  * - Todos los `alt` provienen de src/i18n/{es,en}/bloques.ts (A1 §3).
  * - Testimonios omitido mientras la lista real esté vacía (render condicional).
  */
+import { splitAccent } from '../../lib/titulos';
 import { Picture } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import type { ImageMetadata } from 'astro';
@@ -130,17 +131,6 @@ const nameAnchor = lang === 'en' ? 'the-name' : 'el-nombre';
 // Testimonios reales con permiso: vacío por ahora → la sección NO se renderiza (docs/ux/wireframes/inicio.md §8).
 const testimonials: Array<{ quote: string; author: string; role: string }> = [];
 
-/** Divide un texto para resaltar en Instrument Serif itálica una sola frase corta (docs/diseno/sistema.md §2). */
-function splitAccent(text: string, targets: string[]): [string, string, string] {
-  for (const target of targets) {
-    const idx = text.toLowerCase().indexOf(target.toLowerCase());
-    if (idx !== -1) {
-      return [text.slice(0, idx), text.slice(idx, idx + target.length), text.slice(idx + target.length)];
-    }
-  }
-  return [text, '', ''];
-}
-
 const [heroPre, heroAccent, heroPost] = splitAccent(b.hero.h1, ['de la finca', 'from farm']);
 const [lemaPre, lemaAccent, lemaPost] = splitAccent(b.presentacion.lema, ['más acción,', 'more action,']);
 const [escPre, escAccent, escPost] = splitAccent(b.escuela.titulo, ['sin salir', 'without leaving']);
@@ -191,14 +181,14 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
     <!-- Velo oscuro direccional para contraste AA/AAA sobre las 3 fotos -->
     <div
       aria-hidden="true"
-      class="absolute inset-0 z-[2] bg-gradient-to-t from-cafe/92 via-cafe/58 to-cafe/42"
+      class="absolute inset-0 z-[2] bg-gradient-to-t from-cafe/92 via-cafe/62 to-cafe/45 lg:[background-image:linear-gradient(90deg,rgb(43_31_23/0.55)_0%,rgb(43_31_23/0.15)_60%,transparent_100%),linear-gradient(to_top,rgb(43_31_23/0.92),rgb(43_31_23/0.6)_55%,rgb(43_31_23/0.45))]"
     ></div>
   </div>
 
   <!-- Contenido fijo encima del carrusel -->
   <div class="wrap relative z-10 flex flex-col gap-2.5 sm:gap-5 lg:gap-7">
     <div class="max-w-4xl">
-      <p class="tipo-mono text-oro/95 mb-2 hidden sm:block">
+      <p class="tipo-mono text-crema mb-2 hidden sm:block [text-shadow:0_1px_8px_rgb(0_0_0/0.45)]">
         Moyobamba · San Martín · {lang === 'en' ? 'Peru' : 'Perú'}
       </p>
       <h1 class="tipo-titular text-[clamp(2.1rem,7.8vw,6.25rem)] text-crema drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
@@ -285,12 +275,11 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
         data-hero-pause
         data-pause-label={t.a11y.pausarCarrusel}
         data-play-label={t.a11y.reanudarCarrusel}
-        aria-pressed="false"
-        aria-label={t.a11y.pausarCarrusel}
         class="tipo-mono inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-pildora border border-crema/65 bg-cafe/70 text-crema hover:bg-crema hover:text-cafe transition-colors cursor-pointer"
       >
         <span data-hero-pause-icon aria-hidden="true">❚❚</span>
         <span data-hero-pause-text>{lang === 'en' ? 'Pause' : 'Pausa'}</span>
+        <span class="sr-only">{lang === 'en' ? ' slideshow' : ' carrusel'}</span>
       </button>
     </div>
   </div>
@@ -332,26 +321,27 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
     </div>
 
     <!-- 3 hechos reales del cliente (número final siempre en HTML; nunca "+0" ni "+") -->
-    <div class="lg:col-span-5 grid gap-4">
+    <!-- Cifras en columna editorial: regla fina, número grande con cifras tabulares, sin tarjetas. -->
+    <dl class="lg:col-span-5 border-b border-linea">
       {
         b.presentacion.hechos.map((hecho) => {
           const isNumeric = /^\d+$/.test(hecho.cifra);
           return (
-            <article class="bg-crema rounded-md p-5 sm:p-6 border border-linea/70 flex flex-col gap-1.5">
-              <p
+            <div class="grid grid-cols-[minmax(5.5rem,auto)_1fr] items-baseline gap-x-md py-sm border-t border-linea">
+              <dt
                 data-countup={isNumeric ? hecho.cifra : undefined}
-                class="tipo-titular text-[clamp(2.5rem,4.5vw,3.75rem)] text-verde leading-none"
+                class="tipo-titular cifra text-[clamp(2.75rem,5vw,4.5rem)] text-verde leading-none order-1"
               >
                 {hecho.cifra}
-              </p>
-              <p class="text-base text-cafe max-w-[40ch] leading-snug">
+              </dt>
+              <dd class="text-base text-cafe max-w-[34ch] leading-snug order-2">
                 {hecho.texto}
-              </p>
-            </article>
+              </dd>
+            </div>
           );
         })
       }
-    </div>
+    </dl>
   </div>
 </section>
 
@@ -380,7 +370,7 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
 <section class="bg-crema text-cafe py-2xl border-b border-linea">
   <div class="wrap">
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
-      <div class="space-y-3 max-w-3xl">
+      <div class="space-y-3 max-w-[48rem]">
         <div class="flex flex-wrap items-center gap-2">
           <p class="tipo-mono text-cafe-2">{b.escuela.sobretitulo}</p>
           <span class="tipo-mono px-2.5 py-0.5 rounded-pildora border border-cafe/30 text-cafe">
@@ -495,15 +485,17 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
       </div>
 
       <!-- Método en 4 pasos -->
-      <ol class="grid gap-3 sm:grid-cols-2">
+      <ol class="grid gap-x-lg sm:grid-cols-2 border-b border-linea">
         {
           metodoPasos.map((paso, idx) => (
-            <li class="bg-crema rounded-md p-4 border border-linea/70 flex flex-col gap-1">
-              <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
-              <strong class="tipo-semi text-lg uppercase text-cafe leading-tight">
-                {paso.titulo}
-              </strong>
-              <p class="text-sm text-cafe-2 leading-snug">{paso.texto}</p>
+            <li class="grid grid-cols-[2.25rem_1fr] gap-x-3 py-sm border-t border-linea">
+              <span class="tipo-mono cifra text-verde font-bold pt-0.5" aria-hidden="true">0{idx + 1}</span>
+              <div class="space-y-1">
+                <strong class="tipo-semi block text-lg uppercase text-cafe leading-tight">
+                  {paso.titulo}
+                </strong>
+                <p class="text-sm text-cafe-2 leading-snug">{paso.texto}</p>
+              </div>
             </li>
           ))
         }
@@ -550,7 +542,7 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
 <!-- ═══════════════════ 6. CAFÉ PERRO BRAVO (PUERTA 3 · PROTAGONISTA 2 EXPLODED VIEW A4 + 5 EDICIONES) ═══════════════════ -->
 <section class="bg-crema text-cafe py-2xl border-b border-linea">
   <div class="wrap">
-    <div class="space-y-3 max-w-3xl mb-6">
+    <div class="space-y-3 max-w-[48rem] mb-6">
       <p class="tipo-mono text-cafe-2">{b.cafe.sobretitulo}</p>
       <h2 class="tipo-titular text-h2 text-cafe">
         {cafePre}
@@ -629,7 +621,7 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
                 </p>
 
                 <div class="mt-auto pt-3 border-t border-linea flex items-baseline justify-between gap-2">
-                  <span class="tipo-semi text-xl text-cafe whitespace-nowrap">{price}</span>
+                  <span class="tipo-semi cifra text-xl text-cafe whitespace-nowrap">{price}</span>
                   <span class="tipo-mono text-[0.68rem] text-tema-texto font-bold group-hover:underline">
                     {lang === 'en' ? 'View →' : 'Ver →'}
                   </span>
@@ -772,11 +764,6 @@ const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
 
     const syncPauseButton = () => {
       if (!pauseBtn) return;
-      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-      pauseBtn.setAttribute(
-        'aria-label',
-        paused ? (pauseBtn.dataset.playLabel ?? 'Play') : (pauseBtn.dataset.pauseLabel ?? 'Pause'),
-      );
       const icon = pauseBtn.querySelector('[data-hero-pause-icon]');
       const text = pauseBtn.querySelector('[data-hero-pause-text]');
       const isEn = document.documentElement.lang.startsWith('en');
