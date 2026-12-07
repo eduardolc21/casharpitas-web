@@ -1,0 +1,44 @@
+---
+/** Selector de idioma: enlaces a la misma página en cada idioma (no un <select>, para que funcione sin JS). */
+import { HTML_LANG, LOCALES, type Locale } from '../../config';
+
+interface Props {
+  lang: Locale;
+  /** URL absoluta de esta página en cada idioma (la calcula BaseLayout). */
+  hrefs: Record<Locale, string>;
+}
+
+const { lang, hrefs } = Astro.props;
+
+// TODO(A1): mover estas etiquetas a src/i18n/ cuando exista el diccionario de interfaz.
+const names: Record<Locale, string> = { es: 'Español', en: 'English' };
+const navLabel = lang === 'es' ? 'Idioma' : 'Language';
+const toPath = (href: string) => new URL(href).pathname;
+---
+
+<nav aria-label={navLabel}>
+  <ul class="flex gap-1 text-sm">
+    {
+      LOCALES.map((l) => (
+        <li>
+          {l === lang ? (
+            <span aria-current="true" class="rounded px-2 py-1 font-semibold">
+              <span aria-hidden="true">{l.toUpperCase()}</span>
+              <span class="sr-only">{names[l]}</span>
+            </span>
+          ) : (
+            <a
+              href={toPath(hrefs[l])}
+              hreflang={HTML_LANG[l]}
+              lang={HTML_LANG[l]}
+              class="rounded px-2 py-1 underline-offset-4 hover:underline"
+            >
+              <span aria-hidden="true">{l.toUpperCase()}</span>
+              <span class="sr-only">{names[l]}</span>
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</nav>

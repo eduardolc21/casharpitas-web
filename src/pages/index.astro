@@ -1,0 +1,33 @@
+---
+/**
+ * Raíz del sitio: no tiene contenido propio, envía a /es/ o /en/.
+ * - Con JS: según el idioma del navegador (inglés → /en/, cualquier otro → /es/).
+ * - Sin JS: meta refresh a /es/ (idioma por defecto) y enlaces visibles.
+ */
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from 'astro:i18n';
+
+const es = getRelativeLocaleUrl('es', '');
+const en = getRelativeLocaleUrl('en', '');
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Casharpitas</title>
+    <meta name="robots" content="noindex" />
+    <link rel="alternate" hreflang="es-PE" href={getAbsoluteLocaleUrl('es', '')} />
+    <link rel="alternate" hreflang="en" href={getAbsoluteLocaleUrl('en', '')} />
+    <link rel="alternate" hreflang="x-default" href={getAbsoluteLocaleUrl('es', '')} />
+    <link rel="icon" href="data:," />
+    <script is:inline define:vars={{ es, en }}>
+      var l = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+      location.replace(/^en\b/i.test(l) ? en : es);
+    </script>
+    <noscript><meta http-equiv="refresh" content={`0; url=${es}`} /></noscript>
+  </head>
+  <body>
+    <p><a href={es}>Español</a> · <a href={en} lang="en">English</a></p>
+  </body>
+</html>
