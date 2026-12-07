@@ -1,0 +1,67 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import CoffeeEditionPage from '../../../components/ui/CoffeeEditionPage.astro';
+import { SECTION_PATHS } from '../../../config';
+import { getDict } from '../../../i18n';
+import { breadcrumbJsonLd, getProductOg, productJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getDefaultOgImageAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+
+export async function getStaticPaths() {
+  const all = await getCollection('cafes', ({ data }) => !data.draft);
+  const enByKey = Object.fromEntries(
+    all.filter((c) => c.data.lang === 'en').map((c) => [c.data.key, c.data.slug]),
+  );
+  return all
+    .filter((c) => c.data.lang === 'es')
+    .map((cafe) => ({
+      params: { slug: cafe.data.slug },
+      props: {
+        cafe,
+        enSlug: enByKey[cafe.data.key] ?? cafe.data.slug,
+      },
+    }));
+}
+
+interface Props {
+  cafe: CollectionEntry<'cafes'>;
+  enSlug: string;
+}
+
+const { cafe, enSlug } = Astro.props;
+const lang = 'es';
+const t = getDict(lang).ui;
+const og = getProductOg(cafe.data, lang);
+const siteUrl = getSiteUrl(Astro.site);
+const pageUrl = getAbsoluteLocaleUrl(lang, `${SECTION_PATHS.cafe[lang]}/${cafe.data.slug}`);
+const homeUrl = getAbsoluteLocaleUrl(lang, '');
+const coffeeUrl = getAbsoluteLocaleUrl(lang, SECTION_PATHS.cafe[lang]);
+const imageUrl = getDefaultOgImageAbsUrl(Astro.site);
+
+const jsonLd = [
+  productJsonLd(cafe.data, { siteUrl, pageUrl, lang, imageUrl }),
+  breadcrumbJsonLd([
+    { name: 'Inicio', url: homeUrl },
+    { name: t.nav.cafe, url: coffeeUrl },
+    { name: `Perro Bravo ${cafe.data.edition}`, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={cafe.data.title}
+  description={cafe.data.description}
+  alternates={{
+    es: `${SECTION_PATHS.cafe.es}/${cafe.data.slug}/`,
+    en: `${SECTION_PATHS.cafe.en}/${enSlug}/`,
+  }}
+  activeSection="cafe"
+  headerWhatsappMessage={cafe.data.whatsappMessage ?? t.whatsapp.cafe}
+  bodyTema={cafe.data.key}
+  og={og}
+  jsonLd={jsonLd}
+>
+  <CoffeeEditionPage lang={lang} cafe={cafe} />
+</BaseLayout>

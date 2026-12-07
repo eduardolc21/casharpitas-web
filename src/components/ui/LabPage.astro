@@ -1,0 +1,481 @@
+---
+/**
+ * Plantilla de Laboratorio (/es/laboratorio/ y /en/lab/).
+ * Fiel a docs/ux/wireframes/laboratorio.md y docs/ux/mapa-del-sitio.md §2.3.
+ * - Protagonista 1 A4: BeforeAfter (hero).
+ * - Protagonista 2 A4: LineDraw variante="pasos" (método en 4 pasos).
+ * - Microinteracción A4: ParallaxDepth (resultados).
+ * - Formulario B2B en variante `usted` (#hablemos / #lets-talk) + MobileActionBar.
+ */
+import { Picture } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+
+import fincaGrupo from '../../assets/fotos/finca-grupo.jpg';
+import heroCata from '../../assets/fotos/hero-cata.jpg';
+import labProductores from '../../assets/fotos/laboratorio-productores.jpg';
+import rutaTuesteVerde from '../../assets/fotos/ruta-tueste-cafe-verde.jpg';
+
+import BeforeAfter from '../motion/BeforeAfter.astro';
+import LineDraw from '../motion/LineDraw.astro';
+import ParallaxDepth from '../motion/ParallaxDepth.astro';
+
+import {
+  CONTACT_EMAIL,
+  WHATSAPP_DISPLAY,
+  type Locale,
+} from '../../config';
+import { getDict } from '../../i18n';
+import { sectionUrl } from '../../lib/url';
+import Button from './Button.astro';
+import ContactForm from './ContactForm.astro';
+import FaqSection from './FaqSection.astro';
+import MobileActionBar from './MobileActionBar.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const b = dict.bloques.laboratorio;
+
+const allServicios = await getCollection('servicios', ({ data }) => !data.draft && data.lang === lang);
+const servicios = allServicios.sort((a, c) => a.data.order - c.data.order);
+const renderedServicios = await Promise.all(
+  servicios.map(async (s) => ({ entry: s, rendered: await render(s) })),
+);
+
+const anchors =
+  lang === 'en'
+    ? {
+        whatWeDo: 'what-we-do',
+        firstCard: servicios[0]?.data.slug ?? 'lot-analysis',
+        samples: 'samples',
+        greenCoffee: 'green-coffee',
+        visits: 'visits',
+        letsTalk: 'lets-talk',
+        team: 'team',
+      }
+    : {
+        whatWeDo: 'que-hacemos',
+        firstCard: servicios[0]?.data.slug ?? 'analisis-de-lote',
+        samples: 'muestras',
+        greenCoffee: 'cafe-verde',
+        visits: 'visitas',
+        letsTalk: 'hablemos',
+        team: 'equipo',
+      };
+
+const cardTemas = ['papel', 'old-times', 'floral', 'funky', 'mieles-negras', 'robusta'] as const;
+const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
+  etiqueta: `0${idx + 1}`,
+  titulo: p.titulo,
+  descripcion: p.texto,
+}));
+---
+
+<!-- ═══════════════════ 1. HERO CON BEFORE / AFTER (PROTAGONISTA 1 A4) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-xl lg:py-2xl border-b border-linea">
+  <div class="wrap grid gap-8 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-6 space-y-5">
+      <p class="tipo-mono text-cafe-2">{b.hero.sobretitulo}</p>
+      <h1 class="tipo-titular text-h1 text-cafe">{b.hero.h1}</h1>
+      <p class="text-lead text-cafe-2 max-w-[46ch]">{b.hero.bajada}</p>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <WhatsAppButton
+          lang={lang}
+          message={t.whatsapp.laboratorio}
+          label={t.botones.hablemosLoteUsted}
+          variant="whatsapp"
+        />
+        <Button href={`#${anchors.letsTalk}`} variant="secundario">
+          {t.botones.dejarDatos}
+        </Button>
+      </div>
+
+      <ul class="grid gap-2 pt-3 border-t border-linea">
+        {
+          b.hero.pruebas.map((prueba) => (
+            <li class="flex items-start gap-2 text-sm text-cafe">
+              <span aria-hidden="true" class="text-verde font-bold mt-0.5">
+                ✓
+              </span>
+              <span>{prueba}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div class="lg:col-span-6">
+      <BeforeAfter
+        antes={{
+          img: rutaTuesteVerde,
+          alt: dict.bloques.rutas['tueste-y-cafe-verde'].fotoAlt,
+          etiqueta: `01 · ${b.hero.antes}`,
+        }}
+        despues={{
+          img: heroCata,
+          alt: dict.bloques.inicio.hero.fotosAlt[1],
+          etiqueta: `02 · ${b.hero.despues}`,
+        }}
+        inicial={50}
+        proporcion="4 / 3"
+        ariaLabel={t.a11y.compararCafe}
+        lang={lang}
+      />
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. QUÉ HACEMOS (6 SERVICIOS) ═══════════════════ -->
+<section id={anchors.whatWeDo} class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div class="space-y-3 max-w-3xl">
+        <p class="tipo-mono text-cafe-2">01 · {b.hero.sobretitulo}</p>
+        <h2 class="tipo-titular text-h2 text-cafe">{b.queHacemos.titulo}</h2>
+        <p class="text-lead text-cafe-2 max-w-[48ch]">{b.queHacemos.bajada}</p>
+      </div>
+      <a
+        href={`#${anchors.firstCard}`}
+        class="inline-flex items-center gap-2 min-h-[44px] font-bold uppercase tracking-[var(--tracking-boton)] text-sm text-verde hover:text-cafe underline underline-offset-4 shrink-0"
+      >
+        <span>{b.queHacemos.cta}</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        b.queHacemos.servicios.map((srv, idx) => (
+          <article
+            data-tema={cardTemas[idx % cardTemas.length]}
+            class="bg-tema-fondo text-tema-texto rounded-md p-6 border border-linea/70 shadow-sm hover:-translate-y-1 transition-transform duration-[var(--duracion-media)] ease-rebote flex flex-col gap-2"
+          >
+            <span class="tipo-mono text-xs font-bold opacity-85">0{idx + 1}</span>
+            <h3 class="tipo-titular text-h3 text-tema-texto leading-[0.98]">{srv.titulo}</h3>
+            <p class="text-base text-cafe-2 leading-relaxed mt-1">{srv.texto}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. MÉTODO EN 4 PASOS · LINE DRAW (PROTAGONISTA 2 A4) ═══════════════════ -->
+<section data-tema="oscuro" class="bg-tema-fondo text-tema-texto py-2xl">
+  <div class="wrap space-y-8">
+    <div class="max-w-3xl space-y-2">
+      <p class="tipo-mono text-oro">02 · {b.hero.sobretitulo}</p>
+      <h2 class="tipo-titular text-h2 text-crema">{b.metodo.titulo}</h2>
+    </div>
+
+    <LineDraw
+      variante="pasos"
+      tema="oscuro"
+      pasos={pasosLineDraw}
+      cierre={b.metodo.cierre}
+      ariaLabel={b.metodo.titulo}
+    />
+  </div>
+</section>
+
+<!-- ═══════════════════ 4. QUÉ PUEDE PEDIR HOY (4 FICHAS DE SERVICIO) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+  <div class="wrap space-y-8">
+    <div class="max-w-3xl space-y-3">
+      <h2 class="tipo-titular text-h2 text-cafe">{b.fichas.titulo}</h2>
+      <p class="text-lead text-cafe-2 max-w-[54ch]">{b.fichas.comun}</p>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      {
+        renderedServicios.map(({ entry: s, rendered: { Content } }, idx) => (
+          <article
+            id={s.data.slug}
+            class="bg-crema rounded-md p-6 sm:p-8 border border-linea shadow-sm flex flex-col gap-5"
+          >
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
+                <div class="flex flex-wrap gap-1.5">
+                  {s.data.audience.map((aud) => (
+                    <span class="tipo-mono text-[0.65rem] px-2.5 py-0.5 rounded-pildora border border-cafe/25 bg-papel text-cafe">
+                      {t.servicio.publicos[aud]}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <h3 class="tipo-titular text-h3 text-cafe">{s.data.title}</h3>
+              <p class="text-base text-cafe-2 leading-relaxed">{s.data.description}</p>
+            </div>
+
+            {s.data.includes.length > 0 && (
+              <div class="space-y-2">
+                <p class="tipo-mono text-cafe-2">{t.servicio.incluye}</p>
+                <ul class="space-y-1.5 text-sm text-cafe">
+                  {s.data.includes.map((inc) => (
+                    <li class="flex items-start gap-2">
+                      <span aria-hidden="true" class="text-verde font-bold">
+                        ·
+                      </span>
+                      <span>{inc}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <dl class="grid sm:grid-cols-3 gap-3 pt-4 border-t border-linea text-sm">
+              {s.data.sample && (
+                <div>
+                  <dt class="tipo-mono text-cafe-2">{t.servicio.muestra}</dt>
+                  <dd class="font-semibold text-cafe mt-0.5">{s.data.sample}</dd>
+                </div>
+              )}
+              {s.data.turnaround && (
+                <div>
+                  <dt class="tipo-mono text-cafe-2">{t.servicio.resultados}</dt>
+                  <dd class="font-semibold text-cafe mt-0.5">{s.data.turnaround}</dd>
+                </div>
+              )}
+              <div>
+                <dt class="tipo-mono text-cafe-2">{t.servicio.precio}</dt>
+                <dd class="tipo-semi text-base uppercase text-verde mt-0.5">{s.data.price}</dd>
+              </div>
+            </dl>
+
+            <div class="text-sm text-cafe-2 prose-editorial">
+              <Content />
+            </div>
+
+            <div class="mt-auto pt-4 border-t border-linea flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <WhatsAppButton
+                lang={lang}
+                message={s.data.whatsappMessage ?? t.whatsapp.laboratorio}
+                label={t.botones.consultarServicio}
+                variant="whatsapp"
+                size="sm"
+              />
+              <a
+                href={`#${anchors.letsTalk}`}
+                data-select-service={s.data.key}
+                class="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-cafe hover:text-verde underline underline-offset-4"
+              >
+                {t.botones.porFormulario} →
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 5. ENVÍE SU MUESTRA · CAFÉ VERDE · VISITAS ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap grid gap-6 lg:grid-cols-3">
+    <!-- #muestras -->
+    <article id={anchors.samples} class="bg-papel rounded-md p-6 sm:p-7 border border-linea flex flex-col gap-4">
+      <p class="tipo-mono text-verde font-bold">01</p>
+      <h2 class="tipo-titular text-h3 text-cafe">{b.muestras.titulo}</h2>
+      <ol class="space-y-2.5 text-sm text-cafe-2">
+        {
+          b.muestras.pasos.map((paso, idx) => (
+            <li class="flex items-start gap-2.5">
+              <span class="tipo-mono font-bold text-cafe shrink-0">{idx + 1}.</span>
+              <span>{paso}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="text-sm font-bold text-cafe pt-2 border-t border-linea">{b.muestras.resultado}</p>
+      <div class="mt-auto pt-2">
+        <WhatsAppButton
+          lang={lang}
+          message={t.whatsapp.muestra}
+          label={b.muestras.cta}
+          variant="whatsapp"
+          size="sm"
+          fullWidth={true}
+        />
+      </div>
+    </article>
+
+    <!-- #cafe-verde -->
+    <article id={anchors.greenCoffee} class="bg-papel rounded-md p-6 sm:p-7 border border-linea flex flex-col gap-4">
+      <p class="tipo-mono text-verde font-bold">02</p>
+      <h2 class="tipo-titular text-h3 text-cafe">{b.cafeVerde.titulo}</h2>
+      <p class="text-base text-cafe-2 leading-relaxed">{b.cafeVerde.texto}</p>
+      <div class="mt-auto pt-2">
+        <WhatsAppButton
+          lang={lang}
+          message={t.whatsapp.cafeVerde}
+          label={b.cafeVerde.cta}
+          variant="secundario"
+          size="sm"
+          fullWidth={true}
+        />
+      </div>
+    </article>
+
+    <!-- #visitas -->
+    <article id={anchors.visits} class="bg-papel rounded-md overflow-hidden border border-linea flex flex-col">
+      <div class="aspect-[16/10] overflow-hidden bg-cafe">
+        <Picture
+          src={fincaGrupo}
+          alt={b.visitas.fotoAlt}
+          widths={[420, 720]}
+          sizes="(min-width: 1024px) 33vw, 100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover"
+        />
+      </div>
+      <div class="p-6 sm:p-7 flex-1 flex flex-col gap-4">
+        <p class="tipo-mono text-verde font-bold">03</p>
+        <h2 class="tipo-titular text-h3 text-cafe">{b.visitas.titulo}</h2>
+        <p class="text-base text-cafe-2 leading-relaxed">{b.visitas.texto}</p>
+        <div class="mt-auto pt-2">
+          <WhatsAppButton
+            lang={lang}
+            message={t.whatsapp.visita}
+            label={b.visitas.cta}
+            variant="secundario"
+            size="sm"
+            fullWidth={true}
+          />
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ═══════════════════ 6. RESULTADOS + PARALLAX DEPTH (A4) ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-6">
+      <ParallaxDepth
+        img={labProductores}
+        alt={b.resultados.fotoAlt}
+        pie={`Moyobamba · ${b.hero.sobretitulo}`}
+        intensidad="sutil"
+        inclinacion3d={true}
+        proporcion="4 / 3"
+      />
+    </div>
+
+    <div class="lg:col-span-6 space-y-6">
+      <h2 class="tipo-titular text-h2 text-cafe">{b.resultados.titulo}</h2>
+      <ul class="space-y-3.5 text-base text-cafe">
+        {
+          b.resultados.hechos.map((hecho) => (
+            <li class="flex items-start gap-3">
+              <span aria-hidden="true" class="text-verde font-bold mt-0.5">
+                ✓
+              </span>
+              <span>{hecho}</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="pt-2">
+        <Button href={sectionUrl(lang, 'nosotros', anchors.team)} variant="secundario">
+          {b.resultados.cta}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 7. PREGUNTAS FRECUENTES B2B ═══════════════════ -->
+<FaqSection
+  lang={lang}
+  items={b.faq}
+  whatsappMessage={t.whatsapp.laboratorio}
+  ctaLabel={t.botones.otraDudaUsted}
+  bg="crema"
+/>
+
+<!-- ═══════════════════ 8. #HABLEMOS (FORMULARIO B2B EN "USTED" + CONTACTO DIRECTO) ═══════════════════ -->
+<section id={anchors.letsTalk} data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-t border-linea">
+  <div class="wrap space-y-8">
+    <div class="max-w-3xl space-y-3">
+      <h2 class="tipo-titular text-h2 text-cafe">{b.hablemos.titulo}</h2>
+      <p class="text-lead text-cafe-2">{b.hablemos.bajada}</p>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <!-- Contacto directo: arriba en móvil, lateral en escritorio -->
+      <aside class="lg:col-span-4 lg:order-2 bg-crema rounded-md p-6 border border-linea space-y-5">
+        <div class="space-y-1">
+          <p class="tipo-mono text-cafe-2">{t.contacto.whatsapp}</p>
+          <p class="tipo-semi text-2xl text-cafe">{WHATSAPP_DISPLAY}</p>
+        </div>
+        <WhatsAppButton
+          lang={lang}
+          message={t.whatsapp.laboratorio}
+          label={t.botones.hablemosLoteUsted}
+          variant="whatsapp"
+          fullWidth={true}
+        />
+        <dl class="space-y-3 pt-4 border-t border-linea text-sm">
+          <div>
+            <dt class="tipo-mono text-cafe-2">{t.contacto.correo}</dt>
+            <dd class="mt-0.5">
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                class="inline-flex items-center min-h-[44px] md:min-h-0 font-semibold text-cafe hover:text-verde underline underline-offset-4"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt class="tipo-mono text-cafe-2">{t.contacto.horario}</dt>
+            <dd class="text-cafe mt-0.5">{t.contacto.horarioValor}</dd>
+          </div>
+          <div>
+            <dd class="text-cafe-2">{t.contacto.respuestaUsted}</dd>
+          </div>
+        </dl>
+      </aside>
+
+      <!-- Formulario en trato de "usted" -->
+      <div class="lg:col-span-8 lg:order-1">
+        <ContactForm
+          lang={lang}
+          tone="usted"
+          defaultType="organizacion"
+          lockType={true}
+          idPrefix="lab-form"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Barra fija móvil (64 px + safe-area) -->
+<MobileActionBar
+  lang={lang}
+  label={t.botones.hablemosLoteUsted}
+  whatsappMessage={t.whatsapp.laboratorio}
+/>
+
+<script>
+  // Preseleccionar servicio al hacer clic en "Por formulario" desde cualquiera de las 4 fichas
+  document.querySelectorAll<HTMLAnchorElement>('[data-select-service]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const val = link.dataset.selectService;
+      const select = document.querySelector<HTMLSelectElement>('#lab-form-servicio');
+      if (select && val && Array.from(select.options).some((o) => o.value === val)) {
+        select.value = val;
+      }
+    });
+  });
+</script>

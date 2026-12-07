@@ -1,0 +1,289 @@
+---
+/**
+ * Plantilla de ficha de edición Perro Bravo (/es/cafe/[slug]/ y /en/coffee/[slug]/).
+ * Fiel a docs/ux/wireframes/cafe-edicion.md.
+ * - Toda la página hereda el color de ficha de la edición (`bodyTema={cafe.data.key}` en BaseLayout).
+ * - Microinteracciones A4: LightSweep (bolsa/etiqueta) + PopIn (chips de notas).
+ * - Ranura oculta `data-slot="cart"` reservada para Etapa 2 (A7) + MobileActionBar.
+ */
+import { Picture } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+
+import bolsaFloral from '../../assets/bolsas/floral.png';
+import bolsaFunky from '../../assets/bolsas/funky.png';
+import bolsaMielesNegras from '../../assets/bolsas/mieles-negras.png';
+import bolsaOldTimes from '../../assets/bolsas/old-times.png';
+import bolsaRobusta from '../../assets/bolsas/robusta.png';
+
+import LightSweep from '../motion/LightSweep.astro';
+import PopIn, { type TemaChip } from '../motion/PopIn.astro';
+
+import { formatPricePen, type Locale } from '../../config';
+import { fmt, getDict } from '../../i18n';
+import { courseUrl, editionUrl, sectionUrl } from '../../lib/url';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Button from './Button.astro';
+import CoffeeShippingBlock from './CoffeeShippingBlock.astro';
+import CtaBand from './CtaBand.astro';
+import FaqSection from './FaqSection.astro';
+import MobileActionBar from './MobileActionBar.astro';
+import PerroBravoMark from './PerroBravoMark.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  cafe: CollectionEntry<'cafes'>;
+}
+
+const { lang, cafe } = Astro.props;
+const { Content } = await render(cafe);
+
+const dict = getDict(lang);
+const t = dict.ui;
+const bCafe = dict.bloques.cafe;
+const bEd = dict.bloques.cafeEdicion;
+
+const bagByKey: Record<string, ImageMetadata> = {
+  'old-times': bolsaOldTimes,
+  floral: bolsaFloral,
+  funky: bolsaFunky,
+  'mieles-negras': bolsaMielesNegras,
+  robusta: bolsaRobusta,
+};
+
+const bagImg = cafe.data.image ?? bagByKey[cafe.data.key] ?? bolsaOldTimes;
+const bagAlt = cafe.data.imageAlt ?? fmt(bEd.bolsaAlt, { edicion: cafe.data.edition });
+const price = formatPricePen(cafe.data.priceCents);
+const waMessage = cafe.data.whatsappMessage ?? t.whatsapp.cafe;
+const ctaLabel = cafe.data.available
+  ? fmt(t.botones.pedirEdicion, { edicion: cafe.data.edition })
+  : t.botones.avisameVuelva;
+
+const otherCafes = (
+  await getCollection('cafes', ({ data }) => !data.draft && data.lang === lang && data.key !== cafe.data.key)
+).sort((a, c) => a.data.order - c.data.order);
+
+const grindLabels = cafe.data.grind.map((g) => t.edicion.molienda[g]);
+
+const techRows: Array<{ label: string; value: string; full?: boolean }> = [
+  { label: t.edicion.origen, value: cafe.data.origin },
+  { label: t.edicion.variedad, value: cafe.data.variety },
+  ...(cafe.data.process ? [{ label: t.edicion.proceso, value: cafe.data.process }] : []),
+  { label: t.edicion.peso, value: `${cafe.data.weightGrams} g · ${t.edicion.tostado}` },
+  ...(grindLabels.length
+    ? [{ label: t.edicion.presentaciones, value: grindLabels.join(' · '), full: true }]
+    : []),
+  ...(cafe.data.roastDateOnBag ? [{ label: t.edicion.tueste, value: t.edicion.tuesteValor }] : []),
+  ...(cafe.data.body ? [{ label: t.edicion.cuerpo, value: cafe.data.body }] : []),
+  ...(cafe.data.finish ? [{ label: t.edicion.posgusto, value: cafe.data.finish }] : []),
+  { label: t.edicion.notas, value: cafe.data.notes.join(' · '), full: true },
+  ...(cafe.data.packer ? [{ label: t.edicion.envasado, value: cafe.data.packer, full: true }] : []),
+];
+---
+
+<!-- ═══════════════════ 1. PRODUCTO ═══════════════════ -->
+<section class="py-lg lg:py-xl border-b border-linea">
+  <div class="wrap space-y-6">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: `${t.nav.cafe} · ${t.sitio.perroBravo}`, href: sectionUrl(lang, 'cafe') },
+        { label: cafe.data.edition },
+      ]}
+    />
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+      <!-- Bolsa sobre banda de color con LightSweep (A4) -->
+      <div class="lg:col-span-5">
+        <LightSweep intensidad="media" alEntrar={true} class="block w-full rounded-lg shadow-md">
+          <div
+            style="--perro-fondo: var(--tema-acento);"
+            class="bg-tema-acento text-tema-sobre-acento rounded-lg p-6 sm:p-10 flex flex-col items-center justify-center min-h-[320px] sm:min-h-[440px]"
+          >
+            <div class="w-full flex items-center justify-between gap-2 mb-4">
+              <span class="tipo-marca text-sm">{t.sitio.perroBravo}</span>
+              <span class="tipo-mono text-xs font-semibold">{cafe.data.weightGrams} g</span>
+            </div>
+            <Picture
+              src={bagImg}
+              alt={bagAlt}
+              widths={[320, 560]}
+              sizes="(min-width: 1024px) 38vw, 80vw"
+              formats={['avif', 'webp']}
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="h-[260px] sm:h-[340px] w-auto object-contain [filter:var(--sombra-bolsa)]"
+            />
+          </div>
+        </LightSweep>
+      </div>
+
+      <!-- Datos principales y CTA -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="flex items-center gap-3">
+          <div
+            style="--perro-fondo: var(--tema-acento);"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-sm bg-tema-acento text-tema-sobre-acento p-2"
+          >
+            <PerroBravoMark decorative={false} label={bEd.logoAlt} class="w-full h-full" />
+          </div>
+          <div>
+            <p class="tipo-marca text-base text-cafe leading-none">{t.sitio.perroBravo}</p>
+            <p class="tipo-mono text-cafe-2 mt-1">
+              {cafe.data.variety}
+              {cafe.data.process ? ` · ${cafe.data.process}` : ''} · {cafe.data.origin}
+            </p>
+          </div>
+        </div>
+
+        <h1 class="tipo-titular text-h1 text-tema-texto">{cafe.data.edition}</h1>
+
+        {!cafe.data.available && (
+          <p class="tipo-mono inline-block px-3 py-1 rounded-sm bg-oro text-cafe font-bold">
+            {t.edicion.agotada}
+          </p>
+        )}
+
+        <!-- Chips de notas con PopIn (A4) -->
+        <div>
+          <p class="tipo-mono text-cafe-2 mb-2">{t.edicion.notas}</p>
+          <PopIn tema={cafe.data.key as TemaChip} items={[...cafe.data.notes]} />
+        </div>
+
+        <div class="flex flex-wrap items-baseline gap-3 pt-2">
+          <p class="tipo-semi text-precio text-cafe leading-none">{price}</p>
+          <p class="tipo-mono text-cafe-2">
+            {cafe.data.weightGrams} g · {t.edicion.tostado}
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+          <WhatsAppButton
+            lang={lang}
+            message={waMessage}
+            label={ctaLabel}
+            variant="whatsapp"
+          />
+          <!-- Ranura reservada para Etapa 2 (A7): Agregar al carrito, oculta en Etapa 1 -->
+          <div data-slot="cart" data-sku={cafe.data.sku} hidden aria-hidden="true"></div>
+          <Button href={sectionUrl(lang, 'cafe')} variant="secundario">
+            {t.botones.verEdiciones}
+          </Button>
+        </div>
+
+        <p class="text-sm text-cafe-2 max-w-[56ch]">{t.edicion.letraChica}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. FICHA TÉCNICA + CÓMO PREPARARLO ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-start">
+    <!-- Ficha técnica mono -->
+    <div class="lg:col-span-7 space-y-5">
+      <h2 class="tipo-titular text-h2 text-cafe">{t.edicion.fichaTecnica}</h2>
+      <dl class="grid sm:grid-cols-2 gap-x-6 border-t border-linea">
+        {
+          techRows.map((row) => (
+            <div class:list={['py-3.5 border-b border-linea', row.full && 'sm:col-span-2']}>
+              <dt class="tipo-mono text-cafe-2">{row.label}</dt>
+              <dd class="text-base font-semibold text-cafe mt-1">{row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <!-- Descripción y Cómo prepararlo -->
+    <div class="lg:col-span-5 bg-crema rounded-md p-6 sm:p-8 border border-linea space-y-5">
+      <div class="prose-editorial">
+        <Content />
+      </div>
+      <div class="pt-3 border-t border-linea">
+        <a
+          href={courseUrl(lang, 'brewing')}
+          class="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-verde hover:text-cafe underline underline-offset-4"
+        >
+          <span>{bEd.preparar.cta}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. OTRAS EDICIONES ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap space-y-6">
+    <h2 class="tipo-titular text-h2 text-cafe">{t.edicion.otras}</h2>
+
+    <div
+      class="carrusel-x grid grid-flow-col auto-cols-[76%] sm:auto-cols-[44%] lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0"
+    >
+      {
+        otherCafes.map((other) => (
+          <a
+            href={editionUrl(lang, other.data.slug)}
+            data-tema={other.data.key}
+            class="group snap-start flex flex-col rounded-md overflow-hidden bg-tema-fondo text-tema-texto border border-linea/60 shadow-sm hover:shadow-md transition-transform duration-[var(--duracion-media)] ease-rebote hover:-translate-y-1"
+          >
+            <div class="bg-tema-acento text-tema-sobre-acento p-4 flex items-center justify-center">
+              <Picture
+                src={bagByKey[other.data.key] ?? bolsaOldTimes}
+                alt={fmt(bEd.bolsaAlt, { edicion: other.data.edition })}
+                widths={[200, 320]}
+                sizes="180px"
+                formats={['avif', 'webp']}
+                loading="lazy"
+                decoding="async"
+                class="h-[150px] w-auto object-contain [filter:var(--sombra-bolsa)] transition-transform duration-[var(--duracion-lenta)] ease-salida group-hover:scale-105"
+              />
+            </div>
+            <div class="p-4 flex-1 flex flex-col gap-1.5">
+              <h3 class="tipo-titular text-2xl text-tema-texto leading-none">{other.data.edition}</h3>
+              <p class="tipo-acento text-base text-tema-texto">
+                {other.data.notes.slice(0, 2).join(' · ')}
+              </p>
+              <div class="mt-auto pt-2.5 border-t border-linea flex items-baseline justify-between">
+                <span class="tipo-semi text-lg text-cafe">{formatPricePen(other.data.priceCents)}</span>
+                <span class="tipo-mono text-xs text-tema-texto font-bold">→</span>
+              </div>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 4. ENVÍOS Y FAQ ═══════════════════ -->
+<CoffeeShippingBlock lang={lang} whatsappMessage={waMessage} showCta={false} bg="papel" />
+
+<FaqSection
+  lang={lang}
+  items={bCafe.faq}
+  whatsappMessage={waMessage}
+  bg="crema"
+/>
+
+<!-- ═══════════════════ 5. BANDA CTA ═══════════════════ -->
+<CtaBand
+  lang={lang}
+  eyebrow={bCafe.hero.sobretitulo}
+  title={fmt(bEd.bandaCta.titulo, { edicion: cafe.data.edition })}
+  whatsappMessage={waMessage}
+  whatsappLabel={ctaLabel}
+  secondaryHref={sectionUrl(lang, 'cafe')}
+  secondaryLabel={t.botones.verEdiciones}
+  theme="oscuro"
+/>
+
+<!-- Barra fija móvil -->
+<MobileActionBar
+  lang={lang}
+  label={fmt(t.botones.pedirEdicionCorto, { edicion: cafe.data.edition, precio: price })}
+  whatsappMessage={waMessage}
+/>

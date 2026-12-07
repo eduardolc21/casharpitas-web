@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import LabPage from '../../../components/ui/LabPage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg, localBusinessJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getDefaultOgImageAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'en';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'laboratorio');
+const og = getPageOg('laboratorio', lang);
+const t = getDict(lang).ui;
+const siteUrl = getSiteUrl(Astro.site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('laboratorio')}
+  activeSection="laboratorio"
+  headerWhatsappMessage={t.whatsapp.laboratorio}
+  og={og}
+  jsonLd={localBusinessJsonLd({ siteUrl, lang, imageUrl: getDefaultOgImageAbsUrl(Astro.site) })}
+>
+  <LabPage lang={lang} />
+</BaseLayout>

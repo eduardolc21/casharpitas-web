@@ -1,0 +1,287 @@
+---
+/**
+ * Plantilla de Café Perro Bravo (/es/cafe/ y /en/coffee/).
+ * Fiel a docs/ux/wireframes/cafe.md.
+ * - Protagonista A4: LiquidEditions (5 ediciones con vertido SVG y evento `edicion:cambio` en banda superior).
+ * - Microinteracción A4: MaskReveal ("Quién lo hace").
+ * - Barra fija móvil sincronizada con la edición activa.
+ */
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+
+import bolsaFloral from '../../assets/bolsas/floral.png';
+import bolsaFunky from '../../assets/bolsas/funky.png';
+import bolsaMielesNegras from '../../assets/bolsas/mieles-negras.png';
+import bolsaOldTimes from '../../assets/bolsas/old-times.png';
+import bolsaRobusta from '../../assets/bolsas/robusta.png';
+import fincaCosecha from '../../assets/fotos/finca-cosecha.jpg';
+
+import LiquidEditions, { type Edicion, type EdicionTema } from '../motion/LiquidEditions.astro';
+import MaskReveal from '../motion/MaskReveal.astro';
+
+import {
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  WHATSAPP_NUMBER,
+  formatPricePen,
+  type Locale,
+} from '../../config';
+import { fmt, getDict } from '../../i18n';
+import { editionUrl, sectionUrl } from '../../lib/url';
+import Button from './Button.astro';
+import CoffeeShippingBlock from './CoffeeShippingBlock.astro';
+import CtaBand from './CtaBand.astro';
+import FaqSection from './FaqSection.astro';
+import MobileActionBar from './MobileActionBar.astro';
+import PerroBravoMark from './PerroBravoMark.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const b = dict.bloques.cafe;
+const bEd = dict.bloques.cafeEdicion;
+
+const allCafes = await getCollection('cafes', ({ data }) => !data.draft && data.lang === lang);
+const cafes = allCafes.sort((a, c) => a.data.order - c.data.order);
+
+const bagByKey: Record<string, ImageMetadata> = {
+  'old-times': bolsaOldTimes,
+  floral: bolsaFloral,
+  funky: bolsaFunky,
+  'mieles-negras': bolsaMielesNegras,
+  robusta: bolsaRobusta,
+};
+
+const swatchByKey: Record<string, string> = {
+  'old-times': '#B34B28',
+  floral: '#A8CDE4',
+  funky: '#23644D',
+  'mieles-negras': '#642D4D',
+  robusta: '#2E2621',
+};
+
+const ediciones: Edicion[] = cafes.map((c) => {
+  const extraParts: string[] = [];
+  if (c.data.body) extraParts.push(`${t.edicion.cuerpo}: ${c.data.body}`);
+  if (c.data.finish) extraParts.push(`${t.edicion.posgusto}: ${c.data.finish}`);
+  const variedad = c.data.process ? `${c.data.variety} · ${c.data.process}` : c.data.variety;
+
+  return {
+    id: c.data.key as EdicionTema,
+    nombre: c.data.edition,
+    variedad,
+    notas: [...c.data.notes],
+    precio: (c.data.priceCents / 100).toFixed(2),
+    extra: extraParts.length ? extraParts.join(' · ') : undefined,
+    origen: `${c.data.origin} · ${c.data.weightGrams} g · ${t.edicion.tostado.toLowerCase()}`,
+    imagen: bagByKey[c.data.key],
+    imagenAlt: fmt(bEd.bolsaAlt, { edicion: c.data.edition }),
+    whatsappMessage: c.data.whatsappMessage,
+    hrefFicha: editionUrl(lang, c.data.slug),
+  };
+});
+
+const editionByKey = Object.fromEntries(cafes.map((c) => [c.data.key, c]));
+const firstCafe = cafes[0];
+---
+
+<!-- ═══════════════════ 1. BANDA DE ETIQUETA + HERO + LIQUID EDITIONS (PROTAGONISTA A4) ═══════════════════ -->
+<section class="bg-crema text-cafe">
+  <!-- Banda superior Perro Bravo sincronizada con el evento `edicion:cambio` -->
+  <div
+    id="cafe-banda-edicion"
+    data-tema="old-times"
+    style="--perro-fondo: var(--tema-acento);"
+    class="bg-tema-acento text-tema-sobre-acento transition-colors duration-[var(--duracion-lenta)] ease-salida"
+  >
+    <div class="wrap py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <PerroBravoMark decorative={false} label={b.hero.logoAlt} class="w-10 h-auto" />
+        <div>
+          <p class="tipo-marca text-base sm:text-lg leading-none">{t.sitio.perroBravo}</p>
+          <p class="tipo-mono text-[0.72rem] mt-0.5">{b.hero.sobretitulo}</p>
+        </div>
+      </div>
+      <p class="tipo-mono text-[0.72rem]">{t.edicion.tostado} · 250 g</p>
+    </div>
+  </div>
+
+  <div class="wrap py-xl lg:py-2xl space-y-8">
+    <div class="max-w-3xl space-y-3">
+      <h1 class="tipo-titular text-h1 text-cafe">{b.hero.h1}</h1>
+      <p class="tipo-mono text-cafe-2">{b.hero.selector}</p>
+    </div>
+
+    <div id="cafe-liquid-wrap">
+      <LiquidEditions
+        ediciones={ediciones}
+        inicial="old-times"
+        lang={lang}
+        whatsapp={WHATSAPP_NUMBER}
+        etapa2={false}
+        actualizarHash={true}
+        textos={{
+          label: b.hero.selector,
+          pedir: (nombre) => fmt(t.botones.pedirEdicion, { edicion: nombre }),
+          verFicha: t.botones.verFicha,
+          carrito: t.botones.agregarCarrito,
+          alt: (nombre) => fmt(bEd.bolsaAlt, { edicion: nombre }),
+        }}
+      />
+    </div>
+
+    <p class="text-sm text-cafe-2 max-w-[62ch]">{t.edicion.letraChica}</p>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. ¿CUÁL ELIJO? ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-t border-linea">
+  <div class="wrap max-w-4xl space-y-6">
+    <h2 class="tipo-titular text-h2 text-cafe">{b.cualElijo.titulo}</h2>
+
+    <ul class="divide-y divide-linea border-y border-linea">
+      {
+        b.cualElijo.opciones.map((op) => {
+          const ed = editionByKey[op.edicion];
+          if (!ed) return null;
+          return (
+            <li>
+              <a
+                href={`#${op.edicion}`}
+                data-pick-edition={op.edicion}
+                class="group flex items-center justify-between gap-4 py-4 min-h-[56px] hover:bg-crema/70 px-3 -mx-3 rounded-sm transition-colors"
+              >
+                <span class="flex items-center gap-3.5 min-w-0">
+                  <span
+                    aria-hidden="true"
+                    class="w-4 h-4 rounded-full shrink-0 border border-cafe/20"
+                    style={`background:${swatchByKey[op.edicion] ?? '#2B1F17'}`}
+                  />
+                  <span class="text-base sm:text-lg font-medium text-cafe-2 group-hover:text-cafe">
+                    {op.gusto}
+                  </span>
+                </span>
+
+                <span class="flex items-center gap-2 shrink-0">
+                  <strong class="tipo-titular text-xl sm:text-2xl text-cafe">
+                    {ed.data.edition}
+                  </strong>
+                  <span class="tipo-mono text-xs text-cafe-2 hidden sm:inline">
+                    {formatPricePen(ed.data.priceCents)}
+                  </span>
+                  <span aria-hidden="true" class="text-verde font-bold">
+                    →
+                  </span>
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. ENVÍOS Y PAGO ═══════════════════ -->
+<CoffeeShippingBlock lang={lang} whatsappMessage={t.whatsapp.cafe} bg="crema" />
+
+<!-- ═══════════════════ 4. QUIÉN LO HACE ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-t border-linea">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
+    <figure class="lg:col-span-5">
+      <MaskReveal forma="circulo" radio="lg">
+        <Picture
+          src={fincaCosecha}
+          alt={b.quienLoHace.fotoAlt}
+          widths={[540, 960]}
+          sizes="(min-width: 1024px) 42vw, 100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          decoding="async"
+          class="w-full aspect-[4/4.5] object-cover"
+        />
+      </MaskReveal>
+    </figure>
+
+    <div class="lg:col-span-7 space-y-5">
+      <p class="tipo-mono text-cafe-2">{t.sitio.perroBravoNota}</p>
+      <h2 class="tipo-titular text-h2 text-cafe">{b.quienLoHace.titulo}</h2>
+      <p class="text-lead text-cafe-2 max-w-[48ch]">{b.quienLoHace.texto}</p>
+      <p class="text-base text-cafe-2 max-w-[54ch]">{b.quienLoHace.tueste}</p>
+      <p class="tipo-semi text-h3 uppercase text-verde">{b.quienLoHace.remate}</p>
+
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
+        <Button href={sectionUrl(lang, 'nosotros')} variant="primario">
+          {b.quienLoHace.ctaNosotros}
+        </Button>
+        <Button href={sectionUrl(lang, 'escuela')} variant="secundario">
+          {b.quienLoHace.ctaEscuela}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 5. PREGUNTAS FRECUENTES ═══════════════════ -->
+<FaqSection
+  lang={lang}
+  items={b.faq}
+  whatsappMessage={t.whatsapp.cafe}
+  bg="crema"
+/>
+
+<!-- ═══════════════════ 6. BANDA CTA ═══════════════════ -->
+<CtaBand
+  lang={lang}
+  eyebrow={b.hero.sobretitulo}
+  title={b.bandaCta.titulo}
+  whatsappMessage={t.whatsapp.cafe}
+  whatsappLabel={t.botones.pedirWhatsapp}
+  secondaryHref={INSTAGRAM_URL}
+  secondaryLabel={`Instagram @${INSTAGRAM_HANDLE}`}
+  theme="oscuro"
+/>
+
+<!-- Barra fija móvil (64 px + safe-area) -->
+<MobileActionBar
+  lang={lang}
+  label={firstCafe
+    ? fmt(t.botones.pedirEdicionCorto, {
+        edicion: firstCafe.data.edition,
+        precio: formatPricePen(firstCafe.data.priceCents),
+      })
+    : t.botones.pedirWhatsapp}
+  whatsappMessage={firstCafe?.data.whatsappMessage ?? t.whatsapp.cafe}
+/>
+
+<script>
+  const banda = document.getElementById('cafe-banda-edicion');
+  const wrap = document.getElementById('cafe-liquid-wrap');
+
+  // Sincroniza la banda superior con el evento `edicion:cambio` de LiquidEditions (A4)
+  wrap?.addEventListener('edicion:cambio', (event) => {
+    const detail = (event as CustomEvent<{ id?: string }>).detail;
+    if (banda && detail?.id) {
+      banda.dataset.tema = detail.id;
+    }
+  });
+
+  // Las 5 filas de "¿Cuál elijo?" activan la pestaña correspondiente de LiquidEditions y suben al panel
+  document.querySelectorAll<HTMLAnchorElement>('[data-pick-edition]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const id = link.dataset.pickEdition;
+      if (!id) return;
+      const tab = document.getElementById(`liq-t-${id}`) as HTMLButtonElement | null;
+      if (tab) {
+        e.preventDefault();
+        tab.click();
+        wrap?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
