@@ -72,6 +72,12 @@ const cursos = defineCollection({
         certifier: z.enum(['SCA', 'CQI', 'propio']),
         /** Para agrupar en Escuela. */
         group: z.enum(['sca', 'programa', 'personalizado']),
+        /** Ruta de aprendizaje: agrupación de Escuela aprobada en la Puerta 1. */
+        route: z.enum(['empieza-aqui', 'barra', 'cata', 'tueste-y-cafe-verde', 'a-tu-medida']),
+        /** Líneas del reverso de la tarjeta (flip). */
+        highlights: z.array(z.string()).default([]),
+        /** `key` de los cursos que siguen ("Qué sigue después"); valen en ES y EN. */
+        next: z.array(z.string()).default([]),
         /** Foundation · Intermediate · Professional… (los SCA tienen varios). */
         levels: z.array(z.string()).default([]),
         prerequisite: z.string().optional(),
@@ -146,6 +152,8 @@ const cafes = defineCollection({
         imageAlt: z.string().optional(),
         /** true si la imagen es un mockup IA (aprobado para la demo; cambiar antes de casharpitas.com). */
         imageIsAI: z.boolean().default(false),
+        /** Mensaje prellenado de WhatsApp para pedir esta edición. */
+        whatsappMessage: z.string().optional(),
       }),
     ),
 });
