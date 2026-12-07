@@ -16,7 +16,7 @@ export const bloques = {
       h1: 'Café de San Martín, de la finca a la taza.',
       bajada: 'Hijos de productores, formados con estándares internacionales, para transformar la caficultura de nuestra región.',
       fotosAlt: [
-        'Grupo de jóvenes junto a las camas de secado de café, con montañas de San Martín al fondo',
+        'Grupo de jóvenes junto a las camas de secado de café, con montañas de San Martín al fondo', // TODO: ajustar si A5 recorta IMG 17 a camas de secado y montañas (sistema.md §7)
         'Sala de cata con paredes de ladrillo: el equipo cata café en una mesa larga',
         'Manos que sostienen cerezas de café maduras recién cosechadas',
       ],
@@ -53,6 +53,7 @@ export const bloques = {
       bajada: 'Catamos tu café, encontramos qué lo frena y te acompañamos a corregirlo en campo.',
       resultado: 'Menos pérdidas. Más criterio. Más valor.',
       verServicios: 'Ver servicios',
+      fotoAlt: 'Familia de productores de San Martín mostrando muestras de café verde', // IMG 09
     },
     cafe: {
       sobretitulo: 'Perro Bravo · el café de Casharpitas',
@@ -66,6 +67,7 @@ export const bloques = {
       texto: 'Nacimos entre cafetales, estudiamos café y volvimos a la finca para mejorar y continuar el legado familiar.',
       nombre: 'Casharpitas es como se le dice en la región al café de descarte. Lo elegimos a propósito: ningún café merece llamarse malo.',
       cta: 'Conoce al equipo',
+      fotoAlt: 'Grupo de alumnos con mandil junto al equipo de Casharpitas tras una jornada de cata', // IMG 05; TODO: ajustar si A5 elige otra foto de grupo
     },
     bandaCta: {
       titulo: '¿Tienes un lote?',
@@ -76,11 +78,31 @@ export const bloques = {
 
   /** Las 5 rutas aprobadas en la Puerta 1. La clave coincide con `route` de cada curso. */
   rutas: {
-    'empieza-aqui': { nombre: 'Empieza aquí', linea: 'Para quien nunca ha estudiado café.' },
-    barra: { nombre: 'Barra', linea: 'Para quien quiere trabajar detrás de la barra.' },
-    cata: { nombre: 'Cata', linea: 'Para quien quiere evaluar café como profesional.' },
-    'tueste-y-cafe-verde': { nombre: 'Tueste y café verde', linea: 'Para quien compra, acopia o tuesta café.' },
-    'a-tu-medida': { nombre: 'A tu medida', linea: 'Para equipos, cooperativas e instituciones.' },
+    'empieza-aqui': {
+      nombre: 'Empieza aquí',
+      linea: 'Para quien nunca ha estudiado café.',
+      fotoAlt: 'Clase teórica de introducción al café con proyector en la escuela Café del Huerto', // TODO: ajustar si A5 elige otra foto definitiva
+    },
+    barra: {
+      nombre: 'Barra',
+      linea: 'Para quien quiere trabajar detrás de la barra.',
+      fotoAlt: 'Práctica de barismo y preparación de café en barra durante un curso', // CURSOS/IMG 12–15
+    },
+    cata: {
+      nombre: 'Cata',
+      linea: 'Para quien quiere evaluar café como profesional.',
+      fotoAlt: 'Jóvenes con mandiles catando café alrededor de una mesa en la escuela Café del Huerto', // ESCUELA/IMG 13
+    },
+    'tueste-y-cafe-verde': {
+      nombre: 'Tueste y café verde',
+      linea: 'Para quien compra, acopia o tuesta café.',
+      fotoAlt: 'Análisis físico de granos de café verde sobre la mesa del laboratorio', // ESCUELA/IMG 06
+    },
+    'a-tu-medida': {
+      nombre: 'A tu medida',
+      linea: 'Para equipos, cooperativas e instituciones.',
+      fotoAlt: 'Grupo de participantes al cierre de un curso de café en Moyobamba', // TODO: ajustar si A5 elige otra foto definitiva
+    },
   },
 
   escuela: {
@@ -93,6 +115,7 @@ export const bloques = {
         'Primeras certificaciones oficiales SCA en Moyobamba',
         '8 jóvenes formados que hoy trabajan en el sector café',
       ],
+      fotoAlt: 'Cafetería y aula con mural donde alumnos practican en la escuela Café del Huerto', // IMG 06
     },
     rutas: {
       titulo: 'Elige tu ruta',
@@ -110,10 +133,26 @@ export const bloques = {
     comoEs: {
       titulo: 'Así se estudia con nosotros',
       puntos: [
-        { titulo: 'En la barra', texto: 'Preparas, fallas y vuelves a preparar. Con la máquina enfrente, no en diapositivas.' },
-        { titulo: 'En la mesa de cata', texto: 'Catas café de San Martín con protocolo, taza por taza.' },
-        { titulo: 'En la finca', texto: 'Al lado del tanque de fermentación, del módulo de secado y de la mesa de selección.' },
-        { titulo: 'Con quien sabe', texto: 'Instructores autorizados por la SCA. Jens es docente autorizado en Postcosecha por el CQI.' },
+        {
+          titulo: 'En la barra',
+          texto: 'Preparas, fallas y vuelves a preparar. Con la máquina enfrente, no en diapositivas.',
+          fotoAlt: 'Alumna preparando café en la barra durante una clase práctica', // TODO: ajustar según la foto definitiva de A5
+        },
+        {
+          titulo: 'En la mesa de cata',
+          texto: 'Catas café de San Martín con protocolo, taza por taza.',
+          fotoAlt: 'Tazas alineadas en la mesa de cata durante una evaluación con protocolo', // TODO: ajustar según la foto definitiva de A5
+        },
+        {
+          titulo: 'En la finca',
+          texto: 'Al lado del tanque de fermentación, del módulo de secado y de la mesa de selección.',
+          fotoAlt: 'Recorrido práctico en una finca de café junto a camas de secado en San Martín', // TODO: ajustar según la foto definitiva de A5
+        },
+        {
+          titulo: 'Con quien sabe',
+          texto: 'Instructores autorizados por la SCA. Jens es docente autorizado en Postcosecha por el CQI.',
+          fotoAlt: 'Instructor de Casharpitas guiando una sesión de catación con alumnos', // TODO: ajustar según la foto definitiva de A5
+        },
       ],
       cupos: 'Cupos limitados por grupo.', // DEMO: datos-demo §6
       cta: 'Conoce al equipo',
@@ -208,6 +247,7 @@ export const bloques = {
         'Validamos prácticas en nuestra propia parcela demostrativa, Casharpitas Farm.',
       ],
       cta: 'Conozca al equipo',
+      fotoAlt: 'Productoras de café y técnicos revisando muestras de café en campo en San Martín', // ASISTENCIA/IMG 18 o IMG 03/20; TODO: ajustar según foto final
     },
     faq: [
       { p: '¿Cuánto cuesta?', r: 'Depende del servicio y del volumen: consúltenos por WhatsApp. No hay volumen mínimo para el análisis de lote; las asesorías se acuerdan por campaña.', demo: true }, // DEMO: datos-demo §3
@@ -228,6 +268,7 @@ export const bloques = {
       sobretitulo: 'Perro Bravo · el café de Casharpitas',
       h1: 'Cinco ediciones. Un origen: San Martín.',
       selector: 'Elige tu edición',
+      logoAlt: 'Perro Bravo',
     },
     cualElijo: {
       titulo: '¿Cuál elijo?',
@@ -273,12 +314,19 @@ export const bloques = {
   cafeEdicion: {
     preparar: { titulo: 'Cómo prepararlo', cta: 'Aprende a prepararlo en nuestra escuela' },
     bandaCta: { titulo: 'Pide {edicion} hoy.' },
+    logoAlt: 'Perro Bravo',
     bolsaAlt: 'Bolsa de café Perro Bravo {edicion}, 250 g', // la imagen es un mockup IA o la bolsa del catálogo (aprobado para la demo)
   },
 
   cursoFicha: {
     bandaCta: { titulo: 'Separa tu cupo en {curso}.' },
     donde: 'Moyobamba, escuela Café del Huerto', // TODO: dirección exacta por confirmar
+    galeriaAlt: [
+      'Práctica de extracción y preparación de café en barra durante un curso',
+      'Alumnos catando café con protocolo en la mesa de cata de Café del Huerto',
+      'Evaluación física de muestras de café verde en clase',
+      'Jornada práctica en una finca de café de San Martín',
+    ], // TODO: ajustar según las 3–4 fotos definitivas que elija A5 por ruta o curso
   },
 
   nosotros: {
@@ -294,6 +342,7 @@ export const bloques = {
     },
     logros: {
       titulo: 'Lo que hemos logrado',
+      mapaAlt: 'Mapa simplificado de San Martín con Moyobamba marcado',
       hitos: [
         'Organizamos las primeras certificaciones oficiales SCA en Moyobamba.',
         'Organizamos el primer concurso de catadores de San Martín.',
@@ -312,7 +361,14 @@ export const bloques = {
       bajada: 'Somos cinco personas entre calidad, formación, procesamiento y gestión. Hijos del café, formados en café y trabajando por el café.',
       certificacionesTitulo: 'Nuestras certificaciones',
       certificaciones: ['Licencia Q Grader', 'Sensory Professional (SCA)', 'Q Processing Professional (CQI)', 'Roasting Professional (SCA)', 'Brewing Intermediate (SCA)', 'Barista Intermediate (SCA)'],
-      carruselAlt: 'El equipo de Casharpitas en una actividad de formación',
+      carruselAlt: [
+        'El equipo de Casharpitas guiando una mesa de catación en la escuela Café del Huerto',
+        'Asistencia técnica con productores evaluando muestras de café verde',
+        'El equipo de Casharpitas en su stand durante una feria regional de café',
+        'Premiación de un encuentro regional de café con el equipo de Casharpitas',
+        'Recorrido del equipo junto a productores en una finca de San Martín',
+        'Grupo de alumnos y docentes con mandiles al finalizar un curso en Moyobamba',
+      ], // TODO: ajustar si A5 cambia la selección de fotos del carrusel (sin menores en primer plano)
     },
     pilares: {
       titulo: 'Lo que nos mueve',
