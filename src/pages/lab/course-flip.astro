@@ -1,0 +1,74 @@
+---
+import LabLayout from './_LabLayout.astro';
+import CourseFlipCard from '../../components/motion/CourseFlipCard.astro';
+import { withBase } from '../../lib/url';
+
+const cursosDemo = [
+  {
+    nombre: 'Barista *Skills*',
+    entidad: 'SCA',
+    niveles: ['Foundation', 'Intermediate'],
+    duracion: '3 días',
+    tema: 'oscuro' as const,
+    hrefFicha: withBase('/es/escuela/barista-skills/'),
+    highlights: [
+      'Calibración de molienda, dosis y extracción de espresso.',
+      'Texturizado de leche y consistencia en barra.',
+      'Flujo de trabajo, limpieza y preparación para examen SCA.',
+    ],
+  },
+  {
+    nombre: 'Coffee *Cupping*',
+    entidad: 'SCA',
+    niveles: ['Foundation', 'Intermediate'],
+    duracion: '2–3 días',
+    tema: 'floral' as const,
+    hrefFicha: withBase('/es/escuela/coffee-cupping/'),
+    highlights: [
+      'Protocolo de catación SCA paso a paso en mesa.',
+      'Identificación de atributos sensoriales y defectos de taza.',
+      'Calibración grupal con cafés de San Martín.',
+    ],
+  },
+  {
+    nombre: 'Q Arabica *Grader*',
+    entidad: 'CQI',
+    niveles: ['Licencia CQI'],
+    duracion: '6 días',
+    tema: 'verde' as const,
+    hrefFicha: withBase('/es/escuela/q-arabica-grader/'),
+    highlights: [
+      'Entrenamiento intensivo en evaluación física y sensorial.',
+      'Triangulaciones, ácidos orgánicos y calibración de puntaje.',
+      'Programa oficial CQI con instructores autorizados.',
+    ],
+  },
+];
+---
+<LabLayout
+  title="Course flip card"
+  intro="Tarjeta de curso con giro 3D (Flip): frente con nivel, duración y precio «Consultar»; reverso con temario y CTA WhatsApp."
+>
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Haz clic o toca «Ver temario ↻» para girar; «Volver ↺» o tecla Escape vuelve al frente.</li>
+      <li>Accesibilidad: la cara oculta queda <code>inert</code> y <code>aria-hidden="true"</code>; recorre con Tab.</li>
+      <li>Reduced-motion: cambio limpio frente ↔ reverso sin rotación 3D. Sin JS: ambas caras visibles apiladas.</li>
+    </ul>
+  </div>
+
+  <section class="lab-wrap lab-seccion">
+    <div class="flip-grid">
+      {cursosDemo.map((c) => <CourseFlipCard {...c} />)}
+    </div>
+  </section>
+</LabLayout>
+
+<style>
+  .flip-grid {
+    display: grid;
+    gap: var(--espacio-md);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  }
+</style>

@@ -1,0 +1,368 @@
+---
+/**
+ * LineDraw — trazo SVG que se dibuja con el scroll (Laboratorio método en 4 pasos,
+ * Nosotros línea de tiempo / mapa simplificado de San Martín). A4.
+ *
+ * Usa `trackScroll` + `passProgress` del módulo compartido `lib/motion.ts` y anima
+ * únicamente `stroke-dashoffset` mediante `--ld-p` (0 → 1), sin bloquear el scroll.
+ *
+ * Props
+ *   pasos         PasoLinea[]               Lista de pasos o hitos ({ titulo, descripcion?, etiqueta? })
+ *   variante      'pasos' | 'timeline' | 'mapa'  Disposición visual (defecto 'pasos')
+ *   cierre        string                    Opcional: frase breve de cierre al final del recorrido
+ *   etiquetaMapa  string                    Opcional: rótulo del pin en `variante="mapa"` (defecto 'Moyobamba · San Martín')
+ *   tema          TemaLinea                 Opcional: [data-tema] de tokens.css ('papel', 'oscuro', 'verde', etc.)
+ *   ariaLabel     string                    Opcional: etiqueta accesible de la lista/región
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS o prefers-reduced-motion: línea SVG completamente dibujada y todos los hitos visibles.
+ *   - Con JS: el trazo avanza con el scroll y enciende cada nodo al llegar (`data-ld-activo`).
+ *   - Móvil (360 px): columna vertical con la línea a la izquierda; 0 desborde horizontal.
+ */
+export type TemaLinea =
+  | 'papel'
+  | 'oscuro'
+  | 'verde'
+  | 'old-times'
+  | 'floral'
+  | 'funky'
+  | 'mieles-negras'
+  | 'robusta';
+
+export interface PasoLinea {
+  titulo: string;
+  descripcion?: string;
+  etiqueta?: string;
+}
+
+interface Props {
+  pasos: PasoLinea[];
+  variante?: 'pasos' | 'timeline' | 'mapa';
+  cierre?: string;
+  etiquetaMapa?: string;
+  tema?: TemaLinea;
+  ariaLabel?: string;
+}
+
+const {
+  pasos,
+  variante = 'pasos',
+  cierre,
+  etiquetaMapa = 'Moyobamba · San Martín',
+  tema,
+  ariaLabel,
+} = Astro.props;
+
+const n = Math.max(1, pasos.length);
+---
+
+<section
+  class:list={['ld', `ld--${variante}`]}
+  data-ld
+  data-tema={tema}
+  aria-label={ariaLabel}
+  style="--ld-p:1"
+>
+  {variante === 'mapa' && (
+    <div class="ld__mapa" aria-hidden="true">
+      <svg class="ld__mapa-svg" viewBox="0 0 360 220" fill="none">
+        {/* Silueta estilizada de San Martín + ruta del café hacia Moyobamba */}
+        <path
+          class="ld__mapa-contorno"
+          d="M92 22 C136 16 178 28 214 54 C244 76 266 112 254 152 C244 186 206 206 164 202 C122 198 94 172 80 134 C66 96 58 28 92 22 Z"
+        />
+        <path
+          class="ld__trazo-fondo"
+          d="M112 174 C132 142 152 132 170 112 C190 90 198 72 162 56"
+          pathLength="1"
+        />
+        <path
+          class="ld__trazo"
+          d="M112 174 C132 142 152 132 170 112 C190 90 198 72 162 56"
+          pathLength="1"
+        />
+        <circle class="ld__pin" cx="162" cy="56" r="6" />
+        <circle class="ld__pin-halo" cx="162" cy="56" r="14" />
+      </svg>
+      <p class="ld__mapa-label">{etiquetaMapa}</p>
+    </div>
+  )}
+
+  <div class="ld__cuerpo">
+    {/* Trazo horizontal (solo variante="pasos" en escritorio) */}
+    {variante === 'pasos' && (
+      <svg class="ld__svg ld__svg--h" viewBox="0 0 1000 36" preserveAspectRatio="none" aria-hidden="true">
+        <path class="ld__trazo-fondo" d="M24 18 C220 4 360 32 500 18 C640 4 780 32 976 18" pathLength="1" />
+        <path class="ld__trazo" d="M24 18 C220 4 360 32 500 18 C640 4 780 32 976 18" pathLength="1" />
+      </svg>
+    )}
+
+    {/* Trazo vertical (móvil en todas las variantes, y escritorio en timeline/mapa) */}
+    <svg class="ld__svg ld__svg--v" viewBox="0 0 24 400" preserveAspectRatio="none" aria-hidden="true">
+      <path class="ld__trazo-fondo" d="M12 8 C18 96 6 196 12 296 C16 346 12 374 12 392" pathLength="1" />
+      <path class="ld__trazo" d="M12 8 C18 96 6 196 12 296 C16 346 12 374 12 392" pathLength="1" />
+    </svg>
+
+    <ol class="ld__lista">
+      {pasos.map((p, i) => (
+        <li class="ld__item" data-ld-item data-ld-umbral={(n > 1 ? i / (n - 1) : 0).toFixed(3)} data-ld-activo>
+          <span class="ld__nodo" aria-hidden="true">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+          </span>
+          <div class="ld__texto">
+            {p.etiqueta && <p class="ld__etiqueta">{p.etiqueta}</p>}
+            <h3 class="ld__titulo">{p.titulo}</h3>
+            {p.descripcion && <p class="ld__desc">{p.descripcion}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  {cierre && <p class="ld__cierre">{cierre}</p>}
+</section>
+
+<style>
+  .ld {
+    position: relative;
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+    background: var(--tema-fondo, transparent);
+    font-family: var(--familia-texto, sans-serif);
+    border-radius: var(--radio-lg, 20px);
+  }
+  .ld[data-tema] {
+    padding: var(--espacio-lg, 2rem);
+  }
+  .ld h3, .ld p, .ld ol { margin: 0; }
+  .ld ol { list-style: none; padding: 0; }
+
+  .ld__cuerpo {
+    position: relative;
+  }
+
+  /* Trazos SVG: con --ld-p=1 (sin JS / reduced-motion) quedan dibujados completos */
+  .ld__trazo-fondo {
+    fill: none;
+    stroke: var(--paleta-linea, rgb(43 31 23 / 0.2));
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .ld__trazo {
+    fill: none;
+    stroke: var(--tema-acento, var(--paleta-verde, #23644D));
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--ld-p, 1));
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Por defecto (móvil y variantes verticales): línea a la izquierda */
+  .ld__svg--h { display: none; }
+  .ld__svg--v {
+    position: absolute;
+    left: 1.05rem;
+    top: 1.4rem;
+    bottom: 1.4rem;
+    width: 1.5rem;
+    height: calc(100% - 2.8rem);
+    pointer-events: none;
+  }
+  .ld__lista {
+    display: grid;
+    gap: var(--espacio-md, 1.5rem);
+  }
+  .ld__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--espacio-sm, 1rem);
+    align-items: start;
+  }
+  .ld__nodo {
+    position: relative;
+    z-index: 1;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    font-weight: var(--peso-bold, 700);
+    background: var(--tema-fondo, var(--paleta-crema, #F6EEE3));
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+    border: 2px solid var(--paleta-linea, rgb(43 31 23 / 0.25));
+    transition:
+      background-color var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)),
+      color var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)),
+      border-color var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+  .ld__item[data-ld-activo] .ld__nodo {
+    background: var(--tema-acento, var(--paleta-verde, #23644D));
+    color: var(--tema-sobre-acento, var(--paleta-crema, #F6EEE3));
+    border-color: var(--tema-acento, var(--paleta-verde, #23644D));
+    transform: scale(1.04);
+  }
+  .ld__texto {
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 0.25rem;
+    transition: opacity var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .ld--anim .ld__item:not([data-ld-activo]) .ld__texto {
+    opacity: 0.42;
+  }
+  .ld__etiqueta {
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    text-transform: uppercase;
+    color: var(--tema-acento, var(--paleta-verde, #23644D));
+  }
+  .ld__titulo {
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-h4, clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem));
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-semi, 75%);
+    text-transform: uppercase;
+    line-height: var(--interlinea-titulo, 1.05);
+  }
+  .ld__desc {
+    font-size: var(--texto-sm, 0.95rem);
+    line-height: var(--interlinea-texto, 1.55);
+    opacity: 0.85;
+    max-width: 48ch;
+  }
+
+  .ld__cierre {
+    margin-top: var(--espacio-lg, 2rem);
+    font-family: var(--familia-acento, Georgia, serif);
+    font-style: italic;
+    font-size: var(--texto-h3, clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem));
+    line-height: var(--interlinea-ajustada, 1.2);
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+  }
+
+  /* Variante PASOS en escritorio (≥ 820 px): 4 columnas con trazo horizontal */
+  @media (min-width: 820px) {
+    .ld--pasos .ld__svg--v { display: none; }
+    .ld--pasos .ld__svg--h {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0.55rem;
+      width: 100%;
+      height: 2.25rem;
+      pointer-events: none;
+    }
+    .ld--pasos .ld__lista {
+      grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+      gap: var(--espacio-md, 1.5rem);
+    }
+    .ld--pasos .ld__item {
+      grid-template-columns: 1fr;
+      gap: var(--espacio-sm, 1rem);
+    }
+  }
+
+  /* Variante MAPA: silueta de San Martín al lado en escritorio, compacta arriba en móvil */
+  .ld--mapa {
+    display: grid;
+    gap: var(--espacio-lg, 2rem);
+    align-items: start;
+  }
+  @media (min-width: 820px) {
+    .ld--mapa {
+      grid-template-columns: minmax(14rem, 20rem) 1fr;
+    }
+    .ld--mapa .ld__mapa {
+      position: sticky;
+      top: var(--espacio-lg, 2rem);
+    }
+  }
+  .ld__mapa {
+    display: grid;
+    gap: var(--espacio-2xs, 0.5rem);
+    justify-items: center;
+    padding: var(--espacio-sm, 1rem);
+    border-radius: var(--radio-md, 14px);
+    border: 1px solid var(--paleta-linea, rgb(43 31 23 / 0.2));
+  }
+  .ld__mapa-svg { width: min(100%, 18rem); height: auto; }
+  .ld__mapa-contorno {
+    fill: color-mix(in srgb, var(--tema-acento, #23644D) 10%, transparent);
+    stroke: var(--paleta-linea, rgb(43 31 23 / 0.25));
+    stroke-width: 1.5;
+  }
+  .ld__pin {
+    fill: var(--tema-acento, var(--paleta-verde, #23644D));
+    opacity: clamp(0.25, var(--ld-p, 1), 1);
+  }
+  .ld__pin-halo {
+    fill: none;
+    stroke: var(--tema-acento, var(--paleta-verde, #23644D));
+    stroke-width: 1.5;
+    opacity: clamp(0, calc((var(--ld-p, 1) - 0.85) * 4), 0.7);
+  }
+  .ld__mapa-label {
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ld__trazo { stroke-dashoffset: 0 !important; }
+    .ld__nodo, .ld__texto { transition: none !important; opacity: 1 !important; transform: none !important; }
+  }
+</style>
+
+<script>
+  import { trackScroll, passProgress, reducedMotion, onReducedMotionChange } from './lib/motion';
+
+  function init(root: HTMLElement) {
+    const items = [...root.querySelectorAll<HTMLElement>('[data-ld-item]')];
+    let stop: (() => void) | null = null;
+    let ultimo = -1;
+
+    function aplicar(p: number) {
+      const r = Math.round(p * 1000) / 1000;
+      if (r === ultimo) return;
+      ultimo = r;
+      root.style.setProperty('--ld-p', String(r));
+      for (const item of items) {
+        const umbral = Number(item.dataset.ldUmbral ?? '0');
+        item.toggleAttribute('data-ld-activo', r >= Math.max(0, umbral - 0.04));
+      }
+    }
+
+    function montar() {
+      stop?.();
+      stop = null;
+      ultimo = -1;
+      if (reducedMotion()) {
+        root.classList.remove('ld--anim');
+        aplicar(1);
+        return;
+      }
+      root.classList.add('ld--anim');
+      stop = trackScroll(root, (rect, vh) => {
+        // Empieza cuando asoma al 82 % y completa cuando su final llega al 55 % del viewport.
+        const p = passProgress(rect, vh, 0.82, 0.55);
+        aplicar(p);
+      });
+    }
+
+    onReducedMotionChange(montar);
+    montar();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ld]').forEach(init);
+</script>
