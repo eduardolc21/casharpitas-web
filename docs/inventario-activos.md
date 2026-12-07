@@ -33,6 +33,13 @@ Notas y dudas:
 - Tipografía de las etiquetas: título de edición en grotesca condensada bold (tipo Helvetica/Arial Condensed), "PERRO BRAVO" en grotesca extendida bold, textos en Noto Sans (el PDF del catálogo incrusta NotoSans Regular/Bold). A3 confirma y propone equivalentes libres.
 - Logo Perro Bravo (cara de perro): solo como imagen pequeña dentro del PDF (`pdfimages`, 304×262 px con máscara). **TODO:** vector del logo Perro Bravo.
 
+### 1.1 Imágenes de producto para la web (Eduardo, 6 dic: "las bolsas están en la ruta")
+No hay fotos reales de bolsa; se usan las de `Catálogo/`:
+- **Bolsas extraídas del PDF**, con fondo transparente, 660×940: `assets/extraidos/bolsas-catalogo/bolsa-{old-times,floral,funky,mieles-negras,robusta}.png`, más `logo-perro-bravo.png` (304×262, raster). Son buenas para la grilla de ediciones y las fichas. Están en local, fuera de git; ruta absoluta: `/run/media/eduardo/DONGWON/Ubuntu_shared/Trabajos/Webs/casharpitas-web/assets/extraidos/bolsas-catalogo/`.
+- **Mockups IA** de bolsa negra sobre fondo terracota (1536×1024): Funky+Floral y Old Times+Mieles Negras. Sirven para hero o banners de Café.
+- ⚠️ El mockup "Hefesto" dice HEFESTO en la etiqueta: **no se usa para Robusta**, porque mostraría otro nombre.
+- Para el exploded view faltan grano tostado y grano oro reales. Hay cerezas en `FINCAS/` y café verde en algunas fotos de Laboratorio.
+
 ## 2. Contactos encontrados (de Perro Bravo, NO confirmados para la escuela)
 
 Del catálogo: Instagram **@perrobravofarm** · WhatsApp **986 429 960** · correo **infoperrobravo@gmail.com** · lema "Cultivamos café. Promovemos cultura cafetera." · marca "Perro Bravo Farm, café de San Martín, Perú".
@@ -112,7 +119,7 @@ Cuidados:
 - Muchas fotos muestran **menores de edad** (actividad navideña, algunos alumnos) y personas identificables: **TODO:** Eduardo confirma que hay permiso de uso de imagen.
 - En algunas fotos aparecen logos de terceros (instituciones públicas en stands de ferias, banner "Café del Huerto", "Agri Terra", "Dolphin"): no los usamos como "aliados" sin confirmación.
 - Faltan **fotos individuales del equipo** (retratos) para Nosotros. **TODO.**
-- Faltan fotos reales de **producto** (bolsas Perro Bravo) y de **taza/grano tostado/grano oro** para el exploded view. **TODO.**
+- Producto: se usan las bolsas de `Catálogo/` (ver §1.1). Faltan **taza, grano tostado y grano oro** para el exploded view. **TODO.**
 
 ## 7. Videos
 
