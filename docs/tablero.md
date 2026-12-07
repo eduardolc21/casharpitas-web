@@ -21,10 +21,11 @@
 | Textos ES en `src/content/` + `src/i18n/` + ajustes A2 (`tagline`, `formUsted`, `coverAlt` TODO) | A1 `estratega` | Entregado y fusionado en main | — |
 | Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | Fusionado en main | — |
 | **Fase 3 (entrega 1):** activos optimizados, esquema `tagline`, sitemap sin `/lab/`, componentes comunes e **Inicio** (ES/EN) | A5 `frontend-agy` | Aprobado por QA Ronda 1 (0 críticos) y fusionado en main; 5 medios + `generateId` pasan a Entrega 2 | — |
-| **Fase 3 (entrega 2):** resto de páginas ES/EN (Escuela + 10 fichas, Laboratorio, Café + 5 fichas, Nosotros, Contacto, Gracias, Privacidad, 404) + integración motion A4 + `generateId` + JSON-LD A1 + fixes QA #3–#7 | A5 `frontend-agy` | En curso | — |
+| **Fase 3 (entrega 2):** resto de páginas ES/EN (Escuela + 10 fichas, Laboratorio, Café + 5 fichas, Nosotros, Contacto, Gracias, Privacidad, 404) + integración motion A4 + `generateId` + JSON-LD A1 + fixes QA #3–#7 | A5 `frontend-agy` | Aprobado por QA Ronda 2 (0 críticos) y fusionado en main (`docs/entregas/2026-12-06-a5-paginas-completo.md`); A5 en pausa | — |
 | **Fase 3:** alinear `/lab/` con `tokens.css`, probar en navegador (60 fps), flip y microinteracciones | A4 `motion-agy` | Aprobado por QA (0 críticos tras `b8b56ff`) y fusionado en main; A4 en pausa | — |
 | **Fase 3:** completar §3 de `revision-textos.md` (`fotoAlt`/`a11y`) + inglés (`/en/`) + SEO / JSON-LD / `plan-google.md` | A1 `estratega-agy` | Aprobado por QA Ronda 1 (0 hallazgos) y fusionado en main; A1 en pausa | — |
-| **Fase 3:** revisión QA Ronda 1 + re-verificación A4 (`docs/qa/informe-2026-12-06-fase3-ronda1.md`) | A6 `qa-agy` | Cerrada y aprobada (0 críticos en A1, A4 y A5 Entrega 1); espera Entrega 2 de A5 para Ronda 2 | Entrega 2 de A5 |
+| **Fase 3:** revisión QA Ronda 1 + re-verificación A4 + Ronda 2 sitio completo 47 URLs (`docs/qa/informe-2026-12-06-fase3-ronda2.md`) | A6 `qa-agy` | Cerrada — **APROBADO PARA PUERTA 2** (0 críticos; 1 alto, 2 medios, 3 bajos pasan a Fase 4); A6 en pausa | — |
+| **Puerta 2:** publicación en GitHub Pages y entrega de vista previa (`docs/entregas/puerta-2.md`) | A0 | Publicado en `main` → GitHub Pages; espera feedback de Eduardo para Fase 4 | Revisión de Eduardo |
 
 ## Datos que faltan del cliente
 - TODO: validar con los instructores el temario «Qué aprendes» de los 10 cursos (redactado desde los programas públicos SCA/CQI)
@@ -65,3 +66,9 @@ Sigue la fase 3 con equipo Antigravity (`-agy`): A5 construye componentes comune
 Activos: `frontend-agy`, `motion-agy`, `estratega-agy`. `qa-agy` entra en cuanto A5 entregue Inicio (máx. 4 en paralelo). A2 y A3 en pausa.
 Espera de Eduardo (no bloquea): fotos de grano, retratos, ffmpeg.
 Próxima parada: Puerta 2 (`https://eduardolc21.github.io/casharpitas-web/`).
+
+**Fase 3 (2026-12-07):** cerrada al 100% y aprobada por QA Ronda 2 (0 críticos): las 47 URLs ES/EN, los 12 componentes motion de A4, el inglés/SEO/JSON-LD de A1 y todos los fixes de Ronda 1 están fusionados en `main` y publicados en GitHub Pages (`https://eduardolc21.github.io/casharpitas-web/`).
+Sigue la **Puerta 2** (`docs/entregas/puerta-2.md`) y luego la **Fase 4** (pulido de `R2-1..R2-6` + cambios que pida Eduardo + auditoría Lighthouse).
+Activos: ninguno (los 4 agentes `-agy` en pausa).
+Espera respuesta de Eduardo: revisión de la vista previa (inicio, escuela, laboratorio, café, móvil, inglés) y lista de `TODO:` del cliente.
+Próxima parada: aprobación de Puerta 2 y arranque de Fase 4.
