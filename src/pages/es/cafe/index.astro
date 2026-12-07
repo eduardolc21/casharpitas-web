@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import CoffeePage from '../../../components/ui/CoffeePage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg, organizationJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLogoAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'cafe');
+const og = getPageOg('cafe', lang);
+const t = getDict(lang).ui;
+const siteUrl = getSiteUrl(Astro.site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('cafe')}
+  activeSection="cafe"
+  headerWhatsappMessage={t.whatsapp.cafe}
+  og={og}
+  jsonLd={organizationJsonLd({ siteUrl, lang, logoUrl: getLogoAbsUrl(Astro.site) })}
+>
+  <CoffeePage lang={lang} />
+</BaseLayout>

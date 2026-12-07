@@ -1,0 +1,54 @@
+---
+/**
+ * Bloque compartido "Envíos y pago" para Café y las 5 fichas de edición Perro Bravo.
+ * Datos DEMO de docs/datos-demo.md §2.
+ */
+import type { Locale } from '../../config';
+import { getDict } from '../../i18n';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  whatsappMessage?: string;
+  showCta?: boolean;
+  bg?: 'crema' | 'papel';
+}
+
+const { lang, whatsappMessage, showCta = true, bg = 'crema' } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const envios = dict.bloques.cafe.envios;
+---
+
+<section
+  data-tema={bg === 'papel' ? 'papel' : undefined}
+  class:list={['py-2xl border-t border-linea', bg === 'papel' ? 'bg-papel text-cafe' : 'bg-crema text-cafe']}
+>
+  <div class="wrap space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <h2 class="tipo-titular text-h2 text-cafe">{envios.titulo}</h2>
+      {
+        showCta && (
+          <WhatsAppButton
+            lang={lang}
+            message={whatsappMessage ?? t.whatsapp.cafe}
+            label={t.botones.pedirWhatsapp}
+            variant="whatsapp"
+          />
+        )
+      }
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        envios.bloques.map((item, idx) => (
+          <article class="bg-papel rounded-md p-5 sm:p-6 border border-linea flex flex-col gap-2">
+            <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
+            <h3 class="tipo-titular text-h4 text-cafe">{item.titulo}</h3>
+            <p class="text-sm text-cafe-2 leading-relaxed">{item.texto}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

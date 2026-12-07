@@ -37,6 +37,8 @@ const editions = [
   { slug: 'mieles-negras', label: 'Mieles Negras' },
   { slug: 'robusta', label: 'Robusta' },
 ];
+const linkCls =
+  'inline-flex items-center min-h-[44px] md:min-h-0 py-1 md:py-0.5 hover:text-oro underline-offset-4 hover:underline';
 ---
 
 <footer id="site-footer" data-tema="oscuro" class="bg-tema-fondo text-tema-texto border-t border-crema/15">
@@ -68,34 +70,25 @@ const editions = [
       <div class="grid gap-8 sm:grid-cols-3 lg:col-span-8">
         <!-- Escuela -->
         <div>
-          <h2 class="tipo-mono text-oro mb-4">{t.pie.escuela}</h2>
-          <ul class="space-y-2.5 text-sm text-crema/90">
+          <h2 class="tipo-mono text-oro mb-3 md:mb-4">{t.pie.escuela}</h2>
+          <ul class="space-y-0.5 md:space-y-2.5 text-sm text-crema/90">
             <li>
-              <a href={sectionUrl(lang, 'escuela')} class="hover:text-oro underline-offset-4 hover:underline">
+              <a href={sectionUrl(lang, 'escuela')} class={linkCls}>
                 {t.pie.cursosSca}
               </a>
             </li>
             <li>
-              <a
-                href={courseUrl(lang, 'q-arabica-grader')}
-                class="hover:text-oro underline-offset-4 hover:underline"
-              >
+              <a href={courseUrl(lang, 'q-arabica-grader')} class={linkCls}>
                 {t.pie.qGrader}
               </a>
             </li>
             <li>
-              <a
-                href={courseUrl(lang, 'a-medida')}
-                class="hover:text-oro underline-offset-4 hover:underline"
-              >
+              <a href={courseUrl(lang, 'a-medida')} class={linkCls}>
                 {t.pie.cursosAMedida}
               </a>
             </li>
             <li>
-              <a
-                href={sectionUrl(lang, 'escuela')}
-                class="font-semibold text-crema hover:text-oro underline-offset-4 hover:underline"
-              >
+              <a href={sectionUrl(lang, 'escuela')} class:list={['font-semibold text-crema', linkCls]}>
                 {t.pie.verTodos} →
               </a>
             </li>
@@ -104,26 +97,20 @@ const editions = [
 
         <!-- Laboratorio -->
         <div>
-          <h2 class="tipo-mono text-oro mb-4">{t.pie.laboratorio}</h2>
-          <ul class="space-y-2.5 text-sm text-crema/90">
+          <h2 class="tipo-mono text-oro mb-3 md:mb-4">{t.pie.laboratorio}</h2>
+          <ul class="space-y-0.5 md:space-y-2.5 text-sm text-crema/90">
             <li>
-              <a href={sectionUrl(lang, 'laboratorio')} class="hover:text-oro underline-offset-4 hover:underline">
+              <a href={sectionUrl(lang, 'laboratorio')} class={linkCls}>
                 {t.pie.servicios}
               </a>
             </li>
             <li>
-              <a
-                href={sectionUrl(lang, 'laboratorio', labAnchor)}
-                class="hover:text-oro underline-offset-4 hover:underline"
-              >
+              <a href={sectionUrl(lang, 'laboratorio', labAnchor)} class={linkCls}>
                 {t.pie.analisisLote}
               </a>
             </li>
             <li>
-              <a
-                href={sectionUrl(lang, 'laboratorio', talkAnchor)}
-                class="hover:text-oro underline-offset-4 hover:underline"
-              >
+              <a href={sectionUrl(lang, 'laboratorio', talkAnchor)} class={linkCls}>
                 {t.pie.hablemosLote}
               </a>
             </li>
@@ -132,17 +119,14 @@ const editions = [
 
         <!-- Café Perro Bravo -->
         <div>
-          <h2 class="tipo-mono text-oro mb-4">
+          <h2 class="tipo-mono text-oro mb-3 md:mb-4">
             {t.pie.cafe} · {t.sitio.perroBravo}
           </h2>
-          <ul class="space-y-2.5 text-sm text-crema/90">
+          <ul class="space-y-0.5 md:space-y-2.5 text-sm text-crema/90">
             {
               editions.map((ed) => (
                 <li>
-                  <a
-                    href={editionUrl(lang, ed.slug)}
-                    class="hover:text-oro underline-offset-4 hover:underline"
-                  >
+                  <a href={editionUrl(lang, ed.slug)} class={linkCls}>
                     {ed.label}
                   </a>
                 </li>
@@ -155,33 +139,30 @@ const editions = [
 
     <!-- Fila media: Contacto (primero en móvil) + Casharpitas + Idioma -->
     <div class="grid gap-8 md:grid-cols-12 py-10 border-b border-crema/20">
-      <div class="md:col-span-6 space-y-2.5 text-sm text-crema/90">
-        <h2 class="tipo-mono text-oro mb-4">{t.pie.contacto}</h2>
+      <div class="md:col-span-6 space-y-1.5 md:space-y-2.5 text-sm text-crema/90">
+        <h2 class="tipo-mono text-oro mb-3 md:mb-4">{t.pie.contacto}</h2>
         <p>
           <a
             href={whatsappUrl(t.whatsapp.general)}
             target="_blank"
             rel="noopener noreferrer"
-            class="font-semibold text-crema hover:text-oro underline underline-offset-4"
+            class:list={['font-semibold text-crema underline', linkCls]}
           >
             {t.contacto.whatsapp} {WHATSAPP_DISPLAY}
             <span class="sr-only"> {t.a11y.abreWhatsapp} {t.a11y.abreEnNuevaPestana}</span>
           </a>
         </p>
         <p>
-          <a
-            href={`mailto:${CONTACT_EMAIL}`}
-            class="hover:text-oro underline-offset-4 hover:underline"
-          >
+          <a href={`mailto:${CONTACT_EMAIL}`} class={linkCls}>
             {CONTACT_EMAIL}
           </a>
         </p>
-        <p>
+        <p class="py-1 md:py-0">
           <!-- TODO: confirmar dirección exacta con el cliente (ADDRESS.confirmed === false) -->
           {ADDRESS.street}, {ADDRESS.city}, {ADDRESS.region}
-          {!ADDRESS.confirmed && <span class="text-crema/65"> {t.contacto.direccionPendiente}</span>}
+          {!ADDRESS.confirmed && <span class="text-crema/75"> {t.contacto.direccionPendiente}</span>}
         </p>
-        <p class="text-crema/75">
+        <p class="text-crema/80 py-1 md:py-0">
           <!-- DEMO: horario simulado (docs/datos-demo.md §6) -->
           {t.contacto.horario}: {t.contacto.horarioValor}
         </p>
@@ -190,7 +171,7 @@ const editions = [
             href={INSTAGRAM_URL}
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:text-oro underline-offset-4 hover:underline"
+            class={linkCls}
           >
             {t.contacto.instagram} @{INSTAGRAM_HANDLE}
             <span class="sr-only"> {t.a11y.abreEnNuevaPestana}</span>
@@ -199,20 +180,20 @@ const editions = [
       </div>
 
       <div class="md:col-span-3">
-        <h2 class="tipo-mono text-oro mb-4">{t.pie.casharpitas}</h2>
-        <ul class="space-y-2.5 text-sm text-crema/90">
+        <h2 class="tipo-mono text-oro mb-3 md:mb-4">{t.pie.casharpitas}</h2>
+        <ul class="space-y-0.5 md:space-y-2.5 text-sm text-crema/90">
           <li>
-            <a href={sectionUrl(lang, 'nosotros')} class="hover:text-oro underline-offset-4 hover:underline">
+            <a href={sectionUrl(lang, 'nosotros')} class={linkCls}>
               {t.nav.nosotros}
             </a>
           </li>
           <li>
-            <a href={sectionUrl(lang, 'contacto')} class="hover:text-oro underline-offset-4 hover:underline">
+            <a href={sectionUrl(lang, 'contacto')} class={linkCls}>
               {t.nav.contacto}
             </a>
           </li>
           <li>
-            <a href={sectionUrl(lang, 'privacidad')} class="hover:text-oro underline-offset-4 hover:underline">
+            <a href={sectionUrl(lang, 'privacidad')} class={linkCls}>
               {t.pie.privacidad}
             </a>
           </li>

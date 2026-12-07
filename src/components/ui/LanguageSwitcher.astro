@@ -33,7 +33,7 @@ const toPath = (href: string) => new URL(href).pathname;
           {l === lang ? (
             <span
               aria-current="true"
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[34px] px-1.5 font-bold underline decoration-2 underline-offset-4"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 font-bold underline decoration-2 underline-offset-4"
             >
               <span aria-hidden="true">{l.toUpperCase()}</span>
               <span class="sr-only">{names[l]}</span>
@@ -44,7 +44,7 @@ const toPath = (href: string) => new URL(href).pathname;
               hreflang={HTML_LANG[l]}
               lang={HTML_LANG[l]}
               data-lang-switch
-              class="inline-flex items-center justify-center min-h-[44px] min-w-[34px] px-1.5 opacity-75 hover:opacity-100 underline-offset-4 hover:underline transition-opacity"
+              class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 opacity-80 hover:opacity-100 underline-offset-4 hover:underline transition-opacity"
             >
               <span aria-hidden="true">{l.toUpperCase()}</span>
               <span class="sr-only">{names[l]}</span>

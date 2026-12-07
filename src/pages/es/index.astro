@@ -2,25 +2,35 @@
 import { getCollection } from 'astro:content';
 import HomePage from '../../components/ui/HomePage.astro';
 import { getDict } from '../../i18n';
+import { getPageOg, localBusinessJsonLd, organizationJsonLd } from '../../i18n/seo';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getDefaultOgImageAbsUrl, getLogoAbsUrl, getSiteUrl } from '../../lib/seo-helpers';
 import { sectionAlternates } from '../../lib/url';
 
-const [page] = await getCollection('paginas', ({ data }) => data.lang === 'es' && data.key === 'inicio');
-const title = page?.data.title ?? 'Casharpitas · Escuela y laboratorio de café de San Martín';
-const description =
-  page?.data.description ??
-  'Escuela y laboratorio de café en Moyobamba, San Martín: cursos SCA y CQI, catación y análisis de lotes, y el café Perro Bravo.';
-const t = getDict('es').ui;
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'inicio');
+const og = getPageOg('inicio', lang);
+const title = page?.data.title ?? og.title;
+const description = page?.data.description ?? og.description;
+const t = getDict(lang).ui;
+
+const siteUrl = getSiteUrl(Astro.site);
+const jsonLd = [
+  organizationJsonLd({ siteUrl, lang, logoUrl: getLogoAbsUrl(Astro.site) }),
+  localBusinessJsonLd({ siteUrl, lang, imageUrl: getDefaultOgImageAbsUrl(Astro.site) }),
+];
 ---
 
 <BaseLayout
-  lang="es"
+  lang={lang}
   title={title}
   description={description}
   alternates={sectionAlternates('inicio')}
   activeSection="inicio"
   headerWhatsappMessage={t.whatsapp.general}
   transparentHero={true}
+  og={og}
+  jsonLd={jsonLd}
 >
-  <HomePage lang="es" />
+  <HomePage lang={lang} />
 </BaseLayout>

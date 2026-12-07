@@ -43,8 +43,12 @@ export default defineConfig({
         defaultLocale: 'es',
         locales: { es: 'es-PE', en: 'en' },
       },
-      // La raíz solo redirige y /lab/ es el laboratorio interno de motion (A4); /en/lab/ sí va al sitemap.
-      filter: (page) => page !== rootPage && !page.startsWith(motionLabPrefix),
+      // Excluir raíz (redirección), /lab/ (laboratorio interno de motion A4) y páginas noindex (gracias/thanks); /en/lab/ sí va al sitemap.
+      filter: (page) =>
+        page !== rootPage &&
+        !page.startsWith(motionLabPrefix) &&
+        !page.endsWith('/contacto/gracias/') &&
+        !page.endsWith('/contact/thanks/'),
     }),
   ],
 

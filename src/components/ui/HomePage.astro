@@ -4,8 +4,8 @@
  * Fiel a docs/ux/wireframes/inicio.md y docs/diseno/sistema.md (Dirección A «Etiqueta» + foto a sangre y alternancia papel/foto de B).
  * - Un solo H1 (en el Hero).
  * - Las 3 puertas visibles sin hacer scroll en 360×640 y 1440×900.
- * - Manifiesto listo para integrar KineticText de A4 (`data-slot="kinetic-text"`).
- * - Bloque Café con diagrama estático limpio listo para integrar ExplodedView de A4 (`data-slot="exploded-view"`).
+ * - Protagonistas A4 integrados: KineticText (Manifiesto) y ExplodedView (Café Perro Bravo).
+ * - Todos los `alt` provienen de src/i18n/{es,en}/bloques.ts (A1 §3).
  * - Testimonios omitido mientras la lista real esté vacía (render condicional).
  */
 import { Picture } from 'astro:assets';
@@ -30,6 +30,10 @@ import rutaCata from '../../assets/fotos/ruta-cata.jpg';
 import rutaEmpieza from '../../assets/fotos/ruta-empieza-aqui.jpg';
 import rutaTuesteVerde from '../../assets/fotos/ruta-tueste-cafe-verde.jpg';
 
+import ExplodedView from '../motion/ExplodedView.astro';
+import KineticText from '../motion/KineticText.astro';
+import MaskReveal from '../motion/MaskReveal.astro';
+
 import { formatPricePen, type Locale } from '../../config';
 import { fmt, getDict } from '../../i18n';
 import { editionUrl, sectionUrl } from '../../lib/url';
@@ -49,7 +53,6 @@ const b = dict.bloques.inicio;
 const rutasDict = dict.bloques.rutas;
 const metodoPasos = dict.bloques.laboratorio.metodo.pasos;
 
-// Colecciones con respaldo automático a ES mientras A1 termina las traducciones EN.
 const allCursos = await getCollection('cursos', ({ data }) => !data.draft);
 const cursosLang = allCursos.filter((c) => c.data.lang === lang);
 const cursos = (cursosLang.length ? cursosLang : allCursos.filter((c) => c.data.lang === 'es')).sort(
@@ -61,6 +64,7 @@ const cafesLang = allCafes.filter((c) => c.data.lang === lang);
 const cafes = (cafesLang.length ? cafesLang : allCafes.filter((c) => c.data.lang === 'es')).sort(
   (a, c) => a.data.order - c.data.order,
 );
+const featuredCafe = cafes.find((c) => c.data.key === 'old-times') ?? cafes[0];
 
 const bagByKey: Record<string, ImageMetadata> = {
   'old-times': bolsaOldTimes,
@@ -74,7 +78,7 @@ const heroSlides: Array<{ img: ImageMetadata; alt: string; position: string }> =
   {
     img: heroSecado,
     alt: b.hero.fotosAlt[0],
-    position: 'object-[center_42%]',
+    position: 'object-[center_45%]',
   },
   {
     img: heroCata,
@@ -112,43 +116,12 @@ const routeOrder: Array<{
   num: string;
   tema: string;
   img: ImageMetadata;
-  fallbackAlt: string;
 }> = [
-  {
-    key: 'empieza-aqui',
-    num: '01',
-    tema: 'papel',
-    img: rutaEmpieza,
-    fallbackAlt: 'Aula de la escuela de café con alumnos y presentación de Barista Skills Foundation',
-  },
-  {
-    key: 'barra',
-    num: '02',
-    tema: 'old-times',
-    img: rutaBarra,
-    fallbackAlt: 'Alumna preparando café filtrado en V60 con tetera de cuello de ganso',
-  },
-  {
-    key: 'cata',
-    num: '03',
-    tema: 'floral',
-    img: rutaCata,
-    fallbackAlt: 'Equipo y alumnos catando café en la mesa de cata con tazas y muestras',
-  },
-  {
-    key: 'tueste-y-cafe-verde',
-    num: '04',
-    tema: 'funky',
-    img: rutaTuesteVerde,
-    fallbackAlt: 'Evaluación física de granos de café verde sobre la mesa de laboratorio',
-  },
-  {
-    key: 'a-tu-medida',
-    num: '05',
-    tema: 'mieles-negras',
-    img: rutaAMedida,
-    fallbackAlt: 'Taller práctico grupal de café con instructor en el aula de Moyobamba',
-  },
+  { key: 'empieza-aqui', num: '01', tema: 'papel', img: rutaEmpieza },
+  { key: 'barra', num: '02', tema: 'old-times', img: rutaBarra },
+  { key: 'cata', num: '03', tema: 'floral', img: rutaCata },
+  { key: 'tueste-y-cafe-verde', num: '04', tema: 'funky', img: rutaTuesteVerde },
+  { key: 'a-tu-medida', num: '05', tema: 'mieles-negras', img: rutaAMedida },
 ];
 
 const labAnchor = lang === 'en' ? 'lets-talk' : 'hablemos';
@@ -173,6 +146,14 @@ const [lemaPre, lemaAccent, lemaPost] = splitAccent(b.presentacion.lema, ['más 
 const [escPre, escAccent, escPost] = splitAccent(b.escuela.titulo, ['sin salir', 'without leaving']);
 const [labPre, labAccent, labPost] = splitAccent(b.laboratorio.titulo, ['de vuelta a la finca', 'back to the farm']);
 const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:', 'One origin:']);
+
+// En KineticText, rodear la última frase clave entre *asteriscos* activa la itálica de acento oro en tema oscuro.
+const manifestoFrases = b.manifiesto.frases.map((frase, idx) => {
+  if (idx !== b.manifiesto.frases.length - 1) return frase;
+  const dotIdx = frase.indexOf('. ');
+  if (dotIdx === -1) return `*${frase}*`;
+  return `${frase.slice(0, dotIdx + 2)}*${frase.slice(dotIdx + 2)}*`;
+});
 ---
 
 <!-- ═══════════════════ 1. HERO + 3 PUERTAS ═══════════════════ -->
@@ -215,12 +196,12 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
   </div>
 
   <!-- Contenido fijo encima del carrusel -->
-  <div class="wrap relative z-10 flex flex-col gap-3 sm:gap-5 lg:gap-7">
+  <div class="wrap relative z-10 flex flex-col gap-2.5 sm:gap-5 lg:gap-7">
     <div class="max-w-4xl">
       <p class="tipo-mono text-oro/95 mb-2 hidden sm:block">
-        Moyobamba · San Martín · Perú
+        Moyobamba · San Martín · {lang === 'en' ? 'Peru' : 'Perú'}
       </p>
-      <h1 class="tipo-titular text-[clamp(2.15rem,7.8vw,6.25rem)] text-crema drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
+      <h1 class="tipo-titular text-[clamp(2.1rem,7.8vw,6.25rem)] text-crema drop-shadow-[0_2px_18px_rgba(0,0,0,0.35)]">
         {heroPre}
         {
           heroAccent && (
@@ -276,9 +257,9 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
       }
     </div>
 
-    <!-- Indicadores y botón de pausa visible (WCAG 2.2.2) -->
-    <div class="flex items-center justify-between sm:justify-end gap-3 pt-0.5">
-      <div class="flex items-center gap-1.5" role="group" aria-label={t.sitio.nombre}>
+    <!-- Indicadores y botón de pausa visible ≥ 44×44 px (WCAG 2.2.2 + QA #4) -->
+    <div class="flex items-center justify-between sm:justify-end gap-2 pt-0.5">
+      <div class="flex items-center gap-0.5" role="group" aria-label={t.sitio.nombre}>
         {
           heroSlides.map((_, idx) => (
             <button
@@ -286,12 +267,12 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
               data-hero-dot={idx}
               aria-pressed={idx === 0 ? 'true' : 'false'}
               aria-label={fmt(t.a11y.diapositiva, { n: idx + 1, total: heroSlides.length })}
-              class="inline-flex items-center justify-center w-8 h-8 cursor-pointer group"
+              class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] cursor-pointer group"
             >
               <span
                 class:list={[
                   'block h-2 rounded-full transition-all duration-300',
-                  idx === 0 ? 'w-6 bg-oro' : 'w-2 bg-crema/55 group-hover:bg-crema/90',
+                  idx === 0 ? 'w-6 bg-oro' : 'w-2 bg-crema/65 group-hover:bg-crema',
                 ]}
               />
             </button>
@@ -306,7 +287,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
         data-play-label={t.a11y.reanudarCarrusel}
         aria-pressed="false"
         aria-label={t.a11y.pausarCarrusel}
-        class="tipo-mono inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-pildora border border-crema/55 bg-cafe/65 text-crema hover:bg-crema hover:text-cafe transition-colors cursor-pointer"
+        class="tipo-mono inline-flex items-center justify-center gap-1.5 min-h-[44px] min-w-[44px] px-3.5 rounded-pildora border border-crema/65 bg-cafe/70 text-crema hover:bg-crema hover:text-cafe transition-colors cursor-pointer"
       >
         <span data-hero-pause-icon aria-hidden="true">❚❚</span>
         <span data-hero-pause-text>{lang === 'en' ? 'Pause' : 'Pausa'}</span>
@@ -319,7 +300,9 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
 <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
   <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
     <div class="lg:col-span-7 space-y-5">
-      <p class="tipo-mono text-cafe-2">Moyobamba · San Martín · Perú</p>
+      <p class="tipo-mono text-cafe-2">
+        Moyobamba · San Martín · {lang === 'en' ? 'Peru' : 'Perú'}
+      </p>
       <h2 class="tipo-titular text-h2 text-cafe max-w-[16ch]">
         {b.presentacion.titulo}
       </h2>
@@ -372,31 +355,16 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
   </div>
 </section>
 
-<!-- ═══════════════════ 3. MANIFIESTO (PROTAGONISTA 1 · KINETIC TYPOGRAPHY) ═══════════════════ -->
-<section
-  data-tema="oscuro"
-  data-slot="kinetic-text"
-  class="bg-tema-fondo text-tema-texto py-3xl"
->
-  <div class="wrap max-w-5xl space-y-6 sm:space-y-8">
-    <div class="space-y-4 sm:space-y-6" data-manifesto-lines>
-      {
-        b.manifiesto.frases.map((frase, idx) => (
-          <p
-            data-manifesto-line={idx}
-            class:list={[
-              'manifesto-line tipo-titular text-[clamp(1.9rem,5vw,4.5rem)] leading-[0.98] max-w-[22ch] transition-opacity duration-[var(--duracion-lenta)] ease-salida',
-              idx === b.manifiesto.frases.length - 1 ? 'text-oro' : 'text-crema',
-            ]}
-          >
-            {frase}
-          </p>
-        ))
-      }
-    </div>
+<!-- ═══════════════════ 3. MANIFIESTO (PROTAGONISTA 1 · KINETIC TEXT A4) ═══════════════════ -->
+<section data-tema="oscuro" class="bg-tema-fondo text-tema-texto py-3xl">
+  <div class="wrap max-w-5xl space-y-8">
+    <KineticText
+      frases={manifestoFrases}
+      firma={b.manifiesto.firma}
+      tema="oscuro"
+    />
 
-    <div class="pt-6 border-t border-crema/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <p class="tipo-mono text-crema/75">{b.manifiesto.firma}</p>
+    <div class="pt-6 border-t border-crema/20 flex justify-end">
       <a
         href={sectionUrl(lang, 'nosotros', nameAnchor)}
         class="inline-flex items-center gap-2 min-h-[44px] text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-oro hover:text-crema underline underline-offset-4 transition-colors"
@@ -455,7 +423,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
               <div class="relative aspect-[4/3] overflow-hidden bg-cafe">
                 <Picture
                   src={r.img}
-                  alt={r.fallbackAlt}
+                  alt={routeInfo.fotoAlt}
                   widths={[420, 720]}
                   sizes="(min-width: 1024px) 20vw, (min-width: 640px) 46vw, 80vw"
                   formats={['avif', 'webp']}
@@ -560,10 +528,10 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
 
     <!-- Foto real de productores y muestras -->
     <figure class="lg:col-span-5">
-      <div class="overflow-hidden rounded-lg shadow-md border border-linea/60 bg-cafe">
+      <MaskReveal forma="cortina" radio="lg">
         <Picture
           src={labProductores}
-          alt="Familia de productores junto a muestras de café pergamino, café verde y café tostado en bandejas de laboratorio"
+          alt={b.laboratorio.fotoAlt}
           widths={[540, 960, 1440]}
           sizes="(min-width: 1024px) 42vw, 100vw"
           formats={['avif', 'webp']}
@@ -571,7 +539,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
           decoding="async"
           class="w-full aspect-[4/3] lg:aspect-[4/4.4] object-cover"
         />
-      </div>
+      </MaskReveal>
       <figcaption class="tipo-mono text-cafe-2 mt-2.5">
         Moyobamba · {b.laboratorio.sobretitulo}
       </figcaption>
@@ -579,10 +547,10 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
   </div>
 </section>
 
-<!-- ═══════════════════ 6. CAFÉ PERRO BRAVO (PUERTA 3 · EXPLODED VIEW + 5 EDICIONES) ═══════════════════ -->
+<!-- ═══════════════════ 6. CAFÉ PERRO BRAVO (PUERTA 3 · PROTAGONISTA 2 EXPLODED VIEW A4 + 5 EDICIONES) ═══════════════════ -->
 <section class="bg-crema text-cafe py-2xl border-b border-linea">
   <div class="wrap">
-    <div class="space-y-3 max-w-3xl mb-10">
+    <div class="space-y-3 max-w-3xl mb-6">
       <p class="tipo-mono text-cafe-2">{b.cafe.sobretitulo}</p>
       <h2 class="tipo-titular text-h2 text-cafe">
         {cafePre}
@@ -597,106 +565,16 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
       </h2>
     </div>
 
-    <!-- Escena "De la cereza a la bolsa" (respaldo estático limpio; punto de integración para ExplodedView de A4) -->
-    <div
-      data-slot="exploded-view"
-      class="bg-papel rounded-lg border border-linea shadow-md overflow-hidden mb-10"
-    >
-      <div class="grid lg:grid-cols-12 items-center">
-        <!-- Diagrama visual de capas: bolsa recortada + cereza + café verde -->
-        <div
-          data-tema="old-times"
-          class="lg:col-span-6 relative bg-tema-fondo p-6 sm:p-10 flex items-center justify-center min-h-[290px] sm:min-h-[360px]"
-        >
-          <div class="grid grid-cols-3 items-center gap-3 sm:gap-5 w-full max-w-md">
-            <div class="flex flex-col items-center gap-2">
-              <div class="w-full aspect-square rounded-md overflow-hidden border border-linea/50 shadow-sm">
-                <Picture
-                  src={heroCerezas}
-                  alt={b.hero.fotosAlt[2]}
-                  widths={[240, 400]}
-                  sizes="140px"
-                  formats={['avif', 'webp']}
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full h-full object-cover"
-                />
-              </div>
-              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center">
-                {b.cafe.escenaCapas[3]}
-              </span>
-            </div>
-
-            <div class="flex flex-col items-center gap-2 -my-2">
-              <Picture
-                src={bolsaOldTimes}
-                alt={b.cafe.escenaAlt}
-                widths={[240, 420]}
-                sizes="180px"
-                formats={['avif', 'webp']}
-                loading="lazy"
-                decoding="async"
-                class="w-full max-w-[160px] h-auto object-contain [filter:var(--sombra-bolsa)]"
-              />
-              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center font-bold">
-                {b.cafe.escenaCapas[0]}
-              </span>
-            </div>
-
-            <div class="flex flex-col items-center gap-2">
-              <div class="w-full aspect-square rounded-md overflow-hidden border border-linea/50 shadow-sm">
-                <Picture
-                  src={rutaTuesteVerde}
-                  alt="Granos de café verde en evaluación física"
-                  widths={[240, 400]}
-                  sizes="140px"
-                  formats={['avif', 'webp']}
-                  loading="lazy"
-                  decoding="async"
-                  class="w-full h-full object-cover"
-                />
-              </div>
-              <span class="tipo-mono text-[0.65rem] text-tema-texto text-center">
-                {b.cafe.escenaCapas[2]}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Capas etiquetadas -->
-        <div class="lg:col-span-6 p-6 sm:p-10 space-y-5">
-          <div class="flex items-center gap-3">
-            <div
-              data-tema="old-times"
-              style="--perro-fondo: var(--tema-acento);"
-              class="inline-flex items-center justify-center w-11 h-11 rounded-sm bg-tema-acento text-tema-sobre-acento p-2"
-            >
-              <PerroBravoMark class="w-full h-full" />
-            </div>
-            <div>
-              <p class="tipo-marca text-base text-cafe leading-none">{t.sitio.perroBravo}</p>
-              <p class="tipo-mono text-cafe-2 mt-1">{t.edicion.tostado} · 250 g</p>
-            </div>
-          </div>
-
-          <h3 class="tipo-titular text-h3 text-cafe">{b.cafe.escenaTitulo}</h3>
-
-          <ol class="grid grid-cols-2 gap-2.5">
-            {
-              b.cafe.escenaCapas.map((capa, idx) => (
-                <li class="flex items-center gap-2.5 rounded-sm bg-crema px-3.5 py-2.5 border border-linea/70">
-                  <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
-                  <span class="text-sm font-semibold text-cafe">{capa}</span>
-                </li>
-              ))
-            }
-          </ol>
-
-          <p class="text-sm text-cafe-2 leading-relaxed">
-            {t.edicion.letraChica}
-          </p>
-        </div>
-      </div>
+    <!-- Escena "De la cereza a la bolsa" (Protagonista 2 · ExplodedView de A4) -->
+    <div class="mb-10">
+      <ExplodedView
+        edicion="old-times"
+        nombre={featuredCafe?.data.edition ?? 'Old Times'}
+        variedad={featuredCafe?.data.variety ?? 'Blend Caturra y Timor'}
+        notas={featuredCafe ? featuredCafe.data.notes.join(' · ') : 'chocolate · panela · toffee'}
+        titulo={b.cafe.escenaTitulo}
+        lang={lang}
+      />
     </div>
 
     <!-- Fila de las 5 ediciones Perro Bravo con su color de banda y bolsa recortada -->
@@ -714,14 +592,14 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
               data-tema={cafe.data.key}
               class="group snap-start flex flex-col rounded-md overflow-hidden bg-tema-fondo text-tema-texto shadow-sm hover:shadow-lg transition-transform duration-[var(--duracion-media)] ease-rebote hover:-translate-y-1.5"
             >
-              <!-- Banda de etiqueta + bolsa -->
+              <!-- Banda de etiqueta + bolsa (sin opacity reducida en 250 g para asegurar AA ≥ 4,54 en Old Times, QA #3) -->
               <div
                 style="--perro-fondo: var(--tema-acento);"
                 class="bg-tema-acento text-tema-sobre-acento px-4 pt-4 pb-5 flex flex-col gap-3"
               >
                 <div class="flex items-center justify-between gap-2">
                   <PerroBravoMark class="w-8 h-auto" />
-                  <span class="tipo-mono text-[0.65rem] opacity-90">{cafe.data.weightGrams} g</span>
+                  <span class="tipo-mono text-[0.75rem] font-semibold">{cafe.data.weightGrams} g</span>
                 </div>
                 <div class="flex items-center justify-center py-2">
                   <Picture
@@ -742,7 +620,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
                 <h3 class="tipo-titular text-[clamp(1.65rem,2.2vw,2.15rem)] text-tema-texto leading-[0.94]">
                   {cafe.data.edition}
                 </h3>
-                <p class="tipo-acento text-lg leading-snug text-tema-texto/95">
+                <p class="tipo-acento text-lg leading-snug text-tema-texto">
                   {cafe.data.notes.slice(0, 3).join(' · ')}
                 </p>
                 <p class="tipo-mono text-[0.68rem] text-cafe-2 mt-1">
@@ -781,10 +659,10 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
 <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl">
   <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-center">
     <figure class="lg:col-span-6">
-      <div class="overflow-hidden rounded-lg shadow-md border border-linea/60 bg-cafe">
+      <MaskReveal forma="circulo" radio="lg">
         <Picture
           src={nosotrosEquipo}
-          alt="Equipo de Casharpitas y jóvenes con mandiles alrededor de la mesa de catación en Moyobamba"
+          alt={b.nosotros.fotoAlt}
           widths={[540, 960, 1440]}
           sizes="(min-width: 1024px) 50vw, 100vw"
           formats={['avif', 'webp']}
@@ -792,7 +670,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
           decoding="async"
           class="w-full aspect-[16/10] object-cover"
         />
-      </div>
+      </MaskReveal>
     </figure>
 
     <div class="lg:col-span-6 space-y-5">
@@ -844,7 +722,6 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
   secondaryHref={sectionUrl(lang, 'laboratorio', labAnchor)}
   secondaryLabel={b.bandaCta.secundario}
   backgroundImage={bandaB2bCampo}
-  backgroundAlt="Taller técnico con productores de café en un beneficio de madera en San Martín"
 />
 
 <style>
@@ -888,7 +765,7 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
           pill.classList.toggle('w-6', active);
           pill.classList.toggle('bg-oro', active);
           pill.classList.toggle('w-2', !active);
-          pill.classList.toggle('bg-crema/55', !active);
+          pill.classList.toggle('bg-crema/65', !active);
         }
       });
     };
@@ -959,25 +836,5 @@ const [cafePre, cafeAccent, cafePost] = splitAccent(b.cafe.titulo, ['Un origen:'
       { threshold: 0.5 },
     );
     counters.forEach((el) => counterObs.observe(el));
-  }
-
-  // 3. Manifiesto: iluminación suave progresiva por línea mientras A4 entrega KineticText (sin secuestrar scroll)
-  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
-    const lines = document.querySelectorAll<HTMLElement>('[data-manifesto-line]');
-    lines.forEach((line, idx) => {
-      if (idx > 0) line.classList.add('opacity-45');
-    });
-    const lineObs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('opacity-45');
-            entry.target.classList.add('opacity-100');
-          }
-        });
-      },
-      { rootMargin: '-12% 0px -18% 0px', threshold: 0.35 },
-    );
-    lines.forEach((line) => lineObs.observe(line));
   }
 </script>

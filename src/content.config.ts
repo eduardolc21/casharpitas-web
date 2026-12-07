@@ -51,7 +51,13 @@ function checkDemo<T extends z.ZodObject>(schema: T) {
   });
 }
 
-const md = (dir: string) => glob({ pattern: '**/*.{md,mdx}', base: `./src/content/${dir}` });
+const md = (dir: string) =>
+  glob({
+    pattern: '**/*.{md,mdx}',
+    base: `./src/content/${dir}`,
+    // Evita colisiones de slug/ID entre /es/ y /en/ en Astro 7 glob-loader (QA #2).
+    generateId: ({ entry }) => entry.replace(/\.mdx?$/, ''),
+  });
 
 /** Páginas de texto (Nosotros, manifiesto, legales…). */
 const paginas = defineCollection({

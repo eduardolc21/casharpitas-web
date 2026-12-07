@@ -1,0 +1,256 @@
+---
+/**
+ * Plantilla de Contacto (/es/contacto/ y /en/contact/).
+ * Fiel a docs/ux/wireframes/contacto.md.
+ * - Canales directos primero en móvil, lado a lado con el formulario en escritorio.
+ * - Formulario único en variante `tú` precargable por URL (?tipo=…&curso=…&servicio=…&edicion=…).
+ * - Mapa ligero SVG de Moyobamba (sin iframe ni pin exacto).
+ * - Atajos por público en lugar de banda CTA duplicada.
+ */
+import { getCollection } from 'astro:content';
+
+import {
+  ADDRESS,
+  CONTACT_EMAIL,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  WHATSAPP_DISPLAY,
+  formatPricePen,
+  type Locale,
+} from '../../config';
+import { getDict } from '../../i18n';
+import { sectionUrl } from '../../lib/url';
+import Button from './Button.astro';
+import ContactForm from './ContactForm.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const b = dict.bloques.contacto;
+
+const cursos = (await getCollection('cursos', ({ data }) => !data.draft && data.lang === lang))
+  .sort((a, c) => a.data.order - c.data.order)
+  .map((c) => ({
+    slug: c.data.slug,
+    label: `${c.data.program} (${t.curso.certificadores[c.data.certifier]})`,
+  }));
+
+const editions = (await getCollection('cafes', ({ data }) => !data.draft && data.lang === lang))
+  .sort((a, c) => a.data.order - c.data.order)
+  .map((c) => ({
+    slug: c.data.slug,
+    label: `${c.data.edition} · ${formatPricePen(c.data.priceCents)}`,
+  }));
+
+const samplesAnchor = lang === 'en' ? 'samples' : 'muestras';
+const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Moyobamba,+San+Mart%C3%ADn,+Peru';
+
+const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
+---
+
+<!-- ═══════════════════ 1. CABECERA + CANALES DIRECTOS + FORMULARIO ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-xl lg:py-2xl border-b border-linea">
+  <div class="wrap space-y-10">
+    <div class="max-w-3xl space-y-3">
+      <p class="tipo-mono text-cafe-2">Moyobamba · San Martín · {lang === 'en' ? 'Peru' : 'Perú'}</p>
+      <h1 class="tipo-titular text-h1 text-cafe">{b.hero.h1}</h1>
+      <p class="text-lead text-cafe-2 max-w-[46ch]">{b.hero.bajada}</p>
+    </div>
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <!-- Canales directos: arriba en móvil, columna izquierda en escritorio -->
+      <aside class="lg:col-span-5 space-y-5">
+        <div class="bg-crema rounded-md p-6 sm:p-7 border border-linea space-y-5">
+          <div class="space-y-1">
+            <p class="tipo-mono text-cafe-2">{t.contacto.whatsapp}</p>
+            <p class="tipo-semi text-2xl sm:text-3xl text-cafe">{WHATSAPP_DISPLAY}</p>
+          </div>
+
+          <div class="space-y-3">
+            <WhatsAppButton
+              lang={lang}
+              message={t.whatsapp.general}
+              label={t.botones.whatsapp}
+              variant="whatsapp"
+              fullWidth={true}
+            />
+            <Button href={`mailto:${CONTACT_EMAIL}`} variant="secundario" fullWidth={true}>
+              {t.botones.enviarCorreo}
+            </Button>
+          </div>
+
+          <dl class="divide-y divide-linea pt-2 text-sm">
+            <div class="py-3">
+              <dt class="tipo-mono text-cafe-2">{t.contacto.correo}</dt>
+              <dd class="mt-0.5">
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  class="inline-flex items-center min-h-[44px] md:min-h-0 font-semibold text-cafe hover:text-verde underline underline-offset-4"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </dd>
+            </div>
+            <div class="py-3">
+              <dt class="tipo-mono text-cafe-2">{t.contacto.instagram}</dt>
+              <dd class="mt-0.5">
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center min-h-[44px] md:min-h-0 font-semibold text-cafe hover:text-verde underline underline-offset-4"
+                >
+                  @{INSTAGRAM_HANDLE}
+                  <span class="sr-only"> {t.a11y.abreEnNuevaPestana}</span>
+                </a>
+              </dd>
+            </div>
+            <div class="py-3">
+              <dt class="tipo-mono text-cafe-2">{t.contacto.horario}</dt>
+              <dd class="text-cafe font-medium mt-0.5">{t.contacto.horarioValor}</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+
+      <!-- Formulario en trato de "tú" -->
+      <div class="lg:col-span-7 space-y-4">
+        <h2 class="tipo-titular text-h3 text-cafe">{b.formulario.titulo}</h2>
+        <ContactForm
+          lang={lang}
+          tone="tu"
+          defaultType="otra"
+          courses={cursos}
+          editions={editions}
+          idPrefix="contact-form"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. DÓNDE ESTAMOS + MAPA DISCRETO DE MOYOBAMBA ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap grid gap-8 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-6 space-y-5">
+      <h2 class="tipo-titular text-h2 text-cafe">{b.donde.titulo}</h2>
+      <p class="text-lead text-cafe-2">{b.donde.texto}</p>
+
+      <div class="bg-papel rounded-md p-6 border border-linea space-y-4">
+        <div>
+          <p class="tipo-mono text-cafe-2">{t.contacto.direccion}</p>
+          <p class="text-base font-semibold text-cafe mt-1">
+            {ADDRESS.street}, {ADDRESS.city}, {ADDRESS.region}
+            {!ADDRESS.confirmed && (
+              <span class="text-cafe-2 font-normal"> {t.contacto.direccionPendiente}</span>
+            )}
+          </p>
+        </div>
+
+        <div class="pt-4 border-t border-linea space-y-2">
+          <h3 class="tipo-titular text-h4 text-cafe">{b.donde.muestrasTitulo}</h3>
+          <p class="text-sm text-cafe-2 leading-relaxed">{b.donde.muestrasTexto}</p>
+          <a
+            href={sectionUrl(lang, 'laboratorio', samplesAnchor)}
+            class="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-verde hover:text-cafe underline underline-offset-4"
+          >
+            <span>{b.donde.muestrasCta}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <Button href={mapsUrl} target="_blank" variant="secundario">
+        {t.botones.abrirMapa}
+        <span class="sr-only"> {t.a11y.abreEnNuevaPestana}</span>
+      </Button>
+    </div>
+
+    <!-- Mapa ligero estático de Moyobamba (sin iframe ni cookies ni pin exacto) -->
+    <div class="lg:col-span-6">
+      <a
+        href={mapsUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${b.donde.mapaAlt} — ${t.botones.abrirMapa} ${t.a11y.abreEnNuevaPestana}`}
+        class="group block rounded-lg overflow-hidden border border-linea bg-papel shadow-md hover:shadow-lg transition-shadow"
+      >
+        <div class="relative aspect-[16/10] bg-[#ECEFE1] p-6 flex flex-col justify-between">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 480 280"
+            fill="none"
+            class="absolute inset-0 w-full h-full object-cover"
+          >
+            <path
+              d="M0 220 Q120 185 240 205 T480 175 L480 280 L0 280 Z"
+              fill="#23644D"
+              fill-opacity="0.12"
+            />
+            <path
+              d="M0 170 Q150 130 290 165 T480 130"
+              stroke="#23644D"
+              stroke-opacity="0.3"
+              stroke-width="2"
+              stroke-dasharray="6 6"
+            />
+            <path
+              d="M148 36 C210 24 276 44 320 82 C356 114 374 166 352 214 C334 252 276 268 220 258 C164 248 124 212 110 164 C96 116 98 46 148 36 Z"
+              fill="#FBF7F1"
+              stroke="#23644D"
+              stroke-width="2"
+            />
+            <circle cx="242" cy="118" r="24" fill="#23644D" fill-opacity="0.16" />
+            <circle cx="242" cy="118" r="8" fill="#23644D" />
+          </svg>
+
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="tipo-mono px-3 py-1 rounded-pildora bg-papel/95 border border-linea text-cafe">
+              San Martín · {lang === 'en' ? 'Peru' : 'Perú'}
+            </span>
+          </div>
+
+          <div class="relative z-10 flex items-end justify-between gap-4">
+            <div class="bg-papel/95 rounded-sm px-3.5 py-2 border border-linea">
+              <p class="tipo-titular text-xl text-cafe leading-none">Moyobamba</p>
+              <p class="tipo-mono text-[0.68rem] text-cafe-2 mt-1">{b.donde.mapaAlt}</p>
+            </div>
+            <span class="tipo-mono px-3 py-1.5 rounded-pildora bg-cafe text-crema group-hover:bg-verde transition-colors">
+              Google Maps →
+            </span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. ATAJOS POR PÚBLICO ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-xl">
+  <div class="wrap space-y-6">
+    <h2 class="tipo-mono text-cafe-2">{b.atajos.titulo}</h2>
+    <div class="grid gap-4 md:grid-cols-3">
+      {
+        b.atajos.items.map((item, idx) => (
+          <a
+            href={sectionUrl(lang, shortcutSections[idx])}
+            class="group bg-crema rounded-md p-5 border border-linea flex items-center justify-between gap-4 min-h-[64px] hover:border-cafe transition-colors"
+          >
+            <div>
+              <p class="text-sm text-cafe-2">{item.texto}</p>
+              <strong class="tipo-titular text-2xl text-cafe leading-tight">{item.destino}</strong>
+            </div>
+            <span aria-hidden="true" class="text-verde font-bold text-xl group-hover:translate-x-1 transition-transform">
+              →
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>
