@@ -1,0 +1,24 @@
+---
+import { getCollection } from 'astro:content';
+import PrivacyPage from '../../../components/ui/PrivacyPage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'en';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'privacidad');
+const og = getPageOg('privacidad', lang);
+const t = getDict(lang).ui;
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('privacidad')}
+  headerWhatsappMessage={t.whatsapp.general}
+  og={og}
+>
+  <PrivacyPage lang={lang} />
+</BaseLayout>

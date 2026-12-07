@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import ContactPage from '../../../components/ui/ContactPage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg, localBusinessJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getDefaultOgImageAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'contacto');
+const og = getPageOg('contacto', lang);
+const t = getDict(lang).ui;
+const siteUrl = getSiteUrl(Astro.site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('contacto')}
+  activeSection="contacto"
+  headerWhatsappMessage={t.whatsapp.general}
+  og={og}
+  jsonLd={localBusinessJsonLd({ siteUrl, lang, imageUrl: getDefaultOgImageAbsUrl(Astro.site) })}
+>
+  <ContactPage lang={lang} />
+</BaseLayout>

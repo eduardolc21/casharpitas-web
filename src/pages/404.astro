@@ -1,16 +1,77 @@
 ---
 /**
- * 404 provisional (GitHub Pages sirve /casharpitas-web/404.html para cualquier ruta inexistente).
- * Bilingüe porque no sabemos de qué idioma viene el visitante. La versión final llega en la fase 3.
+ * 404 definitivo bilingüe (docs/ux/wireframes/sistema.md §H).
+ * GitHub Pages sirve /casharpitas-web/404.html para cualquier ruta inexistente.
+ * Sin animaciones; ofrece las 3 puertas + Contacto + enlaces a /es/ y /en/.
  */
-import { getRelativeLocaleUrl } from 'astro:i18n';
+import Button from '../components/ui/Button.astro';
+import { getDict } from '../i18n';
+import { getPageOg } from '../i18n/seo';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { sectionUrl } from '../lib/url';
+
+const es = getDict('es');
+const en = getDict('en');
+const og = getPageOg('404', 'es');
+
+const doorsEs = [
+  { key: 'escuela' as const, ...es.ui.puertas.aprender },
+  { key: 'laboratorio' as const, ...es.ui.puertas.organizacion },
+  { key: 'cafe' as const, ...es.ui.puertas.cafe },
+];
 ---
 
-<BaseLayout lang="es" title="Página no encontrada" description="Esta página no existe." noindex>
-  <section class="mx-auto flex max-w-3xl flex-col gap-4 px-5 py-20 sm:px-8">
-    <h1 class="text-4xl font-bold">Página no encontrada</h1>
-    <p><a class="underline underline-offset-4" href={getRelativeLocaleUrl('es', '')}>Volver al inicio</a></p>
-    <p lang="en">Page not found. <a class="underline underline-offset-4" href={getRelativeLocaleUrl('en', '')}>Back to home</a></p>
+<BaseLayout
+  lang="es"
+  title={og.title}
+  description={og.description}
+  alternates={{ es: '', en: '' }}
+  headerWhatsappMessage={es.ui.whatsapp.general}
+  og={og}
+  noindex={true}
+>
+  <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl">
+    <div class="wrap max-w-4xl space-y-8">
+      <div class="space-y-4">
+        <p class="tipo-mono text-verde font-bold">404</p>
+        <h1 class="tipo-titular text-h1 text-cafe">{es.bloques.noEncontrada.h1}</h1>
+        <p class="text-lead text-cafe-2">{es.bloques.noEncontrada.texto}</p>
+        <p lang="en" class="text-base text-cafe-2">{es.bloques.noEncontrada.en}</p>
+      </div>
+
+      <!-- Las 3 puertas -->
+      <div class="grid gap-4 md:grid-cols-3">
+        {
+          doorsEs.map((door) => (
+            <a
+              href={sectionUrl('es', door.key)}
+              class="bg-crema rounded-md p-5 border border-linea hover:border-cafe flex flex-col justify-between gap-2 min-h-[120px]"
+            >
+              <div>
+                <strong class="tipo-titular text-2xl text-cafe block leading-none">{door.titulo}</strong>
+                <span class="block text-sm text-cafe-2 mt-1.5">{door.corta}</span>
+              </div>
+              <span class="tipo-mono text-xs text-verde font-bold mt-2">{door.cta} →</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Enlaces rápidos a Contacto, /es/ y /en/ -->
+      <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-linea">
+        <Button href={sectionUrl('es', 'inicio')} variant="primario">
+          {es.ui.botones.volverInicio} (ES)
+        </Button>
+        <Button href={sectionUrl('en', 'inicio')} variant="secundario">
+          <span lang="en">{en.ui.botones.volverInicio} (EN)</span>
+        </Button>
+        <Button href={sectionUrl('es', 'contacto')} variant="secundario">
+          {es.ui.nav.contacto}
+        </Button>
+        <Button href={sectionUrl('en', 'contacto')} variant="secundario">
+          <span lang="en">{en.ui.nav.contacto}</span>
+        </Button>
+      </div>
+    </div>
   </section>
 </BaseLayout>

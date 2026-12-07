@@ -1,0 +1,64 @@
+---
+/**
+ * Plantilla de Gracias tras enviar el formulario (/es/contacto/gracias/ y /en/contact/thanks/).
+ * Fiel a docs/ux/wireframes/sistema.md §F. `noindex` en la página.
+ */
+import type { Locale } from '../../config';
+import { getDict } from '../../i18n';
+import { sectionUrl } from '../../lib/url';
+import Button from './Button.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const dict = getDict(lang);
+const t = dict.ui;
+const b = dict.bloques.gracias;
+
+const doors = [
+  { key: 'escuela' as const, ...t.puertas.aprender },
+  { key: 'laboratorio' as const, ...t.puertas.organizacion },
+  { key: 'cafe' as const, ...t.puertas.cafe },
+];
+---
+
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl">
+  <div class="wrap max-w-3xl space-y-8">
+    <div class="space-y-4">
+      <p class="tipo-mono text-verde font-bold">Casharpitas · Moyobamba</p>
+      <h1 class="tipo-titular text-h1 text-cafe">{b.h1}</h1>
+      <p class="text-lead text-cafe-2">{b.texto}</p>
+      <p class="text-base text-cafe">{b.urgente}</p>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <WhatsAppButton
+        lang={lang}
+        message={t.whatsapp.general}
+        label={t.botones.whatsapp}
+        variant="whatsapp"
+      />
+      <Button href={sectionUrl(lang, 'inicio')} variant="secundario">
+        {t.botones.volverInicio}
+      </Button>
+    </div>
+
+    <div class="pt-8 border-t border-linea grid gap-3 sm:grid-cols-3">
+      {
+        doors.map((door) => (
+          <a
+            href={sectionUrl(lang, door.key)}
+            class="bg-crema rounded-md p-4 border border-linea hover:border-cafe transition-colors flex flex-col gap-1"
+          >
+            <strong class="tipo-titular text-xl text-cafe">{door.titulo}</strong>
+            <span class="text-xs text-cafe-2">{door.corta}</span>
+            <span class="tipo-mono text-xs text-verde font-bold mt-2">{door.cta} →</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</section>

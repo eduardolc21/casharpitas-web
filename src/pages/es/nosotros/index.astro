@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import AboutPage from '../../../components/ui/AboutPage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg, organizationJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLogoAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'nosotros');
+const og = getPageOg('nosotros', lang);
+const t = getDict(lang).ui;
+const siteUrl = getSiteUrl(Astro.site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('nosotros')}
+  activeSection="nosotros"
+  headerWhatsappMessage={t.whatsapp.general}
+  og={og}
+  jsonLd={organizationJsonLd({ siteUrl, lang, logoUrl: getLogoAbsUrl(Astro.site) })}
+>
+  <AboutPage lang={lang} />
+</BaseLayout>

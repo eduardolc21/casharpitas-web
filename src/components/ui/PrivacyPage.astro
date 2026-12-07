@@ -1,0 +1,64 @@
+---
+/**
+ * Plantilla de Política de Privacidad (/es/privacidad/ y /en/privacy/).
+ * Fiel a docs/ux/wireframes/sistema.md §G: texto simple, una columna e índice al inicio (`ui.a11y.enEstaPagina`).
+ */
+import { getCollection, render } from 'astro:content';
+import type { Locale } from '../../config';
+import { getDict } from '../../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDict(lang).ui;
+const [page] = await getCollection(
+  'paginas',
+  ({ data }) => data.lang === lang && data.key === 'privacidad',
+);
+const rendered = page ? await render(page) : null;
+const Content = rendered?.Content;
+const headings = (rendered?.headings ?? []).filter((h) => h.depth === 2);
+---
+
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-xl lg:py-2xl">
+  <div class="wrap max-w-3xl space-y-8">
+    <header class="space-y-3 pb-6 border-b border-linea">
+      <p class="tipo-mono text-cafe-2">{t.sitio.nombre} · Moyobamba</p>
+      <h1 class="tipo-titular text-h1 text-cafe">
+        {t.pie.privacidad}
+      </h1>
+      {page?.data.description && (
+        <p class="text-lead text-cafe-2">{page.data.description}</p>
+      )}
+    </header>
+
+    {
+      headings.length > 0 && (
+        <nav
+          aria-label={t.a11y.enEstaPagina}
+          class="bg-crema rounded-md p-5 sm:p-6 border border-linea space-y-3"
+        >
+          <p class="tipo-mono text-cafe-2">{t.a11y.enEstaPagina}</p>
+          <ol class="grid sm:grid-cols-2 gap-1.5 text-sm">
+            {headings.map((h) => (
+              <li>
+                <a
+                  href={`#${h.slug}`}
+                  class="inline-flex items-center min-h-[44px] md:min-h-0 text-cafe hover:text-verde underline-offset-4 hover:underline"
+                >
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+
+    <article class="prose-editorial">
+      {Content && <Content />}
+    </article>
+  </div>
+</section>

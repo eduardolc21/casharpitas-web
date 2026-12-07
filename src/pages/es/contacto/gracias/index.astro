@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import ThanksPage from '../../../../components/ui/ThanksPage.astro';
+import { getDict } from '../../../../i18n';
+import { getPageOg } from '../../../../i18n/seo';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { sectionAlternates } from '../../../../lib/url';
+
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'gracias');
+const og = getPageOg('gracias', lang);
+const t = getDict(lang).ui;
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('gracias')}
+  activeSection="contacto"
+  headerWhatsappMessage={t.whatsapp.general}
+  og={og}
+  noindex={true}
+>
+  <ThanksPage lang={lang} />
+</BaseLayout>
