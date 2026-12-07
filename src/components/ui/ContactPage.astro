@@ -21,6 +21,7 @@ import {
 import { getDict } from '../../i18n';
 import { sectionUrl } from '../../lib/url';
 import Button from './Button.astro';
+import MapaUbicacion from './MapaUbicacion.astro';
 import ContactForm from './ContactForm.astro';
 import WhatsAppButton from './WhatsAppButton.astro';
 
@@ -48,7 +49,7 @@ const editions = (await getCollection('cafes', ({ data }) => !data.draft && data
   }));
 
 const samplesAnchor = lang === 'en' ? 'samples' : 'muestras';
-const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=Moyobamba,+San+Mart%C3%ADn,+Peru';
+const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=X23G%2BPQ%20Moyobamba';
 
 const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
 ---
@@ -135,7 +136,7 @@ const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
 </section>
 
 <!-- ═══════════════════ 2. DÓNDE ESTAMOS + MAPA DISCRETO DE MOYOBAMBA ═══════════════════ -->
-<section class="bg-crema text-cafe py-2xl border-b border-linea">
+<section data-tema="cielo" class="bg-tema-fondo text-tema-texto py-2xl">
   <div class="wrap grid gap-8 lg:grid-cols-12 lg:items-center">
     <div class="lg:col-span-6 space-y-5">
       <h2 class="tipo-titular text-h2 text-cafe">{b.donde.titulo}</h2>
@@ -171,62 +172,9 @@ const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
       </Button>
     </div>
 
-    <!-- Mapa ligero estático de Moyobamba (sin iframe ni cookies ni pin exacto) -->
+    <!-- Mapa real (OpenStreetMap) con el punto que envió Eduardo: X23G+PQ Moyobamba -->
     <div class="lg:col-span-6">
-      <a
-        href={mapsUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        title={b.donde.mapaAlt}
-        class="group block rounded-lg overflow-hidden border border-linea bg-papel shadow-md hover:shadow-lg transition-shadow"
-      >
-        <span class="sr-only">{b.donde.mapaAlt} · {t.a11y.abreEnNuevaPestana}</span>
-        <div class="relative aspect-[16/10] bg-[#ECEFE1] p-6 flex flex-col justify-between">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 480 280"
-            fill="none"
-            class="absolute inset-0 w-full h-full object-cover"
-          >
-            <path
-              d="M0 220 Q120 185 240 205 T480 175 L480 280 L0 280 Z"
-              fill="#23644D"
-              fill-opacity="0.12"
-            />
-            <path
-              d="M0 170 Q150 130 290 165 T480 130"
-              stroke="#23644D"
-              stroke-opacity="0.3"
-              stroke-width="2"
-              stroke-dasharray="6 6"
-            />
-            <path
-              d="M148 36 C210 24 276 44 320 82 C356 114 374 166 352 214 C334 252 276 268 220 258 C164 248 124 212 110 164 C96 116 98 46 148 36 Z"
-              fill="#FBF7F1"
-              stroke="#23644D"
-              stroke-width="2"
-            />
-            <circle cx="242" cy="118" r="24" fill="#23644D" fill-opacity="0.16" />
-            <circle cx="242" cy="118" r="8" fill="#23644D" />
-          </svg>
-
-          <div class="relative z-10 flex items-center justify-between">
-            <span class="tipo-mono px-3 py-1 rounded-pildora bg-papel/95 border border-linea text-cafe">
-              San Martín · {lang === 'en' ? 'Peru' : 'Perú'}
-            </span>
-          </div>
-
-          <div class="relative z-10 flex items-end justify-between gap-4">
-            <div class="bg-papel/95 rounded-sm px-3.5 py-2 border border-linea">
-              <p class="tipo-titular text-xl text-cafe leading-none">Moyobamba</p>
-              <p class="tipo-mono text-[0.68rem] text-cafe-2 mt-1">{b.donde.mapaAlt}</p>
-            </div>
-            <span class="tipo-mono px-3 py-1.5 rounded-pildora bg-cafe text-crema group-hover:bg-verde transition-colors">
-              Google Maps →
-            </span>
-          </div>
-        </div>
-      </a>
+      <MapaUbicacion lang={lang} />
     </div>
   </div>
 </section>

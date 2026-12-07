@@ -63,7 +63,12 @@ const n = Math.max(1, pasos.length);
   aria-label={ariaLabel}
   style="--ld-p:1"
 >
-  {variante === 'mapa' && (
+  {variante === 'mapa' && Astro.slots.has('mapa') && (
+    <div class="ld__mapa ld__mapa--real">
+      <slot name="mapa" />
+    </div>
+  )}
+  {variante === 'mapa' && !Astro.slots.has('mapa') && (
     <div class="ld__mapa" aria-hidden="true">
       <svg class="ld__mapa-svg" viewBox="0 0 360 220" fill="none">
         {/* Silueta estilizada de San Martín + ruta del café hacia Moyobamba */}
@@ -207,6 +212,22 @@ const n = Math.max(1, pasos.length);
     border-color: var(--tema-acento, var(--paleta-verde, #23644D));
     transform: scale(1.04);
   }
+  /* Nodos con la paleta fresca: cada hito activo toma un color (DESIGN.md §1.2). */
+  .ld__item:nth-of-type(5n+1) { --ld-color: var(--paleta-lima); }
+  .ld__item:nth-of-type(5n+2) { --ld-color: var(--paleta-cielo); }
+  .ld__item:nth-of-type(5n+3) { --ld-color: var(--paleta-mango); }
+  .ld__item:nth-of-type(5n+4) { --ld-color: var(--paleta-coral); }
+  .ld__item:nth-of-type(5n+5) { --ld-color: var(--paleta-rosa); }
+  .ld:not([data-tema="oscuro"]) .ld__item[data-ld-activo] .ld__nodo {
+    background: var(--ld-color);
+    color: var(--paleta-cafe);
+    border-color: var(--paleta-cafe);
+    box-shadow: 3px 3px 0 var(--paleta-cafe);
+  }
+  @media (hover: hover) {
+    .ld__item:hover .ld__nodo { transform: scale(1.12) rotate(-8deg); }
+    .ld--anim .ld__item:hover .ld__texto { opacity: 1; }
+  }
   .ld__texto {
     display: grid;
     gap: 0.25rem;
@@ -284,6 +305,9 @@ const n = Math.max(1, pasos.length);
     .ld--mapa {
       grid-template-columns: minmax(14rem, 20rem) 1fr;
     }
+    .ld--mapa:has(.ld__mapa--real) {
+      grid-template-columns: minmax(18rem, 28rem) 1fr;
+    }
     .ld--mapa .ld__mapa {
       position: sticky;
       top: var(--espacio-lg, 2rem);
@@ -297,6 +321,7 @@ const n = Math.max(1, pasos.length);
     border-radius: var(--radio-md, 14px);
     border: 1px solid var(--paleta-linea, rgb(43 31 23 / 0.2));
   }
+  .ld__mapa--real { padding: 0; border: 0; justify-items: stretch; }
   .ld__mapa-svg { width: min(100%, 18rem); height: auto; }
   .ld__mapa-contorno {
     fill: color-mix(in srgb, var(--tema-acento, #23644D) 10%, transparent);

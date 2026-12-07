@@ -130,22 +130,32 @@
   --medida-lead:  36ch;
 
   /* — Color base — */
-  --paleta-crema:    #F6EEE3;  /* fondo principal */
-  --paleta-papel:    #FBF7F1;  /* fondo alterno (de B), secciones «papel» */
-  --paleta-crema-2:  #EFE3D3;  /* superficie hundida */
-  --paleta-cafe:     #2B1F17;  /* texto y fondos oscuros */
-  --paleta-cafe-2:   #5C4A3A;  /* texto secundario (AA en crema, papel y crema-2) */
-  --paleta-linea:    rgb(43 31 23 / 0.2);   /* reglas finas sobre claro */
-  --paleta-linea-clara: rgb(246 238 227 / 0.25); /* reglas finas sobre oscuro */
-  --paleta-verde:    #23644D;  /* verde San Martín = verde Funky: WhatsApp, acento, foco */
+  /* Paleta «fresca» (ronda 2, 7 dic 2026): menos marrón, más selva y fruta.
+     Los nombres --paleta-cafe/--paleta-oro se conservan por compatibilidad, pero ahora son
+     TINTA (verde casi negro) y LIMA. Ver DESIGN.md §1. */
+  --paleta-crema:    #FBF6EC;  /* fondo principal, papel cálido y claro */
+  --paleta-papel:    #FFFCF6;  /* fondo alterno */
+  --paleta-crema-2:  #F3ECDD;  /* superficie hundida */
+  --paleta-cafe:     #1C2B24;  /* TINTA: texto, botón primario (13,7:1 sobre crema) */
+  --paleta-cafe-2:   #4B5B52;  /* tinta suave: texto secundario (6,7:1) */
+  --paleta-linea:    rgb(28 43 36 / 0.18);   /* reglas finas sobre claro */
+  --paleta-linea-clara: rgb(251 246 236 / 0.25); /* reglas finas sobre oscuro */
+  --paleta-verde:    #17704F;  /* verde San Martín: WhatsApp, foco (blanco encima 6,1:1) */
   --paleta-beige:    #C6A87F;  /* del logo: detalles, nunca texto sobre claro */
-  --paleta-oro:      #F1C697;  /* acento sobre café oscuro */
+  --paleta-oro:      #D6F06B;  /* LIMA: acento sobre fondos oscuros (8:1 sobre selva) */
+  --paleta-selva:    #0E4A37;  /* fondo oscuro de sección (reemplaza al café) */
+  --paleta-lima:     #D6F06B;  /* fondo de sección / sticker */
+  --paleta-mango:    #FFC85C;  /* fondo de sección / sticker */
+  --paleta-coral:    #FF7F5C;  /* fondo de sección / sticker (texto tinta, 5,9:1) */
+  --paleta-cielo:    #A9DCEF;  /* fondo de sección / sticker */
+  --paleta-rosa:     #FFB8C8;  /* sticker */
+  --paleta-acento:   #C7401F;  /* itálica de acento sobre claro (4,7:1): coral tostado */
   --paleta-blanco:   #FFFFFF;
 
   /* — Estados — */
   --paleta-foco:     var(--paleta-verde);   /* anillo de foco sobre claro */
   --paleta-foco-oscuro: var(--paleta-oro);  /* anillo de foco sobre café / bandas oscuras */
-  --paleta-error:    #A3261B;              /* 6,41 sobre crema */
+  --paleta-error:    #A3261B;              /* 6,6 sobre crema */
   --paleta-exito:    var(--paleta-verde);
   --paleta-aviso-fondo: var(--paleta-oro);  /* fondo de avisos; texto en --paleta-cafe */
   --opacidad-desactivado: 0.45;
@@ -192,9 +202,9 @@
   --radio-pildora: 999px;  /* botones y chips */
 
   /* — Sombras (cálidas, tono café) — */
-  --sombra-sm: 0 1px 2px rgb(43 31 23 / 0.08);
-  --sombra-md: 0 1px 0 rgb(0 0 0 / 0.05), 0 20px 40px -24px rgb(43 31 23 / 0.35);
-  --sombra-lg: 0 2px 0 rgb(0 0 0 / 0.04), 0 40px 80px -32px rgb(43 31 23 / 0.45);
+  --sombra-sm: 0 1px 2px rgb(28 43 36 / 0.08);
+  --sombra-md: 0 1px 0 rgb(0 0 0 / 0.05), 0 20px 40px -24px rgb(28 43 36 / 0.3);
+  --sombra-lg: 0 2px 0 rgb(0 0 0 / 0.04), 0 40px 80px -32px rgb(28 43 36 / 0.4);
   --sombra-bolsa: drop-shadow(0 30px 30px rgb(0 0 0 / 0.24));  /* para filter: en PNG/WebP con alfa */
 
   /* — Motion (compartido con A4) — */
@@ -229,7 +239,13 @@
 [data-tema="robusta"]       { --tema-fondo: var(--ed-robusta-ficha);       --tema-texto: var(--ed-robusta-texto);       --tema-acento: var(--ed-robusta-banda);       --tema-sobre-acento: var(--ed-robusta-sobre); }
 /* Temas de sección sin edición */
 [data-tema="papel"]  { --tema-fondo: var(--paleta-papel); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe); --tema-sobre-acento: var(--paleta-crema); }
-[data-tema="oscuro"] { --tema-fondo: var(--paleta-cafe);  --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
+[data-tema="oscuro"] { --tema-fondo: var(--paleta-selva);  --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
+/* Temas frescos de sección: texto tinta; el secundario se oscurece para mantener ≥ 4,5:1 sobre color. */
+[data-tema="lima"]   { --tema-fondo: var(--paleta-lima);  --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-selva); --tema-sobre-acento: var(--paleta-lima);  --paleta-cafe-2: #26352D; --paleta-acento: var(--paleta-selva); --paleta-verde: var(--paleta-selva); }
+[data-tema="mango"]  { --tema-fondo: var(--paleta-mango); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe);  --tema-sobre-acento: var(--paleta-mango); --paleta-cafe-2: #26352D; --paleta-acento: #8A2A12; --paleta-verde: var(--paleta-selva); }
+[data-tema="coral"]  { --tema-fondo: var(--paleta-coral); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe);  --tema-sobre-acento: var(--paleta-coral); --paleta-cafe-2: var(--paleta-cafe); --paleta-acento: var(--paleta-cafe); --paleta-verde: var(--paleta-cafe); }
+[data-tema="cielo"]  { --tema-fondo: var(--paleta-cielo); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-selva); --tema-sobre-acento: var(--paleta-cielo); --paleta-cafe-2: #26352D; --paleta-acento: #8A2A12; --paleta-verde: var(--paleta-selva); }
+[data-tema="rosa"]   { --tema-fondo: var(--paleta-rosa);  --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe);  --tema-sobre-acento: var(--paleta-rosa);  --paleta-cafe-2: #26352D; --paleta-acento: #8A2A12; --paleta-verde: var(--paleta-selva); }
 [data-tema="verde"]  { --tema-fondo: var(--paleta-verde); --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
 
 /* Movimiento reducido: A4 lee estas variables; con 0 ms las escenas quedan en su estado final. */
@@ -262,6 +278,13 @@
   --color-verde: var(--paleta-verde);
   --color-beige: var(--paleta-beige);
   --color-oro: var(--paleta-oro);
+  --color-acento: var(--paleta-acento);
+  --color-selva: var(--paleta-selva);
+  --color-lima: var(--paleta-lima);
+  --color-mango: var(--paleta-mango);
+  --color-coral: var(--paleta-coral);
+  --color-cielo: var(--paleta-cielo);
+  --color-rosa: var(--paleta-rosa);
   --color-error: var(--paleta-error);
   --color-tema-fondo: var(--tema-fondo);
   --color-tema-texto: var(--tema-texto);

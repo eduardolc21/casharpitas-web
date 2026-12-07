@@ -1,0 +1,104 @@
+---
+/**
+ * Mapa real de la ubicación (OpenStreetMap embebido, sin API key ni cookies de seguimiento).
+ * Coordenadas del plus code X23G+PQ Moyobamba (CAPISAM, Moyobamba 22001), que envió Eduardo el 7 dic 2026.
+ * El iframe carga en diferido; el enlace abre Google Maps con el mismo punto.
+ */
+import type { Locale } from '../../config';
+
+interface Props {
+  lang: Locale;
+  /** Alto del mapa (CSS). */
+  alto?: string;
+  class?: string;
+}
+
+const { lang, alto = 'clamp(16rem, 34vw, 24rem)', class: className } = Astro.props;
+
+// X23G+PQ Moyobamba → 6755X23G+PQ (centro de la celda).
+const UBICACION = { lat: -6.0455625, lon: -76.9829375, plus: 'X23G+PQ Moyobamba', nombre: 'CAPISAM · Moyobamba 22001' };
+
+const d = 0.006; // ~650 m alrededor del punto
+const bbox = [UBICACION.lon - d, UBICACION.lat - d * 0.7, UBICACION.lon + d, UBICACION.lat + d * 0.7].map((n) => n.toFixed(5)).join('%2C');
+const embed = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${UBICACION.lat}%2C${UBICACION.lon}`;
+const gmaps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(UBICACION.plus)}`;
+const t =
+  lang === 'es'
+    ? { titulo: 'Mapa: ubicación en Moyobamba, San Martín', abrir: 'Abrir en Google Maps', nueva: '(se abre en una pestaña nueva)', como: 'Cómo llegar' }
+    : { titulo: 'Map: location in Moyobamba, San Martín', abrir: 'Open in Google Maps', nueva: '(opens in a new tab)', como: 'Get directions' };
+---
+
+<figure class:list={['mapa', className]} style={`--mapa-alto:${alto}`}>
+  <div class="mapa__marco">
+    <iframe
+      title={t.titulo}
+      src={embed}
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      width="600"
+      height="400"
+    ></iframe>
+    <span class="mapa__sticker tipo-mono" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg> Moyobamba</span>
+  </div>
+  <figcaption class="mapa__pie">
+    <span class="tipo-mono">{UBICACION.nombre} · {UBICACION.plus.split(' ')[0]}</span>
+    <a href={gmaps} target="_blank" rel="noopener noreferrer" class="mapa__enlace">
+      {t.como} →<span class="sr-only"> {t.abrir} {t.nueva}</span>
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  .mapa { margin: 0; display: grid; gap: var(--espacio-2xs); }
+  .mapa__marco {
+    position: relative;
+    height: var(--mapa-alto);
+    border-radius: var(--radio-lg);
+    overflow: hidden;
+    border: 2px solid var(--paleta-cafe);
+    box-shadow: 6px 6px 0 var(--paleta-lima);
+    background: var(--paleta-cielo);
+    transition: box-shadow var(--duracion-media) var(--curva-rebote), transform var(--duracion-media) var(--curva-rebote);
+  }
+  .mapa:hover .mapa__marco { transform: translate(-2px, -2px); box-shadow: 9px 9px 0 var(--paleta-lima); }
+  .mapa__marco iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .mapa__sticker {
+    position: absolute;
+    top: var(--espacio-xs);
+    left: var(--espacio-xs);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--radio-pildora);
+    background: var(--paleta-mango);
+    color: var(--paleta-cafe);
+    font-weight: 700;
+    transform: rotate(-3deg);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    pointer-events: none;
+  }
+  .mapa__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espacio-2xs) var(--espacio-sm);
+    color: var(--paleta-cafe-2);
+  }
+  .mapa__enlace {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: var(--texto-sm);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-boton);
+    color: var(--paleta-verde);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .mapa__enlace:hover { color: var(--paleta-cafe); }
+  @media (prefers-reduced-motion: reduce) {
+    .mapa:hover .mapa__marco { transform: none; }
+  }
+</style>

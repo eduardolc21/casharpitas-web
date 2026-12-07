@@ -4,7 +4,7 @@
  * En móvil las columnas se muestran abiertas (sin acordeón) y Contacto aparece primero.
  * Sin enlaces a "#". Año automático.
  */
-import logoClaro from '../../assets/logo/casharpitas-claro.svg';
+import logoColor from '../../assets/logo/casharpitas.svg';
 import {
   ADDRESS,
   CONTACT_EMAIL,
@@ -49,14 +49,16 @@ const linkCls =
         <a
           href={sectionUrl(lang, 'inicio')}
           aria-label={t.a11y.inicio}
-          class="inline-block"
+          class="logo-sticker inline-grid place-items-center rounded-[28px] bg-crema p-3.5 shadow-[5px_5px_0_var(--paleta-lima)] -rotate-3 transition-transform duration-[var(--duracion-media)] ease-rebote hover:rotate-2 hover:scale-105"
         >
+          <!-- Logo a color sobre un «sticker» crema: el claro se perdía sobre el fondo oscuro. -->
           <img
-            src={logoClaro.src}
+            src={logoColor.src}
             alt={t.sitio.nombre}
-            width="64"
-            height="82"
-            class="h-[72px] w-auto"
+            width="78"
+            height="100"
+            class="h-[100px] w-auto"
+            loading="lazy"
           />
         </a>
         <p class="text-crema/90 max-w-[32ch] text-base">
