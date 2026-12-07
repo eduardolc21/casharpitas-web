@@ -15,9 +15,11 @@
 | Infraestructura Astro + GitHub Pages ("en construcción") | A5 `frontend` | Entregado y fusionado en main (build local OK, revisado por A0) | Activar Pages + push: espera OK de Eduardo |
 | Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Aprobada (A+B; decisiones en decisiones.md) | — |
 | Publicar vista previa en GitHub Pages | A0 | Pages activado, push hecho | — |
-| Tokens de diseño (`src/styles/tokens.css`) + sistema + fuentes woff2 | A3 `arte` | En curso (fase 2) | — |
+| Tokens de diseño (`src/styles/tokens.css`) + fuentes woff2 | A3 `arte` | Tokens y fuentes fusionados en main (rutas de fuentes verificadas con la base) | — |
+| `docs/diseno/sistema.md` + logos SVG | A3 `arte` | En curso | — |
 | Textos ES en `src/content/` + `src/i18n/` | A1 `estratega` | Entregado y fusionado en main; A1 en pausa hasta la fase 3 (EN + SEO) | — |
-| Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | En curso | — |
+| Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | Fusionado en main | — |
+| **Fase 3:** páginas ES (Inicio, Escuela, Laboratorio, Café, Nosotros, Contacto + fichas) | A5 `frontend` | En curso | Componentes de A4 para los efectos |
 | Prototipos de efectos en `src/pages/lab/` con tokens provisionales | A4 `motion` | En curso (fase 2, adelanto) | Tokens de A3 para cerrar |
 
 ## Datos que faltan del cliente
@@ -53,3 +55,8 @@ Nada de la fase 2 empieza sin esa respuesta.
 Sigue la fase 2: A3 cierra tokens; en paralelo, A1 escribe los textos ES y A4 prototipa efectos en /lab/.
 Activos: arte, estratega, motion. A2 de consulta; A5 espera los tokens.
 Espera de Eduardo (no bloquea): libro de reclamaciones, H1 alternativo, retratos, fotos de grano, ffmpeg.
+
+**Fase 2 (2026-12-06):** cerrada en lo que bloquea: tokens y fuentes (A3), textos ES (A1) y esquemas (A5) en main.
+Sigue la fase 3: A5 construye las páginas; A4 sigue con los efectos; A3 termina sistema.md y logos.
+Activos: frontend, motion, arte, arquitecto (revisión corta). A1 (EN + SEO) y A6 (QA) entran cuando se liberen cupos.
+Espera de Eduardo (no bloquea): fotos de grano, retratos, ffmpeg.
