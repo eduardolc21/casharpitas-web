@@ -22,3 +22,4 @@
 | 2026-12-06 | Cursos: valen ambas listas (5 SCA + personalizados de la maqueta, con sus duraciones, y Q Grader, Sensory, CVA, Introduction del PDF) | Eduardo |
 | 2026-12-06 | 5.ª edición = Robusta (no Hefesto); Mieles Negras = variedad Pache, proceso Honey | Eduardo |
 | 2026-12-06 | Las imágenes IA (Gemini y mockups ChatGPT) se usan en la vista previa: es una demo para el cliente | Eduardo |
+| 2026-12-06 | Imágenes de producto = bolsas del catálogo PDF (extraídas con transparencia) y mockups IA; el mockup "Hefesto" no se usa | Eduardo · A0 |
