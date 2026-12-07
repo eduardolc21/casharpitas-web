@@ -56,7 +56,7 @@ const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
 <!-- ═══════════════════ 1. CABECERA + CANALES DIRECTOS + FORMULARIO ═══════════════════ -->
 <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-xl lg:py-2xl border-b border-linea">
   <div class="wrap space-y-10">
-    <div class="max-w-3xl space-y-3">
+    <div class="max-w-[48rem] space-y-3">
       <p class="tipo-mono text-cafe-2">Moyobamba · San Martín · {lang === 'en' ? 'Peru' : 'Perú'}</p>
       <h1 class="tipo-titular text-h1 text-cafe">{b.hero.h1}</h1>
       <p class="text-lead text-cafe-2 max-w-[46ch]">{b.hero.bajada}</p>
@@ -177,9 +177,10 @@ const shortcutSections = ['escuela', 'laboratorio', 'cafe'] as const;
         href={mapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${b.donde.mapaAlt} — ${t.botones.abrirMapa} ${t.a11y.abreEnNuevaPestana}`}
+        title={b.donde.mapaAlt}
         class="group block rounded-lg overflow-hidden border border-linea bg-papel shadow-md hover:shadow-lg transition-shadow"
       >
+        <span class="sr-only">{b.donde.mapaAlt} · {t.a11y.abreEnNuevaPestana}</span>
         <div class="relative aspect-[16/10] bg-[#ECEFE1] p-6 flex flex-col justify-between">
           <svg
             aria-hidden="true"

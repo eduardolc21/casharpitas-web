@@ -1,5 +1,7 @@
 # Sistema de diseño — Casharpitas (fase 2)
 
+> **Actualización 7 dic 2026 (rediseño fase 4):** el resumen vigente está en `DESIGN.md` (raíz). Cambios: radios más contenidos (`--radio-md` 6→10 px, `--radio-lg` 10→14 px), titulares con `text-wrap: balance`, cifras tabulares (`.cifra`), respaldos de fuente con `size-adjust` y listas de servicios/pasos/cifras como índice editorial en vez de tarjetas.
+
 Dirección aprobada en la Puerta 1: **A «Etiqueta»** + foto a sangre y alternancia papel/foto de B.
 Fuente de verdad: `src/styles/tokens.css`. Referencia visual: `docs/diseno/direccion-A.html` (y B para la foto a sangre).
 Contrastes y origen de los colores: `docs/diseno/fuentes-y-color.md`.

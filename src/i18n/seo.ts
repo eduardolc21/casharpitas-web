@@ -143,7 +143,10 @@ function buildPostalAddress(): JsonLdObject {
  */
 export function formatDocumentTitle(title: string): string {
   if (title === SITE_NAME || title.includes(SITE_NAME)) return title;
-  return `${title} · ${SITE_NAME}`;
+  // R2-5: el sufijo de marca solo se agrega si el <title> final cabe en 60 caracteres
+  // (la marca sigue en og:site_name y en los datos estructurados).
+  const conMarca = `${title} · ${SITE_NAME}`;
+  return conMarca.length <= 60 ? conMarca : title;
 }
 
 /**

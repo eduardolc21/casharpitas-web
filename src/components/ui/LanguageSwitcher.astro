@@ -11,16 +11,18 @@ interface Props {
   /** URL absoluta de esta página en cada idioma (la calcula BaseLayout). */
   hrefs: Record<Locale, string>;
   class?: string;
+  /** Distingue el landmark cuando hay dos selectores en la página (header y pie). */
+  ubicacion?: string;
 }
 
-const { lang, hrefs, class: className = '' } = Astro.props;
+const { lang, hrefs, class: className = '', ubicacion } = Astro.props;
 
 const { idioma } = getDict(lang).ui;
 const names: Record<Locale, string> = { es: idioma.es, en: idioma.en };
 const toPath = (href: string) => new URL(href).pathname;
 ---
 
-<nav aria-label={idioma.etiqueta} class:list={['inline-flex items-center', className]}>
+<nav aria-label={ubicacion ? `${idioma.etiqueta} (${ubicacion})` : idioma.etiqueta} class:list={['inline-flex items-center', className]}>
   <ul class="tipo-mono flex items-center gap-0.5">
     {
       LOCALES.map((l, idx) => (

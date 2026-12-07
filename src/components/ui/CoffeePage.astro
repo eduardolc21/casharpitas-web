@@ -29,6 +29,7 @@ import {
 } from '../../config';
 import { fmt, getDict } from '../../i18n';
 import { editionUrl, sectionUrl } from '../../lib/url';
+import { splitAccent, splitFirstSentence } from '../../lib/titulos';
 import Button from './Button.astro';
 import CoffeeShippingBlock from './CoffeeShippingBlock.astro';
 import CtaBand from './CtaBand.astro';
@@ -86,6 +87,11 @@ const ediciones: Edicion[] = cafes.map((c) => {
   };
 });
 
+// Titular partido por frases (DESIGN.md §3): «CINCO EDICIONES.» / «Un origen: SAN MARTÍN.»
+const [h1Linea1, h1Linea2] = splitFirstSentence(b.hero.h1);
+const [h1Pre, h1Acento, h1Post] = splitAccent(h1Linea2, ['Un origen:', 'One origin:']);
+const bandaSub = b.hero.sobretitulo.replace(/^Perro Bravo\s*·\s*/i, '');
+
 const editionByKey = Object.fromEntries(cafes.map((c) => [c.data.key, c]));
 const firstCafe = cafes[0];
 ---
@@ -104,18 +110,28 @@ const firstCafe = cafes[0];
         <PerroBravoMark decorative={false} label={b.hero.logoAlt} class="w-10 h-auto" />
         <div>
           <p class="tipo-marca text-base sm:text-lg leading-none">{t.sitio.perroBravo}</p>
-          <p class="tipo-mono text-[0.72rem] mt-0.5">{b.hero.sobretitulo}</p>
+          <p class="tipo-mono text-[0.72rem] mt-0.5">{bandaSub}</p>
         </div>
       </div>
       <p class="tipo-mono text-[0.72rem]">{t.edicion.tostado} · 250 g</p>
     </div>
   </div>
 
-  <div class="wrap py-xl lg:py-2xl space-y-8">
-    <div class="max-w-3xl space-y-3">
-      <h1 class="tipo-titular text-h1 text-cafe">{b.hero.h1}</h1>
-      <p class="tipo-mono text-cafe-2">{b.hero.selector}</p>
-    </div>
+  <div class="wrap pt-lg pb-xl lg:pt-xl lg:pb-2xl space-y-md">
+    <header class="grid gap-sm lg:grid-cols-12 lg:items-end lg:gap-md">
+      <h1 class="tipo-titular titular-cafe text-cafe lg:col-span-8">
+        <span class="block">{h1Linea1}</span>
+        <span class="block">
+          {h1Pre}
+          {h1Acento && <span class="tipo-acento text-verde text-[0.86em] leading-none">{h1Acento}</span>}
+          {h1Post}
+        </span>
+      </h1>
+      <div class="lg:col-span-4 space-y-2 lg:pb-2 border-t border-linea pt-3 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-md">
+        <p class="text-base text-cafe-2 max-w-[44ch] text-pretty">{t.edicion.letraChica}</p>
+        <p class="tipo-mono text-cafe" aria-hidden="true">↓ {b.hero.selector}</p>
+      </div>
+    </header>
 
     <div id="cafe-liquid-wrap">
       <LiquidEditions
@@ -135,7 +151,6 @@ const firstCafe = cafes[0];
       />
     </div>
 
-    <p class="text-sm text-cafe-2 max-w-[62ch]">{t.edicion.letraChica}</p>
   </div>
 </section>
 

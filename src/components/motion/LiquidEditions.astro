@@ -26,6 +26,7 @@
  *   - prefers-reduced-motion: fundido de color suave sin vertido.
  */
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import oldTimes from './img/bolsa-old-times.webp';
 import floral from './img/bolsa-floral.webp';
 import funky from './img/bolsa-funky.webp';
@@ -87,6 +88,13 @@ const bolsasPorDefecto: Record<EdicionTema, ImageMetadata> = {
   robusta,
 };
 
+// Bolsas en WebP a 1× y 2× (las PNG originales pesaban ~400 KB cada una). La inicial es la imagen LCP: sin lazy.
+const bolsasOpt = await Promise.all(
+  ediciones.map((e) =>
+    getImage({ src: e.imagen ?? bolsasPorDefecto[e.id], format: 'webp', widths: [330, 660], sizes: '(min-width: 760px) 22rem, 70vw', quality: 80 }),
+  ),
+);
+
 const baseTextos: Record<'es' | 'en', LiquidTextos> = {
   es: {
     label: 'Ediciones Perro Bravo',
@@ -116,7 +124,7 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
 ---
 
 <div class="liq" data-liq data-tema={inicial} data-hash={actualizarHash ? '1' : '0'}>
-  <div class="liq__selector" role="tablist" aria-label={t.label} hidden>
+  <div class="liq__selector" role="tablist" aria-label={t.label}>
     {ediciones.map((e) => (
       <button
         type="button"
@@ -138,11 +146,13 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
       <path class="liq__vertido-acento" d="" />
       <path class="liq__vertido-fondo" d="" />
     </svg>
-    {ediciones.map((e) => {
+    {ediciones.map((e, idx) => {
       const b = e.imagen ?? bolsasPorDefecto[e.id];
+      const bo = bolsasOpt[idx];
+      const esInicial = e.id === inicial;
       const msg = e.whatsappMessage ?? t.msg(e.nombre, e.precio);
       return (
-        <article
+        <div
           class="liq__panel"
           id={e.id}
           data-tema={e.id}
@@ -152,24 +162,27 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
         >
           <div class="liq__bolsa">
             <img
-              src={b.src}
+              src={bo.src}
+              srcset={bo.srcSet.attribute}
+              sizes="(min-width: 760px) 22rem, 70vw"
               width={b.width}
               height={b.height}
               alt={e.imagenAlt ?? t.alt(e.nombre)}
-              loading="lazy"
+              loading={esInicial ? 'eager' : 'lazy'}
+              fetchpriority={esInicial ? 'high' : undefined}
               decoding="async"
               draggable="false"
             />
           </div>
           <div class="liq__info">
             <p class="liq__mono">{e.origen ?? t.origen}</p>
-            <h3>{e.nombre}</h3>
+            <h2>{e.nombre}</h2>
             <p class="liq__variedad">{e.variedad}</p>
             <ul class="liq__notas">
               {e.notas.map((n, i) => <li style={`--n:${i}`}>{n}</li>)}
             </ul>
             {e.extra && <p class="liq__extra">{e.extra}</p>}
-            <p class="liq__precio">S/ {e.precio}</p>
+            <p class="liq__precio cifra">S/ {e.precio}</p>
             <div class="liq__acciones">
               <a class="liq__btn" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
                 {t.pedir(e.nombre)}
@@ -185,7 +198,7 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
               )}
             </div>
           </div>
-        </article>
+        </div>
       );
     })}
   </div>
@@ -231,7 +244,7 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
   }
   @media (min-width: 760px) { .liq__bolsa img { max-height: none; } }
   .liq__info { display: grid; gap: var(--espacio-2xs, 0.55rem); justify-items: start; }
-  .liq__info h3 {
+  .liq__info h2 {
     font-family: var(--familia-display, sans-serif);
     font-size: var(--texto-h2, 3.5rem);
     font-weight: var(--peso-display, 800);
@@ -320,6 +333,16 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
     border-radius: 50%;
     background: var(--tema-acento, var(--paleta-cafe, #2B1F17));
     box-shadow: 0 0 0 1px var(--paleta-linea, rgb(43 31 23 / 0.2));
+  }
+
+  /* ---------- Anti-CLS: con JS activo, el selector y el panel único se pintan así desde el
+     primer cuadro (antes el script los cambiaba después y la portada saltaba). Sin JS: todo apilado. */
+  /* Sin JS las pestañas no funcionan: se ocultan por CSS (no con [hidden], para que con JS se pinten desde el inicio). */
+  @media (scripting: none) { .liq__selector { display: none; } }
+  @media (scripting: enabled) {
+    .liq__escenario { display: block; border-radius: var(--radio-md, 16px); overflow: hidden; background: var(--liq-fondo, var(--tema-fondo)); }
+    .liq__panel:not([data-activo]) { display: none; }
+    .liq__panel { background: transparent; border-radius: 0; }
   }
 
   /* ---------- Con JS: un solo escenario, un panel visible ---------- */

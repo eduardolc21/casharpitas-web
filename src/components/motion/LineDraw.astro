@@ -214,7 +214,7 @@ const n = Math.max(1, pasos.length);
     transition: opacity var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
   }
   .ld--anim .ld__item:not([data-ld-activo]) .ld__texto {
-    opacity: 0.42;
+    opacity: 0.7; /* ≥ 4,5:1 también en el estado inactivo */
   }
   .ld__etiqueta {
     font-family: var(--familia-mono, monospace);
@@ -239,7 +239,6 @@ const n = Math.max(1, pasos.length);
   .ld__desc {
     font-size: var(--texto-sm, 0.95rem);
     line-height: var(--interlinea-texto, 1.55);
-    opacity: 0.94;
     max-width: 48ch;
   }
 
