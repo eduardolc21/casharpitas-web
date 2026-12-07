@@ -11,7 +11,7 @@
 | Palabras clave ES/EN | A1 `estratega` | Entregado (fase 1 de A1 completa; A1 en pausa hasta la fase 2) | — |
 | Benchmark + mapa del sitio + recorridos + wireframes | A2 `arquitecto` | En curso (mapa de mensajes ya disponible) | — |
 | Moodboard + 2 direcciones visuales | A3 `arte` | En curso (fase 1) | — |
-| Infraestructura Astro + GitHub Pages ("en construcción") | A5 `frontend` | En curso (fase 1) | ffmpeg no instalado (solo afecta videos, fase 3) |
+| Infraestructura Astro + GitHub Pages ("en construcción") | A5 `frontend` | Entregado y fusionado en main (build local OK, revisado por A0) | Activar Pages + push: espera OK de Eduardo |
 | Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Pendiente | Entregas de A1, A2, A3, A5 |
 
 ## Datos que faltan del cliente
@@ -24,6 +24,7 @@ Resuelto el 6 dic: contactos (valen para todo), cursos (ambas listas), Robusta, 
 - TODO: qué es "Café del Huerto"; aliados que se puedan nombrar (CAPISAM)
 - TODO: logo Perro Bravo en vector
 - TODO: instalar ffmpeg para los videos (fase 3)
+- TODO: Node local 22.22.1 < 22.23.4 que pide Astro 7 (se compila con `npx -p node@24`; el CI usa Node 24)
 - TODO: testimonios reales con permiso (si no hay, esa sección no se muestra)
 - TODO (de A1): tarifas, alcance, protocolo de muestras, volumen y visitas B2B; envíos (costo, tiempo, molienda, fecha de tueste); quién tuesta Perro Bravo; ¿B2B de "usted" o tuteo?; entidad de Q Grader en la web (CQI)
 
