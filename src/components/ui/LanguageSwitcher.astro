@@ -1,6 +1,7 @@
 ---
 /** Selector de idioma: enlaces a la misma página en cada idioma (no un <select>, para que funcione sin JS). */
 import { HTML_LANG, LOCALES, type Locale } from '../../config';
+import { getDict } from '../../i18n';
 
 interface Props {
   lang: Locale;
@@ -10,9 +11,9 @@ interface Props {
 
 const { lang, hrefs } = Astro.props;
 
-// TODO(A1): mover estas etiquetas a src/i18n/ cuando exista el diccionario de interfaz.
-const names: Record<Locale, string> = { es: 'Español', en: 'English' };
-const navLabel = lang === 'es' ? 'Idioma' : 'Language';
+const { idioma } = getDict(lang).ui;
+const names: Record<Locale, string> = { es: idioma.es, en: idioma.en };
+const navLabel = idioma.etiqueta;
 const toPath = (href: string) => new URL(href).pathname;
 ---
 
