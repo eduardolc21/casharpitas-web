@@ -1,0 +1,284 @@
+---
+/**
+ * LiquidEditions — selector de ediciones Perro Bravo con «liquid transition» (Café). A4.
+ *
+ * Al cambiar de edición, el color de la nueva ficha se VIERTE desde la pestaña elegida:
+ * un chorro cae y el panel se llena desde abajo, como una taza. El fondo y las variables
+ * --tema-* pasan a la edición nueva; se emite el evento `edicion:cambio` (detail: { id })
+ * para que la página pinte otras piezas (p. ej. la barra superior).
+ *
+ * Props
+ *   ediciones  Edicion[] (id, nombre, variedad, notas[], precio, extra?)
+ *   inicial    id de la edición abierta al cargar (defecto: la primera; también lee #<id> de la URL)
+ *   lang       'es' | 'en'
+ *   whatsapp   número internacional sin '+' (defecto 51986429960)
+ *   etapa2     false (defecto): reserva el ancho del botón «Agregar al carrito» sin mostrarlo
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS: las 5 ediciones una debajo de otra, cada una con su color (contenido completo).
+ *   - Con JS: pestañas (role=tablist, flechas ←/→, Inicio/Fin) + vertido SVG (~1 s, solo `d` de un path).
+ *   - Táctil: deslizar a los lados sobre la bolsa cambia de edición (touch-action: pan-y; el scroll vertical sigue libre).
+ *   - prefers-reduced-motion: fundido de color de 300 ms, sin vertido.
+ */
+import oldTimes from './img/bolsa-old-times.webp';
+import floral from './img/bolsa-floral.webp';
+import funky from './img/bolsa-funky.webp';
+import mieles from './img/bolsa-mieles-negras.webp';
+import robusta from './img/bolsa-robusta.webp';
+
+export interface Edicion { id: 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta'; nombre: string; variedad: string; notas: string[]; precio: string; extra?: string }
+interface Props { ediciones: Edicion[]; inicial?: string; lang?: 'es' | 'en'; whatsapp?: string; etapa2?: boolean }
+const { ediciones, lang = 'es', inicial = ediciones[0]?.id, whatsapp = '51986429960', etapa2 = false } = Astro.props;
+const bolsas = { 'old-times': oldTimes, floral, funky, 'mieles-negras': mieles, robusta };
+const t = {
+  es: { label: 'Ediciones Perro Bravo', origen: 'San Martín · 250 g · café tostado', pedir: (n: string) => `Pedir ${n} por WhatsApp`, carrito: 'Agregar al carrito', msg: (n: string, p: string) => `Hola, quiero pedir Perro Bravo ${n} (250 g, S/ ${p}). En grano o molido: ___ · Cantidad: ___ · Ciudad: ___`, alt: (n: string) => `Bolsa de café Perro Bravo ${n}, 250 g` },
+  en: { label: 'Perro Bravo editions', origen: 'San Martín · 250 g · roasted coffee', pedir: (n: string) => `Order ${n} on WhatsApp`, carrito: 'Add to cart', msg: (n: string, p: string) => `Hi, I'd like to order Perro Bravo ${n} (250 g, S/ ${p}). Whole bean or ground: ___ · Quantity: ___ · City: ___`, alt: (n: string) => `Perro Bravo ${n} coffee bag, 250 g` },
+}[lang];
+---
+
+<div class="liq" data-liq data-ed={inicial}>
+  <div class="liq__selector" role="tablist" aria-label={t.label} hidden>
+    {ediciones.map((e) => (
+      <button type="button" role="tab" id={`liq-t-${e.id}`} aria-controls={`liq-p-${e.id}`} aria-selected={String(e.id === inicial)} tabindex={e.id === inicial ? 0 : -1} data-ed-btn={e.id}>
+        <span class="liq__punto" data-ed={e.id} aria-hidden="true"></span>{e.nombre}
+      </button>
+    ))}
+  </div>
+
+  <div class="liq__escenario">
+    <svg class="liq__vertido" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="" /></svg>
+    {ediciones.map((e) => {
+      const b = bolsas[e.id];
+      return (
+        <article class="liq__panel" id={e.id} data-ed={e.id} role="tabpanel" aria-labelledby={`liq-t-${e.id}`} data-activo={e.id === inicial ? '' : undefined}>
+          <div class="liq__bolsa">
+            <img src={b.src} width={b.width} height={b.height} alt={t.alt(e.nombre)} loading="lazy" decoding="async" draggable="false" />
+          </div>
+          <div class="liq__info">
+            <p class="mono">{t.origen}</p>
+            <h3>{e.nombre}</h3>
+            <p class="liq__variedad">{e.variedad}</p>
+            <ul class="liq__notas">{e.notas.map((n, i) => <li style={`--n:${i}`}>{n}</li>)}</ul>
+            {e.extra && <p class="liq__extra">{e.extra}</p>}
+            <p class="liq__precio">S/ {e.precio}</p>
+            <div class="liq__acciones">
+              <a class="liq__btn" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(t.msg(e.nombre, e.precio))}`} target="_blank" rel="noopener">{t.pedir(e.nombre)}</a>
+              {etapa2
+                ? <button type="button" class="liq__btn liq__btn--borde" data-carrito={e.id}>{t.carrito}</button>
+                : <span class="liq__btn liq__btn--borde liq__reserva" aria-hidden="true">{t.carrito}</span>}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  /* Temas por edición (brief §5 y docs/diseno/fuentes-y-color.md). TODO: pasar a tokens.css de A3. */
+  [data-ed="old-times"] { --tema-banda: #B34B28; --tema-sobre-banda: #F9EBDD; --tema-ficha: #F9EBDD; --tema-texto: #9A3E1F; }
+  [data-ed="floral"] { --tema-banda: #A8CDE4; --tema-sobre-banda: #1D3B57; --tema-ficha: #EBF2F6; --tema-texto: #1D3B57; }
+  [data-ed="funky"] { --tema-banda: #23644D; --tema-sobre-banda: #ECEFE1; --tema-ficha: #ECEFE1; --tema-texto: #23644D; }
+  [data-ed="mieles-negras"] { --tema-banda: #642D4D; --tema-sobre-banda: #F2E6ED; --tema-ficha: #F2E6ED; --tema-texto: #642D4D; }
+  [data-ed="robusta"] { --tema-banda: #2E2621; --tema-sobre-banda: #F1C697; --tema-ficha: #F1E8DD; --tema-texto: #2E2621; }
+
+  .liq h3, .liq p, .liq ul { margin: 0; }
+  /* ---------- Base (sin JS): paneles apilados ---------- */
+  .liq__escenario { position: relative; display: grid; gap: 1rem; }
+  .liq__vertido { display: none; }
+  .liq__panel {
+    position: relative; z-index: 1; display: grid; gap: clamp(1rem, 3vw, 3rem); align-items: center;
+    grid-template-columns: 1fr; padding: clamp(1.5rem, 4vw, 3.5rem); border-radius: var(--radio, 18px);
+    background: var(--tema-ficha); color: var(--cafe, #2B1F17); scroll-margin-top: 5rem;
+  }
+  @media (min-width: 760px) { .liq__panel { grid-template-columns: minmax(12rem, 22rem) 1fr; } }
+  .liq__bolsa { justify-self: center; width: min(100%, 22rem); touch-action: pan-y; user-select: none; }
+  .liq__bolsa img { width: 100%; height: auto; max-height: 280px; object-fit: contain; filter: drop-shadow(0 24px 24px #2b1f1733); }
+  @media (min-width: 760px) { .liq__bolsa img { max-height: none; } }
+  .liq__info { display: grid; gap: .6rem; justify-items: start; }
+  .liq__info h3 { font-size: var(--t-h2, 3.5rem); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: .92; color: var(--tema-texto); }
+  .liq__variedad { font-size: var(--t-lead, 1.25rem); font-weight: 600; }
+  .liq__notas { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .liq__notas li { font-family: var(--f-acento, Georgia, serif); font-style: italic; font-size: 1.15rem; padding: .2rem .75rem; border-radius: 999px; border: 1px solid var(--tema-texto); color: var(--tema-texto); }
+  .liq__extra { color: var(--cafe-2, #5C4A3A); }
+  .liq__precio { font-size: clamp(2rem, 1.6rem + 1.6vw, 3rem); font-weight: 800; font-variation-settings: "wdth" 75; line-height: 1; margin-top: .4rem; }
+  .liq__acciones { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .4rem; }
+  .liq__btn {
+    display: inline-flex; align-items: center; min-height: 48px; padding: .8rem 1.3rem; border-radius: 999px; font: inherit; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .04em; font-size: .9rem; text-decoration: none; cursor: pointer;
+    background: var(--verde, #23644D); color: #fff; border: 2px solid var(--verde, #23644D);
+    transition: transform var(--dur-media, 450ms) var(--ease-overshoot, ease);
+  }
+  .liq__btn:hover { transform: translateY(-2px) scale(1.02); }
+  .liq__btn:focus-visible { outline: 3px solid var(--cafe, #2B1F17); outline-offset: 3px; }
+  .liq__btn--borde { background: transparent; color: var(--cafe, #2B1F17); border-color: var(--cafe, #2B1F17); }
+  .liq__reserva { visibility: hidden; }
+  @media (max-width: 759px) { .liq__reserva { display: none; } .liq__acciones .liq__btn { width: 100%; justify-content: center; } }
+
+  /* Selector */
+  .liq__selector { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+  .liq__selector button {
+    font: inherit; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+    border: 2px solid var(--cafe, #2B1F17); background: transparent; color: var(--cafe, #2B1F17); border-radius: 999px; padding: .45rem 1rem;
+  }
+  .liq__selector button[aria-selected="true"] { background: var(--cafe, #2B1F17); color: var(--crema, #F6EEE3); }
+  .liq__selector button:focus-visible { outline: 3px solid var(--verde, #23644D); outline-offset: 2px; }
+  .liq__punto { width: .8rem; height: .8rem; border-radius: 50%; background: var(--tema-banda); box-shadow: 0 0 0 1px #2b1f1733; }
+
+  /* ---------- Con JS: un solo escenario, un panel visible ---------- */
+  .liq--js .liq__escenario { display: block; border-radius: var(--radio, 18px); overflow: hidden; background: var(--liq-fondo, var(--tema-ficha)); }
+  .liq--js .liq__vertido { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  .liq--js .liq__vertido path { fill: var(--liq-nuevo, transparent); }
+  .liq--js .liq__panel { background: transparent; border-radius: 0; }
+  .liq--js .liq__panel:not([data-activo]) { display: none; }
+  .liq--js .liq__panel[data-saliendo] { position: absolute; inset: 0; animation: liq-sale 220ms ease-in both; }
+  .liq--js .liq__panel[data-entrando] .liq__bolsa { animation: liq-bolsa 650ms var(--ease-out, ease) both; }
+  .liq--js .liq__panel[data-entrando] .liq__info > * { animation: liq-entra 500ms var(--ease-out, ease) both; }
+  .liq--js .liq__panel[data-entrando] .liq__notas li { animation: liq-pop 420ms var(--ease-overshoot, ease) both; animation-delay: calc(180ms + var(--n) * 70ms); }
+  @keyframes liq-sale { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes liq-entra { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes liq-bolsa { from { opacity: 0; transform: translateY(24px) rotate(-3deg); } }
+  @keyframes liq-pop { from { opacity: 0; transform: scale(.6); } }
+
+  .liq--reduce .liq__escenario { transition: background-color 300ms ease; }
+  .liq--reduce .liq__panel[data-entrando] *, .liq--reduce .liq__panel[data-entrando] .liq__bolsa { animation: liq-fade 300ms ease both !important; }
+  .liq--reduce .liq__panel[data-saliendo] { animation: none; display: none; }
+  @keyframes liq-fade { from { opacity: 0; } }
+</style>
+
+<script>
+  import { reducedMotion, ease, clamp } from './lib/motion';
+
+  const DURACION = 1050;
+
+  function init(root: HTMLElement) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const paneles = [...root.querySelectorAll<HTMLElement>('.liq__panel')];
+    const escenario = root.querySelector<HTMLElement>('.liq__escenario')!;
+    const path = root.querySelector<SVGPathElement>('.liq__vertido path')!;
+    const ids = tabs.map((b) => b.dataset.edBtn!);
+    let actual = ids.indexOf(root.dataset.ed!);
+    let raf = 0;
+    let fin: (() => void) | null = null;
+
+    root.classList.add('liq--js');
+    root.querySelector<HTMLElement>('.liq__selector')!.hidden = false;
+    const fondo = (id: string) => getComputedStyle(paneles[ids.indexOf(id)]).getPropertyValue('--tema-ficha').trim();
+    escenario.style.setProperty('--liq-fondo', fondo(ids[actual]));
+
+    function mostrar(i: number, desde: number) {
+      const prev = paneles[desde];
+      const next = paneles[i];
+      paneles.forEach((p) => p.removeAttribute('data-entrando'));
+      if (prev !== next) {
+        prev.setAttribute('data-saliendo', '');
+        setTimeout(() => { prev.removeAttribute('data-activo'); prev.removeAttribute('data-saliendo'); }, 230);
+      }
+      next.setAttribute('data-activo', '');
+      next.setAttribute('data-entrando', '');
+    }
+
+    /** Dibuja el vertido: chorro desde (x0, 0) + nivel que sube desde abajo con ola. */
+    function dibujar(t: number, x0: number) {
+      const tc = clamp(t / 0.28); // el chorro llega al fondo
+      const tl = clamp((t - 0.12) / 0.88); // el nivel sube
+      const nivel = 100 - 104 * ease.inOutCubic(tl); // 104: termina por encima del borde
+      const amp = 3.2 * (1 - tl) * clamp(tl * 6); // la ola se calma al llenarse
+      const fase = t * 9;
+      let d = `M0 100`;
+      for (let x = 0; x <= 100; x += 4) {
+        const bulto = -6 * (1 - tl) * Math.exp(-((x - x0) ** 2) / 60); // el chorro empuja la superficie
+        const y = nivel + amp * Math.sin(x * 0.16 + fase) + amp * 0.5 * Math.sin(x * 0.37 - fase * 1.3) + bulto;
+        d += ` L${x} ${y.toFixed(2)}`;
+      }
+      d += ` L100 100 Z`;
+      // Chorro: se ensancha al caer y se corta por arriba al final.
+      const w = 1.2 + 2.8 * ease.outCubic(tc) * (1 - clamp((t - 0.7) / 0.3));
+      const arriba = 100 * ease.inOutCubic(clamp((t - 0.6) / 0.4));
+      const abajo = Math.max(arriba, 100 * ease.outCubic(tc));
+      if (w > 0.05 && abajo > arriba) d += ` M${x0 - w} ${arriba} L${x0 + w} ${arriba} L${x0 + w * 1.4} ${abajo} L${x0 - w * 1.4} ${abajo} Z`;
+      path.setAttribute('d', d);
+    }
+
+    function seleccionar(i: number, foco = false) {
+      if (i === actual) return;
+      fin?.(); // si había un vertido en curso, se termina de golpe
+      const desde = actual;
+      actual = i;
+      const id = ids[i];
+      tabs.forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
+      if (foco) tabs[i].focus();
+      root.dataset.ed = id;
+      root.dispatchEvent(new CustomEvent('edicion:cambio', { bubbles: true, detail: { id } }));
+      history.replaceState(null, '', `#${id}`);
+      const color = fondo(id);
+
+      if (reducedMotion()) {
+        root.classList.add('liq--reduce');
+        escenario.style.setProperty('--liq-fondo', color);
+        mostrar(i, desde);
+        return;
+      }
+      root.classList.remove('liq--reduce');
+      // Origen del chorro: debajo de la pestaña elegida (en % del escenario).
+      const er = escenario.getBoundingClientRect();
+      const tr = tabs[i].getBoundingClientRect();
+      const x0 = clamp(((tr.left + tr.width / 2 - er.left) / er.width) * 100, 6, 94);
+      escenario.style.setProperty('--liq-nuevo', color);
+      let mostrado = false;
+      const t0 = performance.now();
+      // Mientras el panel viejo sale (absoluto), el escenario conserva su alto: sin saltos.
+      escenario.style.minHeight = `${escenario.offsetHeight}px`;
+      fin = () => {
+        cancelAnimationFrame(raf);
+        if (!mostrado) mostrar(i, desde);
+        escenario.style.setProperty('--liq-fondo', color);
+        path.setAttribute('d', '');
+        escenario.style.minHeight = '';
+        fin = null;
+      };
+      // El panel viejo se va enseguida; el nuevo entra cuando el líquido ya cubrió la mitad.
+      paneles[desde].setAttribute('data-saliendo', '');
+      const paso = (now: number) => {
+        const t = clamp((now - t0) / DURACION);
+        dibujar(t, x0);
+        if (!mostrado && t > 0.45) { mostrado = true; mostrar(i, desde); }
+        if (t < 1) raf = requestAnimationFrame(paso);
+        else fin?.();
+      };
+      raf = requestAnimationFrame(paso);
+    }
+
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => seleccionar(i));
+      b.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const k = { ArrowRight: (actual + 1) % n, ArrowLeft: (actual - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        seleccionar(k, true);
+      });
+    });
+
+    // Deslizar sobre la bolsa (táctil y ratón): umbral 40 px y más horizontal que vertical.
+    paneles.forEach((p) => {
+      const zona = p.querySelector<HTMLElement>('.liq__bolsa')!;
+      let x = 0, y = 0, activo = false;
+      zona.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY; activo = true; });
+      zona.addEventListener('pointerup', (e) => {
+        if (!activo) return;
+        activo = false;
+        const dx = e.clientX - x, dy = e.clientY - y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) seleccionar((actual + (dx < 0 ? 1 : -1) + ids.length) % ids.length);
+      });
+      zona.addEventListener('pointercancel', () => (activo = false));
+    });
+
+    // Enlaces #<edición> (sección «¿Cuál elijo?»).
+    const desdeHash = () => { const k = ids.indexOf(location.hash.slice(1)); if (k >= 0) seleccionar(k); };
+    window.addEventListener('hashchange', desdeHash);
+    desdeHash();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-liq]').forEach(init);
+</script>
