@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "cata". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: coffee-cupping
 slug: coffee-cupping
 title: "Curso de catación de café SCA en Moyobamba"
 description: "Aprende a catar café con protocolo: aroma, sabor, acidez y defectos. Certificación SCA, de Foundation a Professional. 2–3 días en Moyobamba."
+tagline: "Cata con protocolo y decide qué hacer con un lote."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Coffee Cupping"
 certifier: SCA
 group: sca
@@ -13,6 +13,7 @@ order: 4
 levels: ["Foundation", "Intermediate", "Professional"]
 duration: "2–3 días"
 modality: presencial
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

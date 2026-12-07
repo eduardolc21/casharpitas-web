@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "tueste-y-cafe-verde". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: roasting
 slug: roasting
 title: "Curso SCA Roasting (tueste de café) en Moyobamba"
 description: "Aprende a tostar café: curvas, desarrollo y defectos. Certificación SCA, niveles Foundation e Intermediate. 3 días, presencial en Moyobamba."
+tagline: "Tuesta café con control y lee tu curva."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Roasting"
 certifier: SCA
 group: sca
@@ -13,6 +13,7 @@ order: 8
 levels: ["Foundation", "Intermediate"]
 duration: "3 días"
 modality: presencial
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

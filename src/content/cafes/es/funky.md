@@ -20,7 +20,7 @@ color:
   band: "#23644D"
   card: "#ECEFE1"
 order: 3
-whatsappMessage: "Hola, vi en la web Perro Bravo Funky (250 g, S/ 40.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."  # campo pedido a A5
+whatsappMessage: "Hola, vi en la web Perro Bravo Funky (250 g, S/ 40.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."
 demo: true
 demoFields: [grind, roastDateOnBag]
 ---

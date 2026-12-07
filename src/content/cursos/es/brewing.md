@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "barra". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: brewing
 slug: brewing
 title: "Curso SCA Brewing (métodos de filtrado) en Moyobamba"
 description: "Domina el café filtrado: V60, Chemex, prensa y más. Certificación SCA, niveles Foundation e Intermediate. 2 días, presencial en Moyobamba."
+tagline: "Prepara café filtrado con método y corrige tu receta."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Brewing"
 certifier: SCA
 group: sca
@@ -13,6 +13,7 @@ order: 3
 levels: ["Foundation", "Intermediate"]
 duration: "2 días"
 modality: presencial
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

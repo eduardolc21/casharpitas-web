@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "barra". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: barista-skills
 slug: barista-skills
 title: "Curso SCA Barista Skills en Moyobamba"
 description: "Espresso, leche y flujo de barra con certificación SCA. Niveles Foundation, Intermediate y Professional. 3 días, presencial en Moyobamba."
+tagline: "Prepara un espresso equilibrado y lleva una barra con orden."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Barista Skills"
 certifier: SCA
 group: sca
@@ -13,6 +13,7 @@ order: 2
 levels: ["Foundation", "Intermediate", "Professional"]
 duration: "3 días"
 modality: presencial
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

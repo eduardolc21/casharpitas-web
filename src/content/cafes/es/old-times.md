@@ -20,7 +20,7 @@ color:
   band: "#B34B28"
   card: "#F9EBDD"
 order: 1
-whatsappMessage: "Hola, vi en la web Perro Bravo Old Times (250 g, S/ 25.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."  # campo pedido a A5
+whatsappMessage: "Hola, vi en la web Perro Bravo Old Times (250 g, S/ 25.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."
 demo: true
 demoFields: [grind, roastDateOnBag]
 ---

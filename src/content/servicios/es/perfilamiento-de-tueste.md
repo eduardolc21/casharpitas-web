@@ -11,6 +11,7 @@ includes:  # DEMO: datos-demo §3
   - "Recomendación del perfil para su café"
 sample: "2 kg de café oro"  # DEMO: datos-demo §3
 turnaround: "7 días hábiles"  # DEMO: datos-demo §3
+# coverAlt: TODO cuando A5 elija la foto del servicio
 price: "Consultar"
 audience: [tostador, cafeteria, productor]
 order: 2

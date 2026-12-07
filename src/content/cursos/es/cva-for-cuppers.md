@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "cata". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: cva-for-cuppers
 slug: cva-for-cuppers
 title: "CVA for Cuppers (SCA) en Moyobamba"
 description: "Aprende el sistema de evaluación de café de la SCA (CVA) para catadores. Nivel intermedio, 2 días, presencial en Moyobamba."
+tagline: "Evalúa café con el sistema actual de la SCA."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "CVA for Cuppers"
 certifier: SCA
 group: programa
@@ -14,6 +14,7 @@ levels: ["Intermedio"]  # DEMO: datos-demo §1
 duration: "2 días"  # DEMO: datos-demo §1
 modality: presencial  # DEMO: datos-demo §1
 prerequisite: "Recomendado: haber catado antes (por ejemplo, Coffee Cupping)."  # DEMO: datos-demo §1
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

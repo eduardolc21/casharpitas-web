@@ -217,6 +217,21 @@ export const ui = {
     },
   },
 
+  /** Formulario de Laboratorio (#hablemos), en «usted» (datos-demo §5). Solo las claves que cambian; el resto sale de `form`. */
+  formUsted: {
+    tipoEtiqueta: '¿En qué le ayudamos?',
+    unoObligatorio: 'Déjenos su WhatsApp o su correo (uno de los dos).',
+    mensajeAyuda: 'Cuéntenos qué café tiene y qué necesita.',
+    consentimiento: 'Acepto que Casharpitas use estos datos para responderme, según la {politica}.',
+    errores: {
+      contacto: 'Escriba su WhatsApp o su correo para poder responderle.',
+      correo: 'Revise el correo: parece incompleto (ejemplo: nombre@correo.com).',
+      telefono: 'Revise el número: escriba 9 dígitos (ejemplo: 986 429 960).',
+      consentimiento: 'Necesitamos su permiso para responderle.',
+      envio: 'No pudimos enviar el formulario. Inténtelo de nuevo o escríbanos por WhatsApp.',
+    },
+  },
+
   pie: {
     escuela: 'Escuela',
     cursosSca: 'Cursos SCA',
