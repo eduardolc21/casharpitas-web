@@ -31,7 +31,8 @@ alternan con colores vivos de stickers (lima, cielo, mango, coral, rosa). Los no
 | Crema hundida | `--paleta-crema-2` | `#F3ECDD` | Campos, superficies hundidas |
 | Verde San Martín | `--paleta-verde` | `#17704F` | CTA WhatsApp, enlaces, foco |
 | **Selva** | `--paleta-selva` | `#0E4A37` | Fondos oscuros: manifiesto, «Cómo trabajamos», bandas CTA, pie |
-| **Lima** | `--paleta-lima` (= `--paleta-oro`) | `#D6F06B` | Acentos sobre selva y fondo de sección |
+| **Lima** | `--paleta-lima` (= `--paleta-oro`) | `#D6F06B` | Acentos sobre selva y stickers. **No** como fondo de sección (ronda 3: demasiado intenso) |
+| **Lima suave** | `--paleta-lima-suave` | `#EEF4D6` | Fondo del tema de sección `lima` (pistacho suave) |
 | **Mango** | `--paleta-mango` | `#FFC85C` | Fondo de sección y sticker |
 | **Coral** | `--paleta-coral` | `#FF7F5C` | Sticker (texto tinta) |
 | **Cielo** | `--paleta-cielo` | `#A9DCEF` | Fondo de sección y sticker |
@@ -75,7 +76,7 @@ sobre-acento/acento; no cruzarlos.
 | Blanco sobre verde (CTA) | 6,06 | AA |
 | Crema sobre selva | 9,49 | AAA |
 | Lima sobre selva | 8,05 | AAA |
-| Tinta sobre lima / mango / cielo / rosa / coral | 11,64 / 9,62 / 9,98 / 9,11 / 5,94 | AA–AAA |
+| Tinta sobre lima suave / lima / mango / cielo / rosa / coral | 13,06 / 11,64 / 9,62 / 9,98 / 9,11 / 5,94 | AA–AAA |
 | Selva sobre lima / mango / cielo | 8,05 / 6,66 / 6,90 | AA |
 | Acento `#C7401F` sobre crema / papel | 4,66 / 4,90 | AA |
 | Error sobre crema | ≈ 6,6 | AA |
@@ -177,6 +178,8 @@ Todos los interactivos miden **≥ 44 × 44 px** de área táctil.
 | Campos de formulario | fondo papel, borde café al 60 % (≥ 3:1), etiqueta visible arriba, alto ≥ 44 px | borde café | anillo 3 px verde | — | error (`aria-invalid`): borde `#A3261B` + mensaje en texto |
 
 | **Tarjetas vivas** (`TarjetasVivas.astro`) | sticker de color (lima, cielo, mango, coral, rosa en rotación), borde tinta 2 px, sombra sólida 4 px, giro ±0,6° | sube 3 px, sombra 8 px, número contorneado se rellena, ícono gira; inclinación 3D que sigue al puntero | ídem hover (`:focus-within`) | — | sin JS o reduced-motion: quietas |
+| **Fichas que voltean** (servicios del Laboratorio) | frente de color (cielo, mango, rosa, lima suave) con número, título, una línea y públicos; botón «Ver detalle ↻» | sube 3 px, sombra 9 px, número se rellena, flecha gira | toda la cara es zona de clic | al voltear: dorso papel con incluye, muestra, plazo, precio y CTA; foco pasa al dorso, «Volver» o Esc regresa; la cara oculta queda `inert` | sin JS: las dos caras apiladas; reduced-motion: cambio sin giro |
+| **Sellos de certificación** (`CertSellos.astro`) | sello circular de color con ícono de la disciplina, anillo de texto con la entidad (SCA/CQI) y sigla | el anillo gira, el ícono salta | anillo de foco | al tocar gira y muestra «Otorgada por …» (`aria-pressed`) | son ilustraciones propias, no logos oficiales (TODO: insignias oficiales si hay permiso) |
 | **Mapa** (`MapaUbicacion.astro`) | OpenStreetMap embebido en diferido, marco tinta + sombra lima, sticker mango «Moyobamba» | el marco se levanta | — | — | — |
 | **Logo en fondo oscuro** | logo a color dentro de un sticker crema girado −3° con sombra lima | gira a +2° y crece 5 % | anillo lima | — | — |
 

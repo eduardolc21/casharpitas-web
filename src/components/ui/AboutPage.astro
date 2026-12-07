@@ -21,6 +21,7 @@ import rutaTuesteVerde from '../../assets/fotos/ruta-tueste-cafe-verde.jpg';
 
 import LineDraw from '../motion/LineDraw.astro';
 import MapaUbicacion from './MapaUbicacion.astro';
+import CertSellos from './CertSellos.astro';
 import TarjetasVivas, { type IconoTarjeta } from './TarjetasVivas.astro';
 import MaskReveal from '../motion/MaskReveal.astro';
 import ParallaxDepth from '../motion/ParallaxDepth.astro';
@@ -263,19 +264,8 @@ const iconosVision: IconoTarjeta[] = ['escuela', 'lupa', 'trofeo', 'fabrica', 'm
       }
     </div>
 
-    <!-- Certificaciones del equipo -->
-    <div class="bg-papel rounded-md p-6 sm:p-8 border border-linea space-y-4">
-      <h3 class="tipo-mono text-cafe-2">{b.equipo.certificacionesTitulo}</h3>
-      <ul class="flex flex-wrap gap-2">
-        {
-          b.equipo.certificaciones.map((cert) => (
-            <li class="tipo-mono px-3 py-1.5 rounded-pildora bg-crema border border-cafe/25 text-cafe font-semibold">
-              {cert}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+    <!-- Certificaciones del equipo: sellos interactivos (ronda 3) -->
+    <CertSellos lang={lang} titulo={b.equipo.certificacionesTitulo} certificaciones={b.equipo.certificaciones} />
   </div>
 </section>
 

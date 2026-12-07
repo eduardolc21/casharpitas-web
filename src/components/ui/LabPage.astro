@@ -69,6 +69,12 @@ const anchors =
       };
 
 const cardTemas = ['papel', 'old-times', 'floral', 'funky', 'mieles-negras', 'robusta'] as const;
+// Fichas de servicio que voltean (ronda 3): frente de color, dorso con el detalle.
+const colorFicha = ['cielo', 'mango', 'rosa', 'lima'] as const;
+const txtFlip =
+  lang === 'en'
+    ? { ver: 'See details', volver: 'Back', pista: 'Tap a card to flip it and see what’s included', para: 'For' }
+    : { ver: 'Ver detalle', volver: 'Volver', pista: 'Toca una ficha para voltearla y ver qué incluye', para: 'Para' };
 const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
   etiqueta: `0${idx + 1}`,
   titulo: p.titulo,
@@ -196,82 +202,107 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
       <p class="text-lead text-cafe-2 max-w-[54ch]">{b.fichas.comun}</p>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-2">
+    <p class="tipo-mono text-cafe-2 flex items-center gap-2">
+      <span aria-hidden="true" class="text-acento text-lg leading-none">↻</span>
+      {txtFlip.pista}
+    </p>
+
+    <div class="grid gap-6 lg:grid-cols-2 items-start">
       {
         renderedServicios.map(({ entry: s, rendered: { Content } }, idx) => (
-          <article
-            id={s.data.slug}
-            class="bg-crema rounded-md p-6 sm:p-8 border border-linea shadow-sm flex flex-col gap-5"
-          >
-            <div class="space-y-2">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="tipo-mono text-verde font-bold">0{idx + 1}</span>
-                <div class="flex flex-wrap gap-1.5">
-                  {s.data.audience.map((aud) => (
-                    <span class="tipo-mono text-[0.65rem] px-2.5 py-0.5 rounded-pildora border border-cafe/25 bg-papel text-cafe">
-                      {t.servicio.publicos[aud]}
-                    </span>
-                  ))}
+          <article id={s.data.slug} class="sf" data-sf data-tema={colorFicha[idx % colorFicha.length]} style={`--i:${idx}`}>
+            <div class="sf__giro">
+              <!-- Cara frontal: lo esencial, para decidir de un vistazo -->
+              <div class="sf__cara sf__frente" data-sf-frente>
+                <div class="flex items-start justify-between gap-4">
+                  <span class="sf__num tipo-titular cifra" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                  <span class="sf__precio tipo-mono">{t.servicio.precio}: <strong>{s.data.price}</strong></span>
                 </div>
-              </div>
-              <h3 class="tipo-titular text-h3 text-cafe">{s.data.title}</h3>
-              <p class="text-base text-cafe-2 leading-relaxed">{s.data.description}</p>
-            </div>
-
-            {s.data.includes.length > 0 && (
-              <div class="space-y-2">
-                <p class="tipo-mono text-cafe-2">{t.servicio.incluye}</p>
-                <ul class="space-y-1.5 text-sm text-cafe">
-                  {s.data.includes.map((inc) => (
-                    <li class="flex items-start gap-2">
-                      <span aria-hidden="true" class="text-verde font-bold">
-                        ·
-                      </span>
-                      <span>{inc}</span>
+                <h3 class="tipo-titular text-h3 text-cafe">{s.data.title}</h3>
+                <p class="text-base sm:text-lg text-cafe leading-snug max-w-[40ch]">{s.data.description}</p>
+                <ul class="flex flex-wrap gap-1.5" aria-label={txtFlip.para}>
+                  {s.data.audience.map((aud) => (
+                    <li class="tipo-mono text-[0.65rem] px-2.5 py-0.5 rounded-pildora border border-cafe/40 bg-papel/70 text-cafe">
+                      {t.servicio.publicos[aud]}
                     </li>
                   ))}
                 </ul>
+                <button
+                  type="button"
+                  class="sf__voltear tipo-mono"
+                  data-sf-abrir
+                  aria-expanded="false"
+                  aria-controls={`${s.data.slug}-detalle`}
+                >
+                  <span>{txtFlip.ver}</span>
+                  <span aria-hidden="true" class="sf__flecha">↻</span>
+                  <span class="sr-only">: {s.data.title}</span>
+                </button>
               </div>
-            )}
 
-            <dl class="grid sm:grid-cols-3 gap-3 pt-4 border-t border-linea text-sm">
-              {s.data.sample && (
-                <div>
-                  <dt class="tipo-mono text-cafe-2">{t.servicio.muestra}</dt>
-                  <dd class="font-semibold text-cafe mt-0.5">{s.data.sample}</dd>
+              <!-- Cara trasera: el detalle completo y los botones de contacto -->
+              <div class="sf__cara sf__dorso" id={`${s.data.slug}-detalle`} data-sf-dorso>
+                <div class="flex items-center justify-between gap-3">
+                  <p class="tipo-titular text-h4 text-cafe leading-none" tabindex="-1" data-sf-titulo>{s.data.title}</p>
+                  <button type="button" class="sf__volver tipo-mono" data-sf-cerrar>
+                    <span aria-hidden="true">↺</span> {txtFlip.volver}
+                  </button>
                 </div>
-              )}
-              {s.data.turnaround && (
-                <div>
-                  <dt class="tipo-mono text-cafe-2">{t.servicio.resultados}</dt>
-                  <dd class="font-semibold text-cafe mt-0.5">{s.data.turnaround}</dd>
+
+                {s.data.includes.length > 0 && (
+                  <div class="space-y-2">
+                    <p class="tipo-mono text-cafe-2">{t.servicio.incluye}</p>
+                    <ul class="space-y-1.5 text-sm text-cafe">
+                      {s.data.includes.map((inc) => (
+                        <li class="flex items-start gap-2">
+                          <span aria-hidden="true" class="text-acento font-bold">✓</span>
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <dl class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-3 border-t border-linea text-sm">
+                  {s.data.sample && (
+                    <div>
+                      <dt class="tipo-mono text-cafe-2">{t.servicio.muestra}</dt>
+                      <dd class="font-semibold text-cafe mt-0.5">{s.data.sample}</dd>
+                    </div>
+                  )}
+                  {s.data.turnaround && (
+                    <div>
+                      <dt class="tipo-mono text-cafe-2">{t.servicio.resultados}</dt>
+                      <dd class="font-semibold text-cafe mt-0.5">{s.data.turnaround}</dd>
+                    </div>
+                  )}
+                  <div>
+                    <dt class="tipo-mono text-cafe-2">{t.servicio.precio}</dt>
+                    <dd class="tipo-semi text-base uppercase text-verde mt-0.5">{s.data.price}</dd>
+                  </div>
+                </dl>
+
+                <div class="text-sm text-cafe-2 prose-editorial">
+                  <Content />
                 </div>
-              )}
-              <div>
-                <dt class="tipo-mono text-cafe-2">{t.servicio.precio}</dt>
-                <dd class="tipo-semi text-base uppercase text-verde mt-0.5">{s.data.price}</dd>
+
+                <div class="mt-auto pt-3 border-t border-linea flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <WhatsAppButton
+                    lang={lang}
+                    message={s.data.whatsappMessage ?? t.whatsapp.laboratorio}
+                    label={t.botones.consultarServicio}
+                    variant="whatsapp"
+                    size="sm"
+                  />
+                  <a
+                    href={`#${anchors.letsTalk}`}
+                    data-select-service={s.data.key}
+                    class="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-cafe hover:text-verde underline underline-offset-4"
+                  >
+                    {t.botones.porFormulario} →
+                  </a>
+                </div>
               </div>
-            </dl>
-
-            <div class="text-sm text-cafe-2 prose-editorial">
-              <Content />
-            </div>
-
-            <div class="mt-auto pt-4 border-t border-linea flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <WhatsAppButton
-                lang={lang}
-                message={s.data.whatsappMessage ?? t.whatsapp.laboratorio}
-                label={t.botones.consultarServicio}
-                variant="whatsapp"
-                size="sm"
-              />
-              <a
-                href={`#${anchors.letsTalk}`}
-                data-select-service={s.data.key}
-                class="inline-flex items-center justify-center min-h-[44px] px-4 text-sm font-bold uppercase tracking-[var(--tracking-boton)] text-cafe hover:text-verde underline underline-offset-4"
-              >
-                {t.botones.porFormulario} →
-              </a>
             </div>
           </article>
         ))
@@ -367,7 +398,7 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
       <ParallaxDepth
         img={labProductores}
         alt={b.resultados.fotoAlt}
-        pie={`Moyobamba · ${b.hero.sobretitulo}`}
+        pie={b.hero.sobretitulo}
         intensidad="sutil"
         inclinacion3d={true}
         proporcion="4 / 3"
@@ -483,3 +514,158 @@ const pasosLineDraw = b.metodo.pasos.map((p, idx) => ({
     });
   });
 </script>
+
+<script>
+  // Fichas que voltean (ronda 3). Sin JS se ven las dos caras una debajo de otra.
+  document.querySelectorAll<HTMLElement>('[data-sf]').forEach((ficha) => {
+    const frente = ficha.querySelector<HTMLElement>('[data-sf-frente]');
+    const dorso = ficha.querySelector<HTMLElement>('[data-sf-dorso]');
+    const abrir = ficha.querySelector<HTMLButtonElement>('[data-sf-abrir]');
+    const cerrar = ficha.querySelector<HTMLButtonElement>('[data-sf-cerrar]');
+    const titulo = ficha.querySelector<HTMLElement>('[data-sf-titulo]');
+    if (!frente || !dorso || !abrir || !cerrar) return;
+
+    const giro = ficha.querySelector<HTMLElement>('.sf__giro');
+    const ajustarAltura = () => {
+      if (!giro) return;
+      giro.style.minHeight = ficha.classList.contains('sf--volteada') ? `${dorso.offsetHeight}px` : '';
+    };
+
+    const voltear = (abierta: boolean, mover = true) => {
+      ficha.classList.toggle('sf--volteada', abierta);
+      ajustarAltura();
+      abrir.setAttribute('aria-expanded', String(abierta));
+      frente.inert = abierta;
+      dorso.inert = !abierta;
+      if (mover) (abierta ? titulo : abrir)?.focus({ preventScroll: true });
+    };
+
+    ficha.classList.add('sf--js');
+    voltear(false, false);
+    abrir.addEventListener('click', () => voltear(true));
+    cerrar.addEventListener('click', () => voltear(false));
+    window.addEventListener('resize', ajustarAltura, { passive: true });
+    ficha.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && ficha.classList.contains('sf--volteada')) voltear(false);
+    });
+  });
+</script>
+
+<style>
+  .sf {
+    perspective: 1600px;
+  }
+  .sf__giro {
+    display: grid;
+    height: 100%;
+    gap: var(--espacio-sm);
+  }
+  .sf__cara {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-xs);
+    padding: var(--espacio-md);
+    border-radius: var(--radio-lg);
+    border: 2px solid var(--paleta-cafe);
+    box-shadow: 5px 5px 0 var(--paleta-cafe);
+  }
+  .sf__frente {
+    position: relative;
+    min-height: 17rem;
+    background: var(--tema-fondo);
+    color: var(--tema-texto);
+  }
+  .sf__dorso {
+    background: var(--paleta-papel);
+    color: var(--paleta-cafe);
+  }
+  .sf__num {
+    font-size: clamp(3rem, 2rem + 3vw, 5rem);
+    line-height: 0.8;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--paleta-cafe);
+    transition: color var(--duracion-media) var(--curva-salida), transform var(--duracion-media) var(--curva-rebote);
+  }
+  .sf__precio {
+    padding: 0.3rem 0.7rem;
+    border-radius: var(--radio-pildora);
+    background: var(--paleta-papel);
+    border: 1.5px solid var(--paleta-cafe);
+    color: var(--paleta-cafe);
+    white-space: nowrap;
+  }
+  .sf__voltear,
+  .sf__volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    font-weight: 700;
+    color: var(--paleta-cafe);
+    cursor: pointer;
+  }
+  .sf__voltear {
+    margin-top: auto;
+    align-self: flex-start;
+    padding: 0.55rem 1rem;
+    border-radius: var(--radio-pildora);
+    background: var(--paleta-cafe);
+    color: var(--paleta-crema);
+  }
+  .sf__flecha {
+    display: inline-block;
+    font-size: 1.15em;
+    transition: transform var(--duracion-media) var(--curva-rebote);
+  }
+  .sf__volver {
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--radio-pildora);
+    border: 1.5px solid var(--paleta-cafe);
+    flex-shrink: 0;
+  }
+  .sf__volver:hover { background: var(--paleta-crema-2); }
+
+  /* Con JS: el dorso se superpone al frente y la ficha gira sobre su eje.
+     La altura sigue a la cara visible (el JS fija min-height al voltear), así el frente no queda vacío. */
+  .sf--js .sf__giro {
+    position: relative;
+    gap: 0;
+    transform-style: preserve-3d;
+    transition:
+      transform 650ms var(--curva-salida),
+      min-height 400ms var(--curva-salida);
+  }
+  .sf--js .sf__cara {
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .sf--js .sf__dorso {
+    position: absolute;
+    inset: 0 0 auto 0;
+    min-height: 100%;
+    transform: rotateY(180deg);
+  }
+  .sf--js.sf--volteada .sf__giro { transform: rotateY(180deg); }
+
+  /* Toda la cara frontal es zona de clic (el botón se estira sobre ella). */
+  .sf--js .sf__voltear::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .sf--js .sf__frente { cursor: pointer; transition: box-shadow var(--duracion-media) var(--curva-rebote), translate var(--duracion-media) var(--curva-rebote); }
+  .sf--js:not(.sf--volteada) .sf__frente:hover,
+  .sf--js:not(.sf--volteada) .sf__frente:focus-within {
+    translate: -3px -3px;
+    box-shadow: 9px 9px 0 var(--paleta-cafe);
+  }
+  .sf__frente:hover .sf__num { color: var(--paleta-cafe); transform: rotate(-4deg) scale(1.05); }
+  .sf__frente:hover .sf__flecha { transform: rotate(180deg); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sf--js .sf__giro { transition: none; }
+    .sf__num, .sf__flecha, .sf--js .sf__frente { transition: none; }
+    .sf__frente:hover .sf__num, .sf__frente:hover .sf__flecha { transform: none; }
+  }
+</style>

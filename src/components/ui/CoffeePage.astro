@@ -58,14 +58,6 @@ const bagByKey: Record<string, ImageMetadata> = {
   robusta: bolsaRobusta,
 };
 
-const swatchByKey: Record<string, string> = {
-  'old-times': '#B34B28',
-  floral: '#A8CDE4',
-  funky: '#23644D',
-  'mieles-negras': '#642D4D',
-  robusta: '#2E2621',
-};
-
 const ediciones: Edicion[] = cafes.map((c) => {
   const extraParts: string[] = [];
   if (c.data.body) extraParts.push(`${t.edicion.cuerpo}: ${c.data.body}`);
@@ -92,7 +84,6 @@ const [h1Linea1, h1Linea2] = splitFirstSentence(b.hero.h1);
 const [h1Pre, h1Acento, h1Post] = splitAccent(h1Linea2, ['Un origen:', 'One origin:']);
 const bandaSub = b.hero.sobretitulo.replace(/^Perro Bravo\s*·\s*/i, '');
 
-const editionByKey = Object.fromEntries(cafes.map((c) => [c.data.key, c]));
 const firstCafe = cafes[0];
 ---
 
@@ -154,56 +145,8 @@ const firstCafe = cafes[0];
   </div>
 </section>
 
-<!-- ═══════════════════ 2. ¿CUÁL ELIJO? ═══════════════════ -->
-<section data-tema="lima" class="bg-tema-fondo text-tema-texto py-2xl">
-  <div class="wrap max-w-4xl space-y-6">
-    <h2 class="tipo-titular text-h2 text-cafe">{b.cualElijo.titulo}</h2>
-
-    <ul class="divide-y divide-linea border-y border-linea">
-      {
-        b.cualElijo.opciones.map((op) => {
-          const ed = editionByKey[op.edicion];
-          if (!ed) return null;
-          return (
-            <li>
-              <a
-                href={`#${op.edicion}`}
-                data-pick-edition={op.edicion}
-                class="group flex items-center justify-between gap-4 py-4 min-h-[56px] hover:bg-crema/70 px-3 -mx-3 rounded-sm transition-colors"
-              >
-                <span class="flex items-center gap-3.5 min-w-0">
-                  <span
-                    aria-hidden="true"
-                    class="w-4 h-4 rounded-full shrink-0 border border-cafe/20"
-                    style={`background:${swatchByKey[op.edicion] ?? '#2B1F17'}`}
-                  />
-                  <span class="text-base sm:text-lg font-medium text-cafe-2 group-hover:text-cafe">
-                    {op.gusto}
-                  </span>
-                </span>
-
-                <span class="flex items-center gap-2 shrink-0">
-                  <strong class="tipo-titular text-xl sm:text-2xl text-cafe">
-                    {ed.data.edition}
-                  </strong>
-                  <span class="tipo-mono text-xs text-cafe-2 hidden sm:inline">
-                    {formatPricePen(ed.data.priceCents)}
-                  </span>
-                  <span aria-hidden="true" class="text-verde font-bold">
-                    →
-                  </span>
-                </span>
-              </a>
-            </li>
-          );
-        })
-      }
-    </ul>
-  </div>
-</section>
-
 <!-- ═══════════════════ 3. ENVÍOS Y PAGO ═══════════════════ -->
-<CoffeeShippingBlock lang={lang} whatsappMessage={t.whatsapp.cafe} bg="crema" />
+<CoffeeShippingBlock lang={lang} whatsappMessage={t.whatsapp.cafe} bg="papel" />
 
 <!-- ═══════════════════ 4. QUIÉN LO HACE ═══════════════════ -->
 <section data-tema="cielo" class="bg-tema-fondo text-tema-texto py-2xl">
@@ -284,19 +227,5 @@ const firstCafe = cafes[0];
     if (banda && detail?.id) {
       banda.dataset.tema = detail.id;
     }
-  });
-
-  // Las 5 filas de "¿Cuál elijo?" activan la pestaña correspondiente de LiquidEditions y suben al panel
-  document.querySelectorAll<HTMLAnchorElement>('[data-pick-edition]').forEach((link) => {
-    link.addEventListener('click', (e) => {
-      const id = link.dataset.pickEdition;
-      if (!id) return;
-      const tab = document.getElementById(`liq-t-${id}`) as HTMLButtonElement | null;
-      if (tab) {
-        e.preventDefault();
-        tab.click();
-        wrap?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    });
   });
 </script>

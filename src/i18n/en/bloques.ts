@@ -338,16 +338,6 @@ export const bloques: Dict['bloques'] = {
       selector: 'Pick your edition',
       logoAlt: 'Perro Bravo',
     },
-    cualElijo: {
-      titulo: 'Which one should I pick?',
-      opciones: [
-        { gusto: 'Sweet & chocolatey', edicion: 'old-times' },
-        { gusto: 'Floral & delicate', edicion: 'floral' },
-        { gusto: 'Fruity & vibrant', edicion: 'funky' },
-        { gusto: 'Deep & syrupy sweet', edicion: 'mieles-negras' },
-        { gusto: 'Bold & intense', edicion: 'robusta' },
-      ],
-    },
     envios: {
       titulo: 'Shipping & payment',
       bloques: [
