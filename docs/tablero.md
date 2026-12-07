@@ -72,3 +72,5 @@ Sigue la **Puerta 2** (`docs/entregas/puerta-2.md`) y luego la **Fase 4** (pulid
 Activos: ninguno (los 4 agentes `-agy` en pausa).
 Espera respuesta de Eduardo: revisión de la vista previa (inicio, escuela, laboratorio, café, móvil, inglés) y lista de `TODO:` del cliente.
 Próxima parada: aprobación de Puerta 2 y arranque de Fase 4.
+
+**2026-12-07:** A4 agrega una salvaguarda en LiquidEditions (si el navegador no entrega frames, la ficha se muestra al terminar el vertido). Fusionado en main tras build OK. Pendiente para QA en Fase 4: ver el vertido y el kinetic con render real y medir 60 fps con CPU ×4.
