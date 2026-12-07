@@ -21,7 +21,7 @@
 | Textos ES en `src/content/` + `src/i18n/` + ajustes A2 (`tagline`, `formUsted`, `coverAlt` TODO) | A1 `estratega` | Entregado y fusionado en main | — |
 | Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | Fusionado en main | — |
 | **Fase 3:** páginas ES (Inicio, Escuela, Laboratorio, Café, Nosotros, Contacto + fichas) + `tagline` en esquema + excluir `/lab/` del sitemap | A5 `frontend-agy` | En curso | Componentes de A4 para efectos (Inicio primero para QA) |
-| **Fase 3:** alinear `/lab/` con `tokens.css`, probar en navegador (60 fps), flip y microinteracciones | A4 `motion-agy` | En curso | — |
+| **Fase 3:** alinear `/lab/` con `tokens.css`, probar en navegador (60 fps), flip y microinteracciones | A4 `motion-agy` | Entregado en `agente/a4-lab` (`docs/entregas/2026-12-06-a4-fase3-motion.md`, 36 escenarios en Chrome OK); espera revisión QA A6 antes de fusionar | Revisión QA A6 |
 | **Fase 3:** completar §3 de `revision-textos.md` (`fotoAlt`/`a11y`) + inglés (`/en/`) + SEO / JSON-LD / `plan-google.md` | A1 `estratega-agy` | Entregado y fusionado en main (`docs/entregas/2026-12-06-a1-en-seo.md`); A1 en pausa (pendiente ajuste fino de `alt` si A5 cambia fotos) | — |
 | **Fase 3:** revisión QA por entrega (Inicio + `/lab/` + páginas ES/EN) | A6 `qa-agy` | Por arrancar | Primera entrega de Inicio (A5) y `/lab/` alineado (A4) |
 
