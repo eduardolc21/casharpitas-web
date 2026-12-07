@@ -26,3 +26,9 @@
 | 2026-12-06 | Dueño de `src/lib/` y `src/assets/`: A5 (frontend). `src/content.config.ts` (esquemas): A5 lo mantiene, A1 decide los campos | A0 |
 | 2026-12-06 | Infraestructura de A5 fusionada en main sin A6 (QA aún no activo en fase 1); revisión y build hechos por A0 | A0 |
 | 2026-12-06 | La vista previa es una demo: los datos operativos que faltan se simulan según `docs/datos-demo.md`, marcados DEMO. No se simulan testimonios, aliados, premios, cifras de impacto ni datos personales | Eduardo (simular) · A0 (límites) |
+| 2026-12-06 | Puerta 1 — Dirección visual: **A «Etiqueta» con elementos de B** (foto a sangre, alternancia papel/foto) | Eduardo |
+| 2026-12-06 | Puerta 1 — Exploded view pasa del hero al bloque Café de Inicio; el hero es un carrusel de 3 fotos | Eduardo |
+| 2026-12-06 | Puerta 1 — Escuela: 10 cursos en 5 rutas (Empieza aquí · Barra · Cata · Tueste y café verde · A tu medida) | Eduardo |
+| 2026-12-06 | Puerta 1 — CTA principal de Laboratorio: WhatsApp («Hablemos de su lote»); formulario al lado | Eduardo |
+| 2026-12-06 | Puerta 1 — Publicar la vista previa: GitHub Pages activado (build_type workflow) y push de main | Eduardo |
+| 2026-12-06 | Sin respuesta, se aplica la propuesta por defecto (revisable): Laboratorio en una página con anclas; «Agregar al carrito» reservado y oculto; sin libro de reclamaciones en la demo (TODO); H1 «Café de San Martín, de la finca a la taza.»; efectos de `docs/efectos.md` y stack Astro + Tailwind + React + GSAP/Lenis | A0 (por defecto) |

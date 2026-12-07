@@ -48,6 +48,14 @@ Web actual: https://casharpitas.com (WordPress + Blocksy). Es plana y poco inter
 - **Imágenes IA:** se usan (la vista previa es una demo para el cliente).
 - **Datos de demo:** lo que falta se puede simular para la demo, siguiendo `docs/datos-demo.md` (marcador `DEMO:`). No se simulan testimonios, aliados ni logos, premios ni cifras de impacto, ni datos personales.
 
+### Puerta 1 (6 dic 2026)
+- **Dirección visual:** A «Etiqueta» con la foto a sangre y la alternancia papel/foto de B (`docs/diseno/direccion-A.html`).
+- **Inicio:** hero con carrusel de 3 fotos; el exploded view va en el bloque Café de Inicio.
+- **Escuela:** 10 cursos en 5 rutas: Empieza aquí · Barra · Cata · Tueste y café verde · A tu medida.
+- **Laboratorio:** CTA principal WhatsApp; una sola página con anclas (por defecto).
+- **Carrito:** espacio reservado y oculto en la etapa 1 (por defecto). Libro de reclamaciones: no en la demo (por defecto).
+- Mapa del sitio definitivo: `docs/ux/mapa-del-sitio.md`.
+
 ## 4. Mapa del sitio (etapa 1) — el Arquitecto UX lo detalla
 
 ```
