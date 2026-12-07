@@ -17,3 +17,9 @@
 | 2026-12-06 | Contactos de Perro Bravo (WhatsApp, correo, Instagram) solo para Café hasta que Eduardo confirme si valen para la escuela | Pendiente de Eduardo |
 | 2026-12-06 | Logo: fuente vectorial = el `.ai` (calco automático, exportable a SVG); PNG de referencia = `Logo_Casharpitas.png` | A0 (propuesto) |
 | 2026-12-06 | Cada agente trabaja en su git worktree `../casharpitas-wt/<id>` con rama `agente/<id>-<tema>`; solo A0 fusiona en `main` | A0 |
+| 2026-12-06 | WhatsApp 986 429 960, infoperrobravo@gmail.com e @perrobravofarm valen para todo el sitio (reemplaza la decisión provisional de solo Café) | Eduardo |
+| 2026-12-06 | Dirección: se usa la de la web actual (Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba) marcada TODO: confirmar | A0 (Eduardo no la conoce) |
+| 2026-12-06 | Cursos: valen ambas listas (5 SCA + personalizados de la maqueta, con sus duraciones, y Q Grader, Sensory, CVA, Introduction del PDF) | Eduardo |
+| 2026-12-06 | 5.ª edición = Robusta (no Hefesto); Mieles Negras = variedad Pache, proceso Honey | Eduardo |
+| 2026-12-06 | Las imágenes IA (Gemini y mockups ChatGPT) se usan en la vista previa: es una demo para el cliente | Eduardo |
+| 2026-12-06 | Imágenes de producto = bolsas del catálogo PDF (extraídas con transparencia) y mockups IA; el mockup "Hefesto" no se usa | Eduardo · A0 |

@@ -8,7 +8,7 @@
 > - A la web solo entran **versiones optimizadas** (AVIF/WebP, video comprimido). Nunca se editan ni se suben los originales.
 > - Los `.heic`, `.HEIC`, `.MOV` y `.mp4` se convierten al optimizar, a una carpeta nueva, nunca sobre el original.
 > - `Fakes/` = imágenes de internet, bancos o IA: **no se usan en la web**, solo como referencia de estilo.
-> - Archivos **generados con IA** (marcados 🤖 abajo): no se presentan como fotos reales sin aprobación de Eduardo.
+> - Archivos **generados con IA** (marcados 🤖 abajo): **aprobados para la demo** por Eduardo (6 dic). Se mantienen marcados para cambiarlos por fotos reales antes del lanzamiento.
 > - Nada de cifras, testimonios ni aliados que no estén aquí verificados.
 
 ## 1. Productos — Perro Bravo (5 ediciones)
@@ -21,22 +21,29 @@ Las notas en taza se leyeron en las etiquetas que trae el propio PDF (imágenes 
 | Old Times | Blend Caturra y Timor | chocolate · panela · toffee | S/ 25.00 | `#B34B28` / `#F9EBDD` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Dos ediciones de café Perro Bravo.png` |
 | Floral | Geisha | jazmín · hierba luisa · miel silvestre · bayas · acidez a pomarrosa | S/ 50.00 | `#A8CDE4` (texto `#1D3B57`) / `#EBF2F6` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Dos cafés_ Funky y Floral.png` |
 | Funky | Marshell | aguaymanto · mandarina · frutos rojos · piña · nibs de cacao | S/ 40.00 | `#23644D` / `#ECEFE1` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Dos cafés_ Funky y Floral.png` |
-| Mieles Negras | Catálogo: "Honey". Etiqueta: variedad **Pache · Castillo Tambo** | taperibá · algarrobina · dátiles · té negro | S/ 40.00 | `#642D4D` / `#F2E6ED` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Dos ediciones de café Perro Bravo.png` |
+| Mieles Negras | **Pache** (proceso Honey). La etiqueta dice "Pache · Castillo Tambo" | taperibá · algarrobina · dátiles · té negro | S/ 40.00 | `#642D4D` / `#F2E6ED` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Dos ediciones de café Perro Bravo.png` |
 | Robusta | Café robusta | notas tostadas · chocolate negro · malta · madera. Cuerpo: denso. Posgusto: largo | S/ 35.00 | `#2E2621` (logo y texto `#F1C697`) / `#F1E8DD` | bolsa en el PDF; mockup IA 🤖 `Catálogo/Bolsa Hefesto de café tostado.png` (ver nota) |
 
 Todas: origen San Martín, 250 g, café tostado. Etiquetas: "Envasado por Línea Verde Remasa S.A.C.", R. S.: Q0008221N/UAEPLN · Q0219921N/UAEPLN (leído en el mockup Hefesto).
 
 Notas y dudas:
-- **Hefesto:** `Bolsa Hefesto de café tostado.png` es un mockup generado con ChatGPT (credenciales C2PA de OpenAI) de una bolsa negra "HEFESTO", variedad Robusta, notas "nueces tostadas · chocolate negro · malta · madera". Parece un nombre anterior (o alternativo) de la edición Robusta. **TODO:** confirmar con Eduardo si la edición se llama Robusta o Hefesto.
-- **Mieles Negras:** "Honey" es el proceso (miel), no la variedad. En la web: variedad Pache · Castillo Tambo, proceso Honey. **TODO:** confirmar.
+- **Hefesto:** `Bolsa Hefesto de café tostado.png` es un mockup generado con ChatGPT (credenciales C2PA de OpenAI) de una bolsa negra "HEFESTO", variedad Robusta, notas "nueces tostadas · chocolate negro · malta · madera". Parece un nombre anterior (o alternativo) de la edición Robusta. Eduardo confirmó (6 dic): la edición se llama **Robusta**.
+- **Mieles Negras:** "Honey" es el proceso (miel), no la variedad. Eduardo confirmó (6 dic): variedad **Pache**, proceso Honey.
 - Las 3 imágenes de `Catálogo/*.png` son **mockups IA** 🤖 (C2PA: ChatGPT / OpenAI), no fotos reales de la bolsa. Las bolsas del PDF también parecen renders de bolsa genérica. **TODO:** fotos reales de producto (o aprobación para usar los mockups).
 - Tipografía de las etiquetas: título de edición en grotesca condensada bold (tipo Helvetica/Arial Condensed), "PERRO BRAVO" en grotesca extendida bold, textos en Noto Sans (el PDF del catálogo incrusta NotoSans Regular/Bold). A3 confirma y propone equivalentes libres.
 - Logo Perro Bravo (cara de perro): solo como imagen pequeña dentro del PDF (`pdfimages`, 304×262 px con máscara). **TODO:** vector del logo Perro Bravo.
 
+### 1.1 Imágenes de producto para la web (Eduardo, 6 dic: "las bolsas están en la ruta")
+No hay fotos reales de bolsa; se usan las de `Catálogo/`:
+- **Bolsas extraídas del PDF**, con fondo transparente, 660×940: `assets/extraidos/bolsas-catalogo/bolsa-{old-times,floral,funky,mieles-negras,robusta}.png`, más `logo-perro-bravo.png` (304×262, raster). Son buenas para la grilla de ediciones y las fichas. Están en local, fuera de git; ruta absoluta: `/run/media/eduardo/DONGWON/Ubuntu_shared/Trabajos/Webs/casharpitas-web/assets/extraidos/bolsas-catalogo/`.
+- **Mockups IA** de bolsa negra sobre fondo terracota (1536×1024): Funky+Floral y Old Times+Mieles Negras. Sirven para hero o banners de Café.
+- ⚠️ El mockup "Hefesto" dice HEFESTO en la etiqueta: **no se usa para Robusta**, porque mostraría otro nombre.
+- Para el exploded view faltan grano tostado y grano oro reales. Hay cerezas en `FINCAS/` y café verde en algunas fotos de Laboratorio.
+
 ## 2. Contactos encontrados (de Perro Bravo, NO confirmados para la escuela)
 
 Del catálogo: Instagram **@perrobravofarm** · WhatsApp **986 429 960** · correo **infoperrobravo@gmail.com** · lema "Cultivamos café. Promovemos cultura cafetera." · marca "Perro Bravo Farm, café de San Martín, Perú".
-**TODO:** Eduardo confirma si valen también para Casharpitas (Contacto e inscripción a cursos). Hasta entonces, Café puede usarlos; Escuela, Laboratorio y Contacto quedan con `TODO:`.
+**Confirmado por Eduardo (6 dic): valen para todo el sitio**, incluidos Contacto e inscripciones.
 
 ## 3. Textos de marca
 
@@ -112,7 +119,7 @@ Cuidados:
 - Muchas fotos muestran **menores de edad** (actividad navideña, algunos alumnos) y personas identificables: **TODO:** Eduardo confirma que hay permiso de uso de imagen.
 - En algunas fotos aparecen logos de terceros (instituciones públicas en stands de ferias, banner "Café del Huerto", "Agri Terra", "Dolphin"): no los usamos como "aliados" sin confirmación.
 - Faltan **fotos individuales del equipo** (retratos) para Nosotros. **TODO.**
-- Faltan fotos reales de **producto** (bolsas Perro Bravo) y de **taza/grano tostado/grano oro** para el exploded view. **TODO.**
+- Producto: se usan las bolsas de `Catálogo/` (ver §1.1). Faltan **taza, grano tostado y grano oro** para el exploded view. **TODO.**
 
 ## 7. Videos
 
