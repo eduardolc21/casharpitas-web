@@ -270,16 +270,6 @@ export const bloques = {
       selector: 'Elige tu edición',
       logoAlt: 'Perro Bravo',
     },
-    cualElijo: {
-      titulo: '¿Cuál elijo?',
-      opciones: [
-        { gusto: 'Dulce y chocolatoso', edicion: 'old-times' },
-        { gusto: 'Floral y delicado', edicion: 'floral' },
-        { gusto: 'Frutal', edicion: 'funky' },
-        { gusto: 'Dulce profundo', edicion: 'mieles-negras' },
-        { gusto: 'Intenso', edicion: 'robusta' },
-      ],
-    },
     envios: {
       titulo: 'Envíos y pago',
       bloques: [

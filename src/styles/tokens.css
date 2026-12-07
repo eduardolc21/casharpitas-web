@@ -144,7 +144,8 @@
   --paleta-beige:    #C6A87F;  /* del logo: detalles, nunca texto sobre claro */
   --paleta-oro:      #D6F06B;  /* LIMA: acento sobre fondos oscuros (8:1 sobre selva) */
   --paleta-selva:    #0E4A37;  /* fondo oscuro de sección (reemplaza al café) */
-  --paleta-lima:     #D6F06B;  /* fondo de sección / sticker */
+  --paleta-lima:     #D6F06B;  /* sticker y acentos (no como fondo de sección: demasiado intenso) */
+  --paleta-lima-suave: #EEF4D6; /* fondo de sección «lima»: pistacho suave */
   --paleta-mango:    #FFC85C;  /* fondo de sección / sticker */
   --paleta-coral:    #FF7F5C;  /* fondo de sección / sticker (texto tinta, 5,9:1) */
   --paleta-cielo:    #A9DCEF;  /* fondo de sección / sticker */
@@ -241,7 +242,7 @@
 [data-tema="papel"]  { --tema-fondo: var(--paleta-papel); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe); --tema-sobre-acento: var(--paleta-crema); }
 [data-tema="oscuro"] { --tema-fondo: var(--paleta-selva);  --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
 /* Temas frescos de sección: texto tinta; el secundario se oscurece para mantener ≥ 4,5:1 sobre color. */
-[data-tema="lima"]   { --tema-fondo: var(--paleta-lima);  --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-selva); --tema-sobre-acento: var(--paleta-lima);  --paleta-cafe-2: #26352D; --paleta-acento: var(--paleta-selva); --paleta-verde: var(--paleta-selva); }
+[data-tema="lima"]   { --tema-fondo: var(--paleta-lima-suave);  --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-selva); --tema-sobre-acento: var(--paleta-lima);  --paleta-cafe-2: #26352D; --paleta-acento: var(--paleta-selva); --paleta-verde: var(--paleta-selva); }
 [data-tema="mango"]  { --tema-fondo: var(--paleta-mango); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe);  --tema-sobre-acento: var(--paleta-mango); --paleta-cafe-2: #26352D; --paleta-acento: #8A2A12; --paleta-verde: var(--paleta-selva); }
 [data-tema="coral"]  { --tema-fondo: var(--paleta-coral); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe);  --tema-sobre-acento: var(--paleta-coral); --paleta-cafe-2: var(--paleta-cafe); --paleta-acento: var(--paleta-cafe); --paleta-verde: var(--paleta-cafe); }
 [data-tema="cielo"]  { --tema-fondo: var(--paleta-cielo); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-selva); --tema-sobre-acento: var(--paleta-cielo); --paleta-cafe-2: #26352D; --paleta-acento: #8A2A12; --paleta-verde: var(--paleta-selva); }

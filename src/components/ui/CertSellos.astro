@@ -1,0 +1,250 @@
+---
+/**
+ * Certificaciones como sellos (ronda 3): cada certificación es un emblema circular con un
+ * ícono de su disciplina, el texto de la entidad girando alrededor y, al tocarlo, gira y
+ * muestra quién la otorga.
+ *
+ * TODO: estos sellos son ilustraciones propias, NO los logos oficiales de la SCA ni del CQI.
+ * Si el equipo tiene las insignias digitales oficiales de sus certificados (y permiso de uso),
+ * reemplazar el ícono por la imagen de cada insignia.
+ */
+import type { Locale } from '../../config';
+
+interface Props {
+  lang: Locale;
+  titulo: string;
+  certificaciones: readonly string[];
+}
+
+const { lang, titulo, certificaciones } = Astro.props;
+
+type Icono = 'q' | 'sensorial' | 'proceso' | 'tueste' | 'filtrado' | 'barista';
+
+const iconos: Record<Icono, string> = {
+  // Letra Q dentro de un grano
+  q: '<ellipse cx="24" cy="24" rx="11" ry="15"/><path d="M24 9c-4 6-4 24 0 30"/><path d="M29 33l6 6"/>',
+  // Nariz + ondas de aroma sobre una taza
+  sensorial: '<path d="M12 26h22v4a9 9 0 0 1-9 9h-4a9 9 0 0 1-9-9z"/><path d="M34 28h2a4 4 0 0 1 0 8h-3"/><path d="M18 20c-2-3 2-4 0-8M24 20c-2-3 2-4 0-8M30 20c-2-3 2-4 0-8"/>',
+  // Cereza de café con hoja
+  proceso: '<circle cx="20" cy="29" r="8"/><circle cx="30" cy="27" r="7"/><path d="M25 20c0-6 4-10 11-10-1 6-5 10-11 10z"/><path d="M25 20v2"/>',
+  // Llama
+  tueste: '<path d="M24 8c2 7 10 10 10 19a10 10 0 0 1-20 0c0-5 3-7 4-11 2 3 3 5 5 5-1-5-1-9 1-13z"/><path d="M24 39a4 4 0 0 1-4-4c0-3 4-5 4-8 1 3 4 5 4 8a4 4 0 0 1-4 4z"/>',
+  // Gotero tipo V60
+  filtrado: '<path d="M10 14h28l-10 14h-8z"/><path d="M20 28v3h8v-3"/><path d="M15 38h18"/><path d="M24 33v2"/>',
+  // Portafiltro / espresso
+  barista: '<path d="M14 22h18v6a9 9 0 0 1-18 0z"/><path d="M32 24h3a3 3 0 0 1 0 6h-3"/><path d="M10 38h28"/><path d="M19 12v4M25 12v4"/>',
+};
+
+const entidades = {
+  SCA: 'Specialty Coffee Association',
+  CQI: 'Coffee Quality Institute',
+} as const;
+
+const datos = certificaciones.map((cert) => {
+  const c = cert.toLowerCase();
+  const sigla: keyof typeof entidades = /\(cqi\)|q grader/.test(c) ? 'CQI' : 'SCA';
+  const icono: Icono = c.includes('q grader')
+    ? 'q'
+    : c.includes('sensory')
+      ? 'sensorial'
+      : c.includes('processing')
+        ? 'proceso'
+        : c.includes('roasting')
+          ? 'tueste'
+          : c.includes('brewing')
+            ? 'filtrado'
+            : 'barista';
+  const nombre = cert.replace(/\s*\((SCA|CQI)\)\s*$/i, '');
+  return { cert, nombre, sigla, entidad: entidades[sigla], icono };
+});
+
+const colores = ['mango', 'cielo', 'rosa', 'lima', 'coral', 'cielo'] as const;
+const txt =
+  lang === 'en'
+    ? { otorga: 'Issued by', pista: 'Tap a seal to see who issues it' }
+    : { otorga: 'Otorgada por', pista: 'Toca un sello para ver quién lo otorga' };
+---
+
+<div class="cs">
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h3 class="tipo-titular text-h3 text-cafe">{titulo}</h3>
+    <p class="tipo-mono text-cafe-2">{txt.pista}</p>
+  </div>
+
+  <ul class="cs__lista" role="list">
+    {
+      datos.map((d, i) => (
+        <li class="cs__item" data-tema={colores[i % colores.length]} style={`--i:${i}`}>
+          <button type="button" class="cs__sello" aria-pressed="false" data-cs>
+            <span class="cs__giro">
+              <span class="cs__cara cs__frente">
+                <svg class="cs__anillo" viewBox="0 0 120 120" aria-hidden="true">
+                  <defs>
+                    <path id={`cs-arco-${i}`} d="M60,60 m-47,0 a47,47 0 1,1 94,0 a47,47 0 1,1 -94,0" />
+                  </defs>
+                  <text>
+                    <textPath href={`#cs-arco-${i}`} startOffset="0" textLength="292" lengthAdjust="spacing">
+                      {`${d.entidad.toUpperCase()} · ${d.sigla} · `}
+                    </textPath>
+                  </text>
+                </svg>
+                <svg class="cs__icono" viewBox="0 0 48 48" width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={iconos[d.icono]} />
+                <span class="cs__sigla tipo-mono" aria-hidden="true">{d.sigla}</span>
+              </span>
+              <span class="cs__cara cs__dorso" aria-hidden="true">
+                <span class="tipo-mono text-[0.6rem]">{txt.otorga}</span>
+                <span class="cs__entidad">{d.entidad}</span>
+              </span>
+            </span>
+            <span class="sr-only">{`${d.cert}. ${txt.otorga} ${d.entidad}.`}</span>
+          </button>
+          <p class="cs__nombre" aria-hidden="true">{d.nombre}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .cs {
+    display: grid;
+    gap: var(--espacio-md);
+    padding: var(--espacio-md);
+    border-radius: var(--radio-lg);
+    background: var(--paleta-papel);
+    border: 2px solid var(--paleta-cafe);
+    box-shadow: 5px 5px 0 var(--paleta-cafe);
+  }
+  .cs__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--espacio-md) var(--espacio-sm);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @media (min-width: 640px) { .cs__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .cs__lista { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+  .cs__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espacio-2xs);
+    text-align: center;
+  }
+  .cs__sello {
+    width: min(100%, 9.5rem);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    perspective: 700px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cs__sello:focus-visible { outline-offset: 6px; }
+  .cs__giro {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 600ms var(--curva-salida);
+  }
+  .cs__sello[aria-pressed='true'] .cs__giro { transform: rotateY(180deg); }
+  .cs__cara {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border: 2px solid var(--paleta-cafe);
+    box-shadow: 4px 4px 0 var(--paleta-cafe);
+  }
+  .cs__frente {
+    background: var(--tema-fondo);
+    color: var(--paleta-cafe);
+  }
+  .cs__frente::before {
+    /* borde interior punteado, como un sello de caucho */
+    content: '';
+    position: absolute;
+    inset: 22%;
+    border-radius: 50%;
+    border: 1.5px dashed color-mix(in oklab, var(--paleta-cafe) 55%, transparent);
+  }
+  .cs__dorso {
+    transform: rotateY(180deg);
+    background: var(--paleta-cafe);
+    color: var(--paleta-crema);
+    align-content: center;
+    gap: 0.35rem;
+    padding: 14%;
+  }
+  .cs__entidad {
+    font-family: var(--familia-display);
+    font-weight: 800;
+    font-size: clamp(0.85rem, 0.7rem + 0.35vw, 1rem);
+    line-height: 1.05;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .cs__anillo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    font-family: var(--familia-mono);
+    font-size: 7.2px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    fill: var(--paleta-cafe);
+    transform-origin: 50% 50%;
+    animation: cs-girar 28s linear infinite;
+    animation-play-state: paused;
+  }
+  .cs__icono {
+    position: relative;
+    width: 34%;
+    height: auto;
+    transition: transform var(--duracion-media) var(--curva-rebote);
+  }
+  .cs__sigla {
+    position: absolute;
+    bottom: 27%;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+  }
+  .cs__nombre {
+    font-weight: 700;
+    font-size: var(--texto-sm);
+    line-height: 1.2;
+    color: var(--paleta-cafe);
+    text-wrap: balance;
+    max-width: 14ch;
+  }
+
+  /* Interacción: al pasar, el anillo gira y el ícono salta. */
+  .cs__sello:hover .cs__anillo,
+  .cs__sello:focus-visible .cs__anillo { animation-play-state: running; }
+  .cs__sello:hover .cs__icono { transform: scale(1.12) rotate(-8deg); }
+  .cs__sello:hover .cs__cara { box-shadow: 6px 6px 0 var(--paleta-cafe); }
+
+  @keyframes cs-girar { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cs__giro, .cs__icono { transition: none; }
+    .cs__anillo { animation: none; }
+    .cs__sello:hover .cs__icono { transform: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-cs]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('aria-pressed') !== 'true'));
+    });
+  });
+</script>
