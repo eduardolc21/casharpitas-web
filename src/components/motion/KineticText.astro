@@ -69,7 +69,13 @@ const total = i;
     text-transform: none;
     letter-spacing: var(--tracking-acento, -0.01em);
     font-size: 1.04em;
-    color: var(--kt-acento, var(--tema-acento, var(--paleta-oro, #F1C697)));
+    color: var(--kt-acento, var(--tema-texto, var(--paleta-verde, #23644D)));
+  }
+  :global([data-tema="oscuro"]) .kt__acento,
+  :global([data-tema="verde"]) .kt__acento,
+  .kt[data-tema="oscuro"] .kt__acento,
+  .kt[data-tema="verde"] .kt__acento {
+    color: var(--kt-acento, var(--paleta-oro, #F1C697));
   }
   .kt__firma {
     margin-top: var(--espacio-lg, 2rem);

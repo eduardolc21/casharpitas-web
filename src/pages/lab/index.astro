@@ -2,28 +2,67 @@
 import LabLayout from './_LabLayout.astro';
 import { withBase } from '../../lib/url';
 
-const efectos = [
-  { slug: 'exploded-view', nombre: 'Exploded view', donde: 'Inicio · bloque Café', estado: 'Protagonista' },
-  { slug: 'image-accordion', nombre: 'Image accordion', donde: 'Escuela · 5 rutas', estado: 'Protagonista' },
-  { slug: 'liquid-transition', nombre: 'Liquid transition', donde: 'Café · 5 ediciones', estado: 'Protagonista' },
-  { slug: 'kinetic-typography', nombre: 'Kinetic typography', donde: 'Inicio · manifiesto', estado: 'Protagonista' },
+const protagonistas = [
+  { slug: 'exploded-view', nombre: 'Exploded view', donde: 'Inicio · bloque Café', componente: 'ExplodedView.astro' },
+  { slug: 'kinetic-typography', nombre: 'Kinetic typography', donde: 'Inicio · manifiesto', componente: 'KineticText.astro' },
+  { slug: 'image-accordion', nombre: 'Image accordion', donde: 'Escuela · 5 rutas', componente: 'ImageAccordion.astro' },
+  { slug: 'liquid-transition', nombre: 'Liquid transition', donde: 'Café · 5 ediciones', componente: 'LiquidEditions.astro' },
+  { slug: 'before-after', nombre: 'Before / after hero', donde: 'Laboratorio · hero', componente: 'BeforeAfter.astro' },
+  { slug: 'line-draw', nombre: 'Line draw', donde: 'Laboratorio · Nosotros', componente: 'LineDraw.astro' },
+  { slug: 'parallax-depth', nombre: 'Parallax depth', donde: 'Nosotros · Laboratorio', componente: 'ParallaxDepth.astro' },
+];
+
+const micro = [
+  { slug: 'course-flip', nombre: 'Course flip card', donde: 'Escuela · tarjeta de curso', componente: 'CourseFlipCard.astro' },
+  { slug: 'microinteracciones', nombre: 'Microinteracciones', donde: 'Todo el sitio', componente: 'LightSweep · PopIn · Overshoot · MaskReveal' },
 ];
 ---
-<LabLayout title="Lab de efectos" intro="Componentes aislados de A4 alineados a src/styles/tokens.css. Cada efecto respeta prefers-reduced-motion, funciona sin JS y tiene versión táctil. No se indexa.">
-  <ul class="lab-lista lab-wrap">
-    {efectos.map((e) => (
-      <li>
-        <a href={withBase(`/lab/${e.slug}/`)}>
-          <span class="mono">{e.donde} · {e.estado}</span>
-          <strong>{e.nombre}</strong>
-        </a>
-      </li>
-    ))}
-  </ul>
+<LabLayout
+  title="Lab de efectos"
+  intro="Componentes aislados de A4 alineados a src/styles/tokens.css. Cada efecto respeta prefers-reduced-motion, funciona sin JS y tiene versión táctil. No se indexa."
+>
+  <section class="lab-wrap lab-grupo">
+    <p class="mono">Protagonistas (7)</p>
+    <ul class="lab-lista">
+      {protagonistas.map((e) => (
+        <li>
+          <a href={withBase(`/lab/${e.slug}/`)}>
+            <span class="mono">{e.donde} · {e.componente}</span>
+            <strong>{e.nombre}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="lab-wrap lab-grupo">
+    <p class="mono">Tarjetas y microinteracciones reutilizables</p>
+    <ul class="lab-lista">
+      {micro.map((e) => (
+        <li>
+          <a href={withBase(`/lab/${e.slug}/`)}>
+            <span class="mono">{e.donde} · {e.componente}</span>
+            <strong>{e.nombre}</strong>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </LabLayout>
+
 <style>
-  .lab-lista { list-style: none; padding: var(--espacio-lg) 0 var(--espacio-2xl); margin-block: 0; display: grid; gap: var(--espacio-xs); }
-  .lab-lista a { display: grid; gap: var(--espacio-3xs); padding: var(--espacio-sm) 0; border-bottom: 1px solid var(--paleta-linea); color: inherit; text-decoration: none; }
+  .lab-grupo { padding-block: var(--espacio-lg) var(--espacio-md); }
+  .lab-grupo:last-of-type { padding-bottom: var(--espacio-2xl); }
+  .lab-grupo > .mono { color: var(--paleta-cafe-2); margin: 0 0 var(--espacio-xs); }
+  .lab-lista { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--espacio-2xs); }
+  .lab-lista a {
+    display: grid;
+    gap: var(--espacio-3xs);
+    padding: var(--espacio-sm) 0;
+    border-bottom: 1px solid var(--paleta-linea);
+    color: inherit;
+    text-decoration: none;
+  }
   .lab-lista strong {
     font-family: var(--familia-display);
     font-size: var(--texto-h3);
@@ -33,5 +72,6 @@ const efectos = [
     line-height: var(--interlinea-titulo);
     transition: color var(--duracion-instantanea);
   }
-  .lab-lista a:hover strong, .lab-lista a:focus-visible strong { color: var(--paleta-verde); }
+  .lab-lista a:hover strong,
+  .lab-lista a:focus-visible strong { color: var(--paleta-verde); }
 </style>
