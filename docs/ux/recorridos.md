@@ -130,6 +130,7 @@ Mensaje: "Hola, somos [organización] y queremos hablar de nuestro lote / de un 
 
 ### 3C. Tostador o importador desde Google
 Llega a `/es/laboratorio/` o `/en/lab/` → "Hablemos de tu lote" (1) → Enviar (2). **2 clics.**
+Si busca comprar café verde: Laboratorio `#cafe-verde` → "Consulte lotes disponibles" (WhatsApp, 1) → Enviar (2). **2 clics.** (DEMO: por consulta; sin volúmenes ni puntajes prometidos.)
 En EN el formulario es el mismo; el selector de idioma conserva el ancla.
 
 ### 3D. Institución que busca respaldo
@@ -177,7 +178,7 @@ Un solo formulario, dos lugares. El campo **"¿En qué te ayudamos?"** cambia lo
 | Tipo | Campos extra |
 |---|---|
 | Quiero inscribirme en un curso | Curso (lista de 10), nivel (si aplica) |
-| Soy organización / mi lote | Tipo de organización, servicio de interés (Análisis de lote · Perfilamiento de tueste · Asesoría en postcosecha · Capacitación de equipos · Visita), volumen aproximado |
+| Soy organización / mi lote | Tipo de organización, servicio de interés (Análisis de lote · Perfilamiento de tueste · Asesoría en postcosecha · Capacitación de equipos · Café verde · Visita), volumen aproximado |
 | Quiero comprar café | Edición(es), grano o molido (y método), cantidad, ciudad (en la etapa 2 esto pasa al carrito) |
 | Otra consulta | — |
 

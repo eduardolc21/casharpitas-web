@@ -68,18 +68,21 @@ Los slugs de edición no se traducen: "Mieles Negras" es nombre propio también 
 
 ### 2.3 Anclas de Laboratorio (sin página propia)
 
-Los datos demo (`docs/datos-demo.md` §3) definen **4 servicios con ficha** (qué incluye, muestra, plazo, precio). Los 6 servicios de la web actual (mapa de mensajes de A1) se agrupan dentro de ellos para no repetir:
+Criterio de A1 (mapa de mensajes v3): los **6 servicios** de la web actual son **"qué hacemos"** (bloque informativo, sin ancla propia) y las **4 fichas DEMO** son **"qué puedes pedir hoy"** (cada una con ancla, muestra, plazo y "Consultar"). Se suman café verde y visitas.
 
-| Servicio (ficha) | Agrupa (6 de la web actual) | Ancla ES | Ancla EN |
-|---|---|---|---|
-| Análisis de lote | Catación y perfilamiento · Evaluación de calidad por lote | `#analisis-de-lote` | `#lot-analysis` |
-| Perfilamiento de tueste | (perfilamiento) | `#perfilamiento-de-tueste` | `#roast-profiling` |
-| Asesoría en postcosecha | Mejora de postcosecha · Acompañamiento a productores | `#postcosecha` | `#post-harvest` |
-| Capacitación de equipos | Formación práctica en campo · Capacitación a jóvenes | `#capacitacion` | `#training` |
-| Visitas al laboratorio y a Casharpitas Farm | — | `#visitas` | `#visits` |
-| Formulario B2B | — | `#hablemos` | `#lets-talk` |
+| Bloque | Ancla ES | Ancla EN |
+|---|---|---|
+| Qué hacemos (6 servicios) | `#que-hacemos` | `#what-we-do` |
+| Ficha: Análisis de lote | `#analisis-de-lote` | `#lot-analysis` |
+| Ficha: Perfilamiento de tueste | `#perfilamiento-de-tueste` | `#roast-profiling` |
+| Ficha: Asesoría en postcosecha | `#postcosecha` | `#post-harvest` |
+| Ficha: Capacitación de equipos | `#capacitacion` | `#training` |
+| Envía tu muestra | `#muestras` | `#samples` |
+| Café verde por consulta (tostadores e importadores, DEMO) | `#cafe-verde` | `#green-coffee` |
+| Visitas al laboratorio y a Casharpitas Farm (DEMO) | `#visitas` | `#visits` |
+| Formulario B2B | `#hablemos` | `#lets-talk` |
 
-`TODO:` A1 confirma esta agrupación (4 fichas en vez de 6 tarjetas).
+Alcance (DEMO): asesorías y capacitaciones en todo el Perú con coordinación previa; muestras desde cualquier lugar del país.
 
 Por qué anclas y no fichas: el B2B no compra un servicio suelto; describe su caso y pide una propuesta. Una página con todo + un formulario al final es un clic menos y menos páginas que mantener en dos idiomas. Si en la etapa 2 un servicio necesita SEO propio, se le crea ficha sin romper las anclas.
 
