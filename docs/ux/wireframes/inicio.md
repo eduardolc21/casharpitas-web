@@ -74,7 +74,7 @@
 ## 2. Presentación: quiénes somos en 3 líneas
 - **Objetivo:** dar contexto a quien no conoce la marca, antes de pedirle nada más.
 - **Contenido:** maqueta del cliente (`layout-final-image2`): "Café especial de **San Martín**, desde la finca hasta la taza" (A1 decide si se repite o se reformula para no duplicar el H1) + "Casharpitas es tu aliado en calidad, formación y procesamiento de café especial… **Poco floro, más acción, más café.**" A la derecha (escritorio) o debajo (móvil): 3 hechos del cliente, tal cual:
-  - **150** productores de CAPISAM asesorados sin costo (`TODO:` permiso para nombrar a CAPISAM; si no, "150 productores asesorados sin costo")
+  - **150** productores de CAPISAM con asesoría técnica ad honorem (tal como en el PDF; sin logo y sin llamarla "aliado")
   - **8** jóvenes formados que hoy trabajan en el sector café
   - **Primera** clasificación a Taza de Excelencia desde nuestra zona
 - **Efecto:** Count-up (m) en 150 y 8: el número real ya está en el HTML y la animación parte de él (nunca "+0"). Sin "+" en ninguna cifra. **No** se usan los contadores de la maqueta (500+ / 25+ / 200+).
