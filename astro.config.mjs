@@ -16,6 +16,9 @@ import tailwindcss from '@tailwindcss/vite';
  */
 const SITE = 'https://eduardolc21.github.io';
 const BASE = '/casharpitas-web';
+const baseNormalized = BASE.replace(/\/$/, '');
+const rootPage = `${SITE}${baseNormalized}/`;
+const motionLabPrefix = `${SITE}${baseNormalized}/lab/`;
 
 export default defineConfig({
   site: SITE,
@@ -40,8 +43,8 @@ export default defineConfig({
         defaultLocale: 'es',
         locales: { es: 'es-PE', en: 'en' },
       },
-      // La raíz solo redirige: no va al sitemap.
-      filter: (page) => page !== `${SITE}${BASE}/`,
+      // La raíz solo redirige y /lab/ es el laboratorio interno de motion (A4); /en/lab/ sí va al sitemap.
+      filter: (page) => page !== rootPage && !page.startsWith(motionLabPrefix),
     }),
   ],
 
