@@ -3,15 +3,20 @@
  * los define A3 en src/styles/tokens.css; cuando exista, se importa aquí debajo de Tailwind.
  */
 @import 'tailwindcss';
-/* @import '../styles/tokens.css'; ← TODO: activar cuando A3 entregue los tokens */
+@import '../styles/tokens.css';
 
 @layer base {
   html {
+    background: var(--paleta-crema);
+    color: var(--paleta-cafe);
+    font-family: var(--familia-texto);
+    font-size: 100%;
+    line-height: var(--interlinea-texto);
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
   :focus-visible {
-    outline: 3px solid currentColor;
+    outline: 3px solid var(--paleta-foco);
     outline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
