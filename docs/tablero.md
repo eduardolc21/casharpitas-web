@@ -7,7 +7,7 @@
 | Inventario `docs/inventario-activos.md` | A0 | Hecho | — |
 | Referencias del cliente `docs/referencias-cliente.md` | A0 | Hecho (28 capturas en `assets/referencias/`, 4 enlaces) | — |
 | Tabla de productos del brief (5 ediciones) | A0 | Hecho (confirmado por Eduardo) | — |
-| Mapa de mensajes | A1 `estratega` | Entregado (rama agente/a1-mensajes) | — |
+| Mapa de mensajes | A1 `estratega` | Entregado v2 con respuestas de Eduardo (rama agente/a1-mensajes, d82d22a) | — |
 | Palabras clave ES/EN | A1 `estratega` | Entregado (fase 1 de A1 completa; A1 en pausa hasta la fase 2) | — |
 | Benchmark + mapa del sitio + recorridos + wireframes | A2 `arquitecto` | En curso (mapa de mensajes ya disponible) | — |
 | Moodboard + 2 direcciones visuales | A3 `arte` | En curso (fase 1) | — |
@@ -25,7 +25,7 @@ Resuelto el 6 dic: contactos (valen para todo), cursos (ambas listas), Robusta, 
 - TODO: logo Perro Bravo en vector
 - TODO: instalar ffmpeg para los videos (fase 3)
 - TODO: testimonios reales con permiso (si no hay, esa sección no se muestra)
-- TODO (de A1): tarifas y protocolo de muestras B2B; quién tuesta Perro Bravo; ¿B2B de "usted" o tuteo?
+- TODO (de A1): tarifas, alcance, protocolo de muestras, volumen y visitas B2B; envíos (costo, tiempo, molienda, fecha de tueste); quién tuesta Perro Bravo; ¿B2B de "usted" o tuteo?; entidad de Q Grader en la web (CQI)
 
 ## Cierre de fases
 **Fase 0 (2026-12-06):** cerrada: activos copiados y verificados, inventario, referencias, brief y decisiones al día.
