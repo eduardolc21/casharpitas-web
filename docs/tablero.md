@@ -20,11 +20,11 @@
 | Revisión de textos ES contra wireframes (`docs/ux/revision-textos.md`) | A2 `arquitecto` | Entregado y fusionado en main; A2 en pausa | — |
 | Textos ES en `src/content/` + `src/i18n/` + ajustes A2 (`tagline`, `formUsted`, `coverAlt` TODO) | A1 `estratega` | Entregado y fusionado en main | — |
 | Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | Fusionado en main | — |
-| **Fase 3 (entrega 1):** activos optimizados, esquema `tagline`, sitemap sin `/lab/`, componentes comunes e **Inicio** (ES/EN) | A5 `frontend-agy` | Entregado en `agente/a5-paginas` (`docs/entregas/2026-12-06-a5-inicio.md`, 0 errores check/build); espera revisión QA A6 | Revisión QA A6 |
-| **Fase 3 (entrega 2):** resto de páginas ES/EN (Escuela + 10 fichas, Laboratorio, Café + 5 fichas, Nosotros, Contacto, Gracias, Privacidad, 404) + integración motion A4 + `generateId` + JSON-LD A1 | A5 `frontend-agy` | Pendiente de QA de Inicio y fusión de A4 | Revisión QA A6 de Inicio y `/lab/` |
-| **Fase 3:** alinear `/lab/` con `tokens.css`, probar en navegador (60 fps), flip y microinteracciones | A4 `motion-agy` | Entregado en `agente/a4-lab` (`docs/entregas/2026-12-06-a4-fase3-motion.md`, 36 escenarios en Chrome OK); espera revisión QA A6 antes de fusionar | Revisión QA A6 |
-| **Fase 3:** completar §3 de `revision-textos.md` (`fotoAlt`/`a11y`) + inglés (`/en/`) + SEO / JSON-LD / `plan-google.md` | A1 `estratega-agy` | Entregado y fusionado en main (`docs/entregas/2026-12-06-a1-en-seo.md`); A1 en pausa (pendiente ajuste fino de `alt` si A5 cambia fotos) | — |
-| **Fase 3:** revisión QA por entrega (Inicio + `/lab/` + páginas ES/EN) | A6 `qa-agy` | Por arrancar | Primera entrega de Inicio (A5) y `/lab/` alineado (A4) |
+| **Fase 3 (entrega 1):** activos optimizados, esquema `tagline`, sitemap sin `/lab/`, componentes comunes e **Inicio** (ES/EN) | A5 `frontend-agy` | Aprobado por QA Ronda 1 (0 críticos) y fusionado en main; 5 medios + `generateId` pasan a Entrega 2 | — |
+| **Fase 3 (entrega 2):** resto de páginas ES/EN (Escuela + 10 fichas, Laboratorio, Café + 5 fichas, Nosotros, Contacto, Gracias, Privacidad, 404) + integración motion A4 + `generateId` + JSON-LD A1 + fixes QA #3–#7 | A5 `frontend-agy` | En espera del fix de A4 para rebase único con todos los efectos | Fix crítico #1 de A4 (`MaskReveal`) + re-verificación QA |
+| **Fase 3:** alinear `/lab/` con `tokens.css`, probar en navegador (60 fps), flip y microinteracciones | A4 `motion-agy` | En corrección de QA Ronda 1 (crítico #1 `MaskReveal`, medios #8/#9, bajo #12) | Re-verificación QA A6 antes de fusionar |
+| **Fase 3:** completar §3 de `revision-textos.md` (`fotoAlt`/`a11y`) + inglés (`/en/`) + SEO / JSON-LD / `plan-google.md` | A1 `estratega-agy` | Aprobado por QA Ronda 1 (0 hallazgos) y fusionado en main; A1 en pausa | — |
+| **Fase 3:** revisión QA Ronda 1 (`docs/qa/informe-2026-12-06-fase3-ronda1.md`) | A6 `qa-agy` | Ronda 1 entregada y fusionada en main (Críticos: 1 en A4 · Altos: 1 · Medios: 7 · Bajos: 3); espera fix de A4 para re-verificar | Fix de A4 |
 
 ## Datos que faltan del cliente
 - TODO: validar con los instructores el temario «Qué aprendes» de los 10 cursos (redactado desde los programas públicos SCA/CQI)
