@@ -1,0 +1,27 @@
+/*
+ * Estilos globales mínimos (A5). Los tokens de marca (tipografía, color, espaciado)
+ * los define A3 en src/styles/tokens.css; cuando exista, se importa aquí debajo de Tailwind.
+ */
+@import 'tailwindcss';
+/* @import '../styles/tokens.css'; ← TODO: activar cuando A3 entregue los tokens */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

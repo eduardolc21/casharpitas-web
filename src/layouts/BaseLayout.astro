@@ -1,0 +1,88 @@
+---
+/**
+ * Layout base de todas las páginas.
+ * - <html lang> correcto, título, descripción, canonical, Open Graph.
+ * - <link rel="alternate" hreflang> para es, en y x-default.
+ * - Enlace "saltar al contenido", cabecera con selector de idioma y <main id="contenido">.
+ * - El H1 lo pone CADA PÁGINA (uno solo); el layout no usa ningún H1.
+ */
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import LanguageSwitcher from '../components/ui/LanguageSwitcher.astro';
+import { DEFAULT_LOCALE, HTML_LANG, LOCALES, OG_LOCALE, SITE_NAME, type Locale } from '../config';
+import { pathWithoutLocale, withBase } from '../lib/url';
+import './global.css';
+
+interface Props {
+  lang: Locale;
+  /** Título de la página (sin el nombre del sitio). */
+  title: string;
+  description: string;
+  /**
+   * Ruta equivalente (sin idioma) en cada locale, si los slugs se traducen.
+   * Ej.: { es: 'escuela/', en: 'school/' }. Por defecto, la misma ruta en ambos.
+   */
+  alternates?: Partial<Record<Locale, string>>;
+  noindex?: boolean;
+}
+
+const { lang, title, description, alternates = {}, noindex = false } = Astro.props;
+
+const currentPath = pathWithoutLocale(Astro.url.pathname);
+const pathFor = (l: Locale) => alternates[l] ?? currentPath;
+const hrefs = Object.fromEntries(
+  LOCALES.map((l) => [l, getAbsoluteLocaleUrl(l, pathFor(l))]),
+) as Record<Locale, string>;
+
+const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
+const skipLabel = lang === 'es' ? 'Saltar al contenido' : 'Skip to content';
+---
+
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={hrefs[lang]} />
+    {LOCALES.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={hrefs[l]} />)}
+    <link rel="alternate" hreflang="x-default" href={hrefs[DEFAULT_LOCALE]} />
+    <link rel="sitemap" href={withBase('sitemap-index.xml')} />
+    <!-- TODO: favicon real cuando A3 exporte el logo a SVG. data:, evita el 404 de /favicon.ico. -->
+    <link rel="icon" href="data:," />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={hrefs[lang]} />
+    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    {LOCALES.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
+    <!-- TODO: og:image cuando haya imagen optimizada aprobada. -->
+    <meta name="twitter:card" content="summary" />
+    <slot name="head" />
+  </head>
+  <body class="min-h-dvh flex flex-col bg-white text-neutral-900 antialiased">
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-neutral-900 focus:px-4 focus:py-2 focus:text-white"
+      >{skipLabel}</a
+    >
+
+    <header class="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
+      <span class="font-semibold tracking-wide uppercase">{SITE_NAME}</span>
+      <LanguageSwitcher lang={lang} hrefs={hrefs} />
+    </header>
+
+    <main id="contenido" tabindex="-1" class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="px-5 py-6 text-sm text-neutral-600 sm:px-8">
+      <slot name="footer">
+        <p>© {new Date().getFullYear()} {SITE_NAME} · Moyobamba, San Martín, Perú</p>
+      </slot>
+    </footer>
+  </body>
+</html>
