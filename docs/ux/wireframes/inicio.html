@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe — Inicio · Casharpitas (baja fidelidad)</title>
+<style>
+/* Wireframe en escala de grises. Sin tipografía ni color final (A3). Solo estructura. */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:16px/1.45 system-ui,sans-serif;color:#222;background:#fff}
+a{color:inherit}
+.note{font:12px/1.3 ui-monospace,monospace;color:#666;background:#f4f4f4;border:1px dashed #aaa;padding:4px 8px;display:inline-block;margin-top:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+header{position:sticky;top:0;z-index:5;height:56px;background:#fff;border-bottom:1px solid #ccc}
+header .wrap{display:flex;align-items:center;gap:20px;height:100%}
+.logo{width:120px;height:32px;background:#bbb;display:grid;place-items:center;font-size:12px}
+nav.main{display:none;gap:20px;font-size:15px}
+.lang{margin-left:auto;font-size:14px}
+.lang b{text-decoration:underline}
+.btn{display:inline-block;border:2px solid #222;padding:10px 16px;font-weight:600;text-decoration:none;background:#fff}
+.btn.dark{background:#222;color:#fff}
+.menu{border:1px solid #222;padding:6px 10px;font-size:14px}
+.wa{display:none}
+/* HERO */
+.hero{position:relative;background:repeating-linear-gradient(45deg,#d6d6d6 0 12px,#cfcfcf 12px 24px);min-height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:flex-end;padding:24px 0 16px}
+.hero .ph{position:absolute;top:10px;right:12px;font-size:11px;color:#555;background:#eee;padding:2px 6px}
+.hero h1{font-size:clamp(28px,6vw,64px);line-height:1.05;max-width:14ch;font-weight:800}
+.hero .sub{margin-top:10px;max-width:52ch;font-size:clamp(15px,1.6vw,19px)}
+.doors{display:grid;gap:8px;margin-top:18px}
+.door{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;border:2px solid #222;padding:10px 14px;min-height:64px;text-decoration:none}
+.door strong{display:block;font-size:17px;text-transform:uppercase;letter-spacing:.02em}
+.door span{font-size:13px;color:#444}
+.door .cta{display:none;font-weight:600;margin-top:10px}
+.dots{margin-top:12px;font-size:13px;display:flex;gap:10px;align-items:center}
+.pause{border:1px solid #222;background:#fff;padding:2px 8px;font-size:12px}
+@media (max-height:700px) and (max-width:767px){.hero .sub{display:none}}
+/* SECCIONES */
+section.s{padding:56px 0;border-top:1px solid #ddd}
+section.s h2{font-size:clamp(22px,3vw,36px);margin-bottom:8px}
+.grid{display:grid;gap:16px;margin-top:16px}
+.box{background:#e6e6e6;border:1px solid #bbb;padding:16px;min-height:80px}
+.img{background:repeating-linear-gradient(45deg,#ddd 0 10px,#d2d2d2 10px 20px);min-height:180px;display:grid;place-items:center;font-size:12px;color:#555}
+.fact b{font-size:40px;display:block}
+.manif{background:#333;color:#eee}
+.manif p{font-size:clamp(26px,4.5vw,52px);font-weight:800;line-height:1.1;max-width:22ch;margin-bottom:14px}
+.manif .dim{color:#888}
+.scroller{display:grid;grid-auto-flow:column;grid-auto-columns:78%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.scroller>*{scroll-snap-align:start}
+.bag{background:#e6e6e6;border:1px solid #bbb;padding:12px}
+.bag .img{min-height:140px}
+.steps{counter-reset:s;display:grid;gap:10px}
+.steps li{list-style:none;counter-increment:s;padding:10px;border:1px solid #bbb;background:#f2f2f2}
+.steps li::before{content:counter(s)". ";font-weight:800}
+.band{background:#555;color:#fff;text-align:center}
+.band .btn{margin:6px}
+footer{background:#222;color:#ccc;padding:40px 0;font-size:14px}
+footer .grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.hidden-sec{opacity:.5;border:2px dashed #999}
+@media (min-width:768px){
+  .doors{grid-template-columns:repeat(3,1fr);gap:16px}
+  .door{flex-direction:column;align-items:flex-start;min-height:150px;padding:18px}
+  .door .cta{display:block}
+  .door .arrow{display:none}
+  .scroller{grid-auto-columns:30%}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:repeat(4,1fr)}
+}
+@media (min-width:1024px){
+  header{height:72px}
+  nav.main{display:flex}
+  .menu{display:none}
+  .wa{display:inline-block}
+  .hero{min-height:calc(100svh - 72px)}
+  .scroller{grid-auto-columns:19%}
+}
+</style>
+</head>
+<body>
+<a href="#contenido" class="note" style="position:absolute;left:-999px">Saltar al contenido</a>
+<header>
+  <div class="wrap">
+    <div class="logo">LOGO</div>
+    <nav class="main" aria-label="Principal">
+      <a href="escuela.md">Escuela</a><a href="laboratorio.md">Laboratorio</a><a href="cafe.md">Café · Perro Bravo</a><a href="nosotros.md">Nosotros</a><a href="contacto.md">Contacto</a>
+    </nav>
+    <div class="lang"><b>ES</b> | EN</div>
+    <a class="btn wa">WhatsApp</a>
+    <button class="menu" type="button">☰ Menú</button>
+  </div>
+</header>
+
+<main id="contenido">
+<!-- 1. HERO + 3 PUERTAS: deben verse sin scroll en 360×640 y en 1440×900 -->
+<section class="hero" aria-label="Inicio">
+  <span class="ph">FOTO 1/3 · IMG 17 (fundido lento, pausa visible)</span>
+  <div class="wrap">
+    <h1>Café de San Martín, de la finca a la taza.</h1>
+    <p class="sub">Hijos de productores, formados con estándares internacionales, para transformar la caficultura de nuestra región.</p>
+    <div class="doors">
+      <a class="door" href="escuela.md"><div><strong>Quiero aprender</strong><span>Fórmate en café con certificación oficial, sin ir a Lima.</span><span class="cta">Ver cursos →</span></div><span class="arrow">→</span></a>
+      <a class="door" href="laboratorio.md"><div><strong>Soy organización</strong><span>Catamos tu lote y te decimos qué cambiar en la finca.</span><span class="cta">Hablemos de tu lote →</span></div><span class="arrow">→</span></a>
+      <a class="door" href="cafe.md"><div><strong>Quiero café</strong><span>Cinco ediciones. Un origen: San Martín.</span><span class="cta">Ver ediciones →</span></div><span class="arrow">→</span></a>
+    </div>
+    <div class="dots">● ○ ○ <button class="pause" type="button">❚❚ Pausa</button></div>
+  </div>
+</section>
+
+<!-- 2. PRESENTACIÓN -->
+<section class="s"><div class="wrap grid g2">
+  <div><h2>Café especial de San Martín, desde la finca hasta la taza</h2>
+  <p>Casharpitas es tu aliado en calidad, formación y procesamiento de café especial… <b>Poco floro, más acción, más café.</b></p>
+  <a href="nosotros.md">Conoce nuestra historia →</a>
+  <p class="note">Count-up (m): el número final ya está en el HTML. Sin "+".</p></div>
+  <div class="grid">
+    <div class="fact box"><b>150</b>productores de CAPISAM con asesoría técnica ad honorem</div>
+    <div class="fact box"><b>8</b>jóvenes formados que hoy trabajan en el sector café</div>
+    <div class="fact box"><b>1.ª</b>clasificación a Taza de Excelencia desde nuestra zona</div>
+  </div>
+</div></section>
+
+<!-- 3. MANIFIESTO — Kinetic typography (P) -->
+<section class="s manif"><div class="wrap">
+  <p>Crecimos oyendo “si no estudias, terminarás cultivando café”.</p>
+  <p class="dim">Estudiamos café y volvimos a la finca.</p>
+  <p class="dim">El café nunca fue el problema. La mirada que teníamos sobre él, sí.</p>
+  <span class="note">PROTAGONISTA 1 · Kinetic typography: palabras se iluminan con el scroll. Sin JS: todo visible.</span>
+</div></section>
+
+<!-- 4. ESCUELA -->
+<section class="s"><div class="wrap">
+  <h2>Certifícate en café sin salir de San Martín.</h2>
+  <p>Primeras certificaciones oficiales SCA en Moyobamba.</p>
+  <div class="scroller" style="margin-top:16px">
+    <div class="bag"><div class="img">foto</div><b>Empieza aquí</b><br><small>Introduction to Coffee</small></div>
+    <div class="bag"><div class="img">foto</div><b>Barra</b><br><small>Barista Skills · Brewing</small></div>
+    <div class="bag"><div class="img">foto</div><b>Cata</b><br><small>Cupping · Sensory · CVA · Q Arabica Grader</small></div>
+    <div class="bag"><div class="img">foto</div><b>Tueste y café verde</b><br><small>Roasting · Green Coffee</small></div>
+    <div class="bag"><div class="img">foto</div><b>A tu medida</b><br><small>Cursos personalizados</small></div>
+  </div>
+  <p style="margin-top:16px"><a class="btn dark" href="escuela.md">Ver los 10 cursos</a> <a class="btn">Inscríbete por WhatsApp</a></p>
+</div></section>
+
+<!-- 5. LABORATORIO -->
+<section class="s"><div class="wrap grid g2">
+  <div><h2>Del lote a la taza, y de vuelta a la finca.</h2>
+  <ol class="steps" style="margin-top:12px"><li>Observamos en campo</li><li>Medimos en taza</li><li>Ajustamos procesos</li><li>Transferimos aprendizaje</li></ol>
+  <p style="margin-top:12px"><b>Menos pérdidas. Más criterio. Más valor.</b></p>
+  <p style="margin-top:12px"><a class="btn dark">Hablemos de tu lote</a> <a href="laboratorio.md">Ver servicios →</a></p></div>
+  <div class="img">foto IMG 09 · parallax (m)</div>
+</div></section>
+
+<!-- 6. CAFÉ — Exploded view (P) -->
+<section class="s"><div class="wrap">
+  <h2>Cinco ediciones. Un origen: San Martín.</h2>
+  <div class="img" style="min-height:260px;margin:12px 0">PROTAGONISTA 2 · Exploded view: bolsa → etiqueta → grano tostado → grano oro → cereza. Móvil: 3 imágenes con fundido. Sin JS: diagrama estático.</div>
+  <div class="scroller">
+    <div class="bag"><div class="img">bolsa</div><b>Old Times</b><br><small>chocolate · panela · toffee</small><br><b>S/ 25.00</b> · 250 g</div>
+    <div class="bag"><div class="img">bolsa</div><b>Floral</b><br><small>jazmín · hierba luisa · miel</small><br><b>S/ 50.00</b> · 250 g</div>
+    <div class="bag"><div class="img">bolsa</div><b>Funky</b><br><small>aguaymanto · mandarina · piña</small><br><b>S/ 40.00</b> · 250 g</div>
+    <div class="bag"><div class="img">bolsa</div><b>Mieles Negras</b><br><small>taperibá · algarrobina · dátiles</small><br><b>S/ 40.00</b> · 250 g</div>
+    <div class="bag"><div class="img">bolsa</div><b>Robusta</b><br><small>chocolate negro · malta · madera</small><br><b>S/ 35.00</b> · 250 g</div>
+  </div>
+  <p style="margin-top:16px"><a class="btn dark" href="cafe.md">Ver las 5 ediciones</a> <a class="btn">Pedir por WhatsApp</a></p>
+</div></section>
+
+<!-- 7. NOSOTROS -->
+<section class="s"><div class="wrap grid g2">
+  <div class="img">foto de grupo</div>
+  <div><h2>Somos hijos de productores.</h2>
+  <p>“Casharpitas” es como se le dice al café de descarte. Lo elegimos a propósito: <b>ningún café merece llamarse malo.</b></p>
+  <p style="margin-top:12px"><a href="nosotros.md">Conoce al equipo →</a></p></div>
+</div></section>
+
+<!-- 8. TESTIMONIOS — no se publica sin testimonios reales -->
+<section class="s hidden-sec"><div class="wrap"><h2>Testimonios</h2><p class="note">NO SE PUBLICA hasta tener testimonios reales con permiso (TODO). Render condicional.</p></div></section>
+
+<!-- 9. BANDA CTA B2B -->
+<section class="s band"><div class="wrap">
+  <h2>¿Tienes un lote? Catamos tu café y te decimos qué cambiar en la finca.</h2>
+  <a class="btn dark" style="border-color:#fff">Hablemos de tu lote</a> <a class="btn" style="color:#222">Dejar mis datos</a>
+</div></section>
+</main>
+
+<footer><div class="wrap grid">
+  <div><div class="logo">LOGO claro</div><p>Escuela y laboratorio de café de San Martín.<br>Poco floro, más acción, más café.</p></div>
+  <div><b>Escuela</b><br>Cursos SCA<br>Q Arabica Grader (CQI)<br>Cursos a medida</div>
+  <div><b>Laboratorio</b><br>Análisis de lote<br>Envía tu muestra<br>Hablemos de tu lote</div>
+  <div><b>Café</b><br>Old Times · Floral · Funky<br>Mieles Negras · Robusta</div>
+  <div><b>Contacto</b><br>WhatsApp 986 429 960<br>infoperrobravo@gmail.com<br>@perrobravofarm<br>Moyobamba (TODO: confirmar dirección)</div>
+  <div><b>Idioma</b><br>ES | EN<br><br>© año · TODO razón social</div>
+</div></footer>
+</body>
+</html>
