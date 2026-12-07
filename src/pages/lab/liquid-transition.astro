@@ -1,0 +1,39 @@
+---
+import LabLayout from './_LabLayout.astro';
+import LiquidEditions from '../../components/motion/LiquidEditions.astro';
+import { ediciones } from './_datos-cafe';
+---
+<LabLayout title="Liquid transition" intro="Café: al cambiar de edición, su color --tema-acento se vierte sobre la ficha y da paso a --tema-fondo. La banda superior escucha edicion:cambio.">
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Clic en las pestañas, flechas ←/→ con el foco en ellas, o desliza la bolsa a los lados (táctil o ratón).</li>
+      <li>Enlaces directos: <a href="#floral">#floral</a> · <a href="#robusta">#robusta</a>.</li>
+      <li>Reduced-motion: fundido de color suave sin vertido. Sin JS: las 5 fichas apiladas con su <code>data-tema</code>.</li>
+      <li>«Agregar al carrito» reserva su ancho oculto (etapa 2).</li>
+    </ul>
+  </div>
+  <div class="lab-banda" data-banda data-tema="old-times">
+    <div class="lab-wrap mono">Perro Bravo · banda de etiqueta (toma <code>data-tema</code> de la edición activa)</div>
+  </div>
+  <section class="lab-wrap lab-seccion">
+    <LiquidEditions ediciones={ediciones} />
+  </section>
+</LabLayout>
+<style>
+  .lab-banda {
+    background: var(--tema-acento);
+    color: var(--tema-sobre-acento);
+    padding-block: var(--espacio-xs);
+    transition:
+      background-color var(--duracion-lenta) var(--curva-salida),
+      color var(--duracion-lenta) var(--curva-salida);
+  }
+</style>
+<script>
+  const banda = document.querySelector<HTMLElement>('[data-banda]')!;
+  document.addEventListener('edicion:cambio', (e) => {
+    const { id } = (e as CustomEvent<{ id: string; tema: string }>).detail;
+    banda.dataset.tema = id;
+  });
+</script>

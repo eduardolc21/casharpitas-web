@@ -1,0 +1,74 @@
+---
+import LabLayout from './_LabLayout.astro';
+import LineDraw from '../../components/motion/LineDraw.astro';
+
+const metodo = [
+  {
+    etiqueta: 'Paso 01',
+    titulo: 'Observamos en campo',
+    descripcion: 'Revisamos cosecha, fermentación y secado directamente en la finca o almacén.',
+  },
+  {
+    etiqueta: 'Paso 02',
+    titulo: 'Medimos en taza',
+    descripcion: 'Análisis físico y catación bajo protocolo SCA para saber qué frena el lote.',
+  },
+  {
+    etiqueta: 'Paso 03',
+    titulo: 'Ajustamos procesos',
+    descripcion: 'Definimos cambios concretos en postcosecha y curvas de tueste de prueba.',
+  },
+  {
+    etiqueta: 'Paso 04',
+    titulo: 'Transferimos aprendizaje',
+    descripcion: 'El productor y su equipo se quedan con el criterio para sostener la calidad.',
+  },
+];
+
+const hitos = [
+  { etiqueta: 'Formación', titulo: 'Primeras certificaciones oficiales SCA en Moyobamba' },
+  { etiqueta: 'Comunidad', titulo: 'Primer concurso de catadores de San Martín' },
+  { etiqueta: 'Calidad', titulo: 'Primera clasificación a Taza de Excelencia desde la zona' },
+  { etiqueta: 'Acompañamiento', titulo: '150 productores de CAPISAM asesorados ad honorem' },
+  { etiqueta: 'Relevo', titulo: '8 jóvenes formados que hoy trabajan en el sector café' },
+];
+---
+<LabLayout
+  title="Line draw"
+  intro="Trazo SVG que se dibuja con el scroll: método en 4 pasos (Laboratorio) y línea de hitos con mapa de San Martín (Nosotros)."
+>
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Baja despacio: la línea se dibuja con el scroll y enciende cada nodo al llegar, sin fijar ni bloquear la pantalla.</li>
+      <li>En 360 px la variante horizontal pasa automáticamente a columna vertical con línea a la izquierda.</li>
+      <li>Reduced-motion o sin JS: la línea aparece completamente dibujada y todos los hitos visibles.</li>
+    </ul>
+  </div>
+
+  <div class="lab-relleno"><p class="mono">↓ scroll para dibujar</p></div>
+
+  <section class="lab-wrap lab-seccion">
+    <p class="mono" style="margin:0 0 var(--espacio-xs)">Laboratorio · variante="pasos"</p>
+    <LineDraw
+      variante="pasos"
+      tema="oscuro"
+      pasos={metodo}
+      cierre="Menos pérdidas. Más criterio. Más valor."
+      ariaLabel="Método de trabajo del laboratorio en 4 pasos"
+    />
+  </section>
+
+  <section class="lab-wrap lab-seccion">
+    <p class="mono" style="margin:0 0 var(--espacio-xs)">Nosotros · variante="mapa"</p>
+    <LineDraw
+      variante="mapa"
+      tema="papel"
+      pasos={hitos}
+      etiquetaMapa="Moyobamba · San Martín · Perú"
+      ariaLabel="Hitos de Casharpitas en San Martín"
+    />
+  </section>
+
+  <div class="lab-relleno"><p class="mono">fin</p></div>
+</LabLayout>

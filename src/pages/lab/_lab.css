@@ -1,0 +1,101 @@
+/*
+ * Estilos del laboratorio de efectos (/lab/) — A4.
+ * Carga los tokens reales de A3 (src/styles/tokens.css) sobre Tailwind v4,
+ * sin modificar src/layouts/global.css ni src/styles/tokens.css.
+ */
+@import 'tailwindcss';
+@import '../../styles/tokens.css';
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    margin: 0;
+    background: var(--paleta-crema);
+    color: var(--paleta-cafe);
+    font-family: var(--familia-texto);
+    font-size: var(--texto-base);
+    line-height: var(--interlinea-texto);
+  }
+  img { max-width: 100%; display: block; }
+  :focus-visible {
+    outline: 3px solid var(--paleta-foco);
+    outline-offset: 3px;
+  }
+}
+
+/* Clases utilitarias solo para las páginas de prueba en /lab/ */
+.mono {
+  font-family: var(--familia-mono);
+  font-size: var(--texto-mono);
+  font-stretch: var(--ancho-mono);
+  letter-spacing: var(--tracking-mono);
+  line-height: var(--interlinea-mono);
+  text-transform: uppercase;
+}
+.acento {
+  font-family: var(--familia-acento);
+  font-style: italic;
+  font-weight: 400;
+  text-transform: none;
+}
+.lab-wrap {
+  width: min(100% - 2 * var(--margen-lateral), var(--ancho-max));
+  margin-inline: auto;
+}
+.lab-cabecera {
+  padding-block: var(--espacio-lg) var(--espacio-md);
+  border-bottom: 1px solid var(--paleta-linea);
+}
+.lab-cabecera h1 {
+  font-family: var(--familia-display);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-display);
+  font-stretch: var(--ancho-condensado);
+  text-transform: uppercase;
+  line-height: var(--interlinea-display);
+  letter-spacing: var(--tracking-display);
+  margin: var(--espacio-2xs) 0 var(--espacio-sm);
+}
+.lab-cabecera p {
+  max-width: var(--medida-texto);
+  margin: 0 0 var(--espacio-xs);
+}
+.lab-cabecera a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lab-notas {
+  background: var(--paleta-crema-2);
+  border-radius: var(--radio-md);
+  padding: var(--espacio-sm) var(--espacio-md);
+  margin-block: var(--espacio-md);
+}
+.lab-notas ul {
+  margin: var(--espacio-2xs) 0 0;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+.lab-relleno {
+  min-height: 70vh;
+  display: grid;
+  place-items: center;
+  color: var(--paleta-cafe-2);
+}
+.lab-seccion {
+  padding-block: var(--espacio-xl);
+}
+.lab-h2 {
+  font-family: var(--familia-display);
+  font-size: var(--texto-h2);
+  font-weight: var(--peso-display);
+  font-stretch: var(--ancho-condensado);
+  text-transform: uppercase;
+  line-height: var(--interlinea-display);
+  letter-spacing: var(--tracking-display);
+  margin: 0 0 var(--espacio-md);
+}

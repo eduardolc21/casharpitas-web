@@ -1,0 +1,39 @@
+---
+/**
+ * Layout del laboratorio de efectos (A4). Solo para /lab/: noindex,
+ * tokens reales (src/styles/tokens.css) y fuentes locales en public/fonts/.
+ * Props:
+ *   title  string  Título de la página de prueba
+ *   intro  string  Descripción breve bajo el título (opcional)
+ */
+import './_lab.css';
+import { withBase } from '../../lib/url';
+
+interface Props {
+  title: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · Lab de efectos · Casharpitas</title>
+    <link rel="icon" href="data:," />
+    <link rel="preload" href={withBase('/fonts/archivo-latin.woff2')} as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <header class="lab-cabecera">
+      <div class="lab-wrap">
+        <p class="mono"><a href={withBase('/lab/')}>← Lab de efectos</a> · A4 · tokens reales</p>
+        <h1>{title}</h1>
+        {intro && <p>{intro}</p>}
+        <slot name="notas" />
+      </div>
+    </header>
+    <main><slot /></main>
+  </body>
+</html>

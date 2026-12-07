@@ -1,0 +1,145 @@
+---
+import LabLayout from './_LabLayout.astro';
+import LightSweep from '../../components/motion/LightSweep.astro';
+import PopIn from '../../components/motion/PopIn.astro';
+import Overshoot from '../../components/motion/Overshoot.astro';
+import MaskReveal from '../../components/motion/MaskReveal.astro';
+import etOldTimes from '../../components/motion/img/etiqueta-old-times.webp';
+import etFloral from '../../components/motion/img/etiqueta-floral.webp';
+import etFunky from '../../components/motion/img/etiqueta-funky.webp';
+import fincaEquipo from '../../components/motion/img/finca-equipo.webp';
+import cereza from '../../components/motion/img/cereza.webp';
+---
+<LabLayout
+  title="Microinteracciones"
+  intro="Piezas reutilizables de A4: LightSweep (brillo en etiquetas), PopIn (chips de notas), Overshoot (rebote en CTA) y MaskReveal (revelado circular y cortina)."
+>
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li><strong>LightSweep:</strong> pasa el cursor o enfoca las etiquetas Perro Bravo.</li>
+      <li><strong>PopIn:</strong> haz scroll para ver entrar escalonados los chips de notas (<code>--escalonado: 60ms</code>).</li>
+      <li><strong>Overshoot:</strong> pasa el cursor o haz clic en los 4 estilos oficiales de botón (≥ 44 px).</li>
+      <li><strong>MaskReveal:</strong> baja hasta las fotos para ver el revelado circular (como taza vista desde arriba) y de cortina.</li>
+      <li>Reduced-motion: todo aparece estático y legible desde el inicio.</li>
+    </ul>
+  </div>
+
+  <section class="lab-wrap lab-seccion mi-bloque">
+    <p class="mono">01 · LightSweep (brillo diagonal en etiqueta)</p>
+    <div class="mi-etiquetas">
+      <LightSweep intensidad="media" alEntrar={true} class="mi-etiqueta">
+        <a href="#light-sweep" aria-label="Etiqueta Perro Bravo Old Times">
+          <img src={etOldTimes.src} width={etOldTimes.width} height={etOldTimes.height} alt="Etiqueta Perro Bravo Old Times" loading="lazy" />
+        </a>
+      </LightSweep>
+      <LightSweep intensidad="sutil" class="mi-etiqueta">
+        <a href="#light-sweep" aria-label="Etiqueta Perro Bravo Floral">
+          <img src={etFloral.src} width={etFloral.width} height={etFloral.height} alt="Etiqueta Perro Bravo Floral" loading="lazy" />
+        </a>
+      </LightSweep>
+      <LightSweep intensidad="media" class="mi-etiqueta">
+        <a href="#light-sweep" aria-label="Etiqueta Perro Bravo Funky">
+          <img src={etFunky.src} width={etFunky.width} height={etFunky.height} alt="Etiqueta Perro Bravo Funky" loading="lazy" />
+        </a>
+      </LightSweep>
+    </div>
+  </section>
+
+  <section class="lab-wrap lab-seccion mi-bloque">
+    <p class="mono">02 · PopIn (chips de notas de taza)</p>
+    <div class="mi-notas-grid">
+      <div class="mi-tarjeta" data-tema="old-times">
+        <p class="mono">Old Times</p>
+        <PopIn tema="old-times" items={['chocolate', 'panela', 'toffee']} />
+      </div>
+      <div class="mi-tarjeta" data-tema="floral">
+        <p class="mono">Floral · Geisha</p>
+        <PopIn tema="floral" items={['jazmín', 'hierba luisa', 'miel silvestre', 'bayas', 'acidez a pomarrosa']} />
+      </div>
+      <div class="mi-tarjeta" data-tema="funky">
+        <p class="mono">Funky · Marshell</p>
+        <PopIn tema="funky" items={['aguaymanto', 'mandarina', 'frutos rojos', 'piña', 'nibs de cacao']} />
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-wrap lab-seccion mi-bloque">
+    <p class="mono">03 · Overshoot (rebote leve en botones y CTA)</p>
+    <div class="mi-botones">
+      <Overshoot href="#cta" variante="primario">Quiero aprender</Overshoot>
+      <Overshoot href="#cta" variante="whatsapp">Pedir por WhatsApp</Overshoot>
+      <Overshoot href="#cta" variante="secundario">Ver catálogo</Overshoot>
+      <div class="mi-oscuro" data-tema="oscuro">
+        <Overshoot href="#cta" variante="claro">Consultar curso</Overshoot>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab-wrap lab-seccion mi-bloque">
+    <p class="mono">04 · MaskReveal (máscara circular «taza» y cortina)</p>
+    <div class="mi-masks">
+      <MaskReveal forma="circulo" radio="lg">
+        <img src={cereza.src} width={cereza.width} height={cereza.height} alt="Manos con cerezas maduras de café" loading="lazy" class="mi-foto" />
+      </MaskReveal>
+      <MaskReveal forma="cortina" radio="lg">
+        <img src={fincaEquipo.src} width={fincaEquipo.width} height={fincaEquipo.height} alt="Equipo en finca cafetalera de San Martín" loading="lazy" class="mi-foto" />
+      </MaskReveal>
+    </div>
+  </section>
+</LabLayout>
+
+<style>
+  .mi-bloque {
+    display: grid;
+    gap: var(--espacio-sm);
+    border-bottom: 1px solid var(--paleta-linea);
+  }
+  .mi-etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-md);
+    align-items: center;
+  }
+  .mi-etiqueta {
+    width: min(100%, 11rem);
+    border-radius: var(--radio-sm);
+    box-shadow: var(--sombra-md);
+  }
+  .mi-etiqueta a { display: block; }
+  .mi-notas-grid {
+    display: grid;
+    gap: var(--espacio-sm);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+  .mi-tarjeta {
+    background: var(--tema-fondo);
+    color: var(--tema-texto);
+    padding: var(--espacio-md);
+    border-radius: var(--radio-md);
+    display: grid;
+    align-content: start;
+    gap: var(--espacio-xs);
+  }
+  .mi-tarjeta p { margin: 0; }
+  .mi-botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-sm);
+    align-items: center;
+  }
+  .mi-oscuro {
+    background: var(--tema-fondo);
+    padding: var(--espacio-xs) var(--espacio-sm);
+    border-radius: var(--radio-md);
+  }
+  .mi-masks {
+    display: grid;
+    gap: var(--espacio-md);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  }
+  .mi-foto {
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+</style>

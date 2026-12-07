@@ -1,0 +1,118 @@
+---
+/**
+ * MaskReveal — revelado de imagen con máscara circular (como una taza vista desde arriba)
+ * o cortina suave al entrar en pantalla. A4.
+ *
+ * Props
+ *   forma   'circulo' | 'cortina'  Tipo de máscara (defecto 'circulo', docs/efectos.md)
+ *   origen  string                 Centro de la máscara circular (defecto '50% 50%')
+ *   radio   'none' | 'md' | 'lg'   Radio de esquina del contenedor (defecto 'lg')
+ *   class   string                 Clases extra opcionales
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS o prefers-reduced-motion: imagen visible por completo desde el primer frame.
+ *   - Con JS: `[data-mr]` (sin clip-path) es observado por IntersectionObserver; al entrar
+ *     en pantalla abre `.mr__inner` con `--duracion-lenta` (600 ms) + `--curva-salida`.
+ */
+interface Props {
+  forma?: 'circulo' | 'cortina';
+  origen?: string;
+  radio?: 'none' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  forma = 'circulo',
+  origen = '50% 50%',
+  radio = 'lg',
+  class: className,
+} = Astro.props;
+---
+
+<div
+  class:list={['mr', `mr--${forma}`, `mr--r-${radio}`, className]}
+  data-mr
+  style={`--mr-origen:${origen}`}
+>
+  <div class="mr__inner">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .mr {
+    position: relative;
+    overflow: hidden;
+  }
+  .mr--r-none { border-radius: 0; }
+  .mr--r-md { border-radius: var(--radio-md, 16px); }
+  .mr--r-lg { border-radius: var(--radio-lg, 20px); }
+
+  .mr__inner {
+    width: 100%;
+    height: 100%;
+  }
+  .mr__inner > :global(img),
+  .mr__inner > :global(picture img) {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* Solo enmascara el hijo .mr__inner antes de entrar si JS lo armó fuera de reduced-motion.
+     El contenedor [data-mr] queda sin clip-path para que IntersectionObserver mida su rect real. */
+  .mr--armado.mr--circulo .mr__inner {
+    clip-path: circle(8% at var(--mr-origen, 50% 50%));
+  }
+  .mr--armado.mr--cortina .mr__inner {
+    clip-path: inset(0 0 100% 0);
+  }
+  .mr--armado .mr__inner > :global(img),
+  .mr--armado .mr__inner > :global(picture) {
+    transform: scale(1.06);
+  }
+
+  .mr--armado .mr__inner {
+    transition: clip-path var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: clip-path;
+  }
+  .mr--armado .mr__inner > :global(img),
+  .mr--armado .mr__inner > :global(picture) {
+    transition: transform var(--duracion-escena, 900ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform;
+  }
+
+  .mr--armado[data-visible="true"].mr--circulo .mr__inner {
+    clip-path: circle(110% at var(--mr-origen, 50% 50%));
+  }
+  .mr--armado[data-visible="true"].mr--cortina .mr__inner {
+    clip-path: inset(0 0 0 0);
+  }
+  .mr--armado[data-visible="true"] .mr__inner > :global(img),
+  .mr--armado[data-visible="true"] .mr__inner > :global(picture) {
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mr--armado .mr__inner {
+      clip-path: none !important;
+      transition: none !important;
+    }
+    .mr--armado .mr__inner > :global(img),
+    .mr--armado .mr__inner > :global(picture) {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  import { observeOnce, reducedMotion } from './lib/motion';
+
+  if (!reducedMotion()) {
+    document.querySelectorAll<HTMLElement>('[data-mr]').forEach((el) => {
+      el.classList.add('mr--armado');
+      observeOnce(el, () => el.setAttribute('data-visible', 'true'));
+    });
+  }
+</script>

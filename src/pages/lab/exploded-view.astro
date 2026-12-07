@@ -1,0 +1,21 @@
+---
+import LabLayout from './_LabLayout.astro';
+import ExplodedView from '../../components/motion/ExplodedView.astro';
+---
+<LabLayout title="Exploded view" intro="Bloque Café de Inicio: «De la cereza a la bolsa». Baja despacio: la bolsa se despieza y se vuelve a armar.">
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Escritorio (≥ 760 px): escena fijada de 240 vh (recorrido 1,4 pantallas).</li>
+      <li>Móvil (&lt; 760 px): 3 cuadros con fundido; los botones saltan a cada cuadro.</li>
+      <li>Reduced-motion o sin JS: diagrama estático con las 5 capas rotuladas.</li>
+      <li>TODO: grano tostado y grano oro son ilustraciones SVG provisionales aprobadas para la demo.</li>
+    </ul>
+  </div>
+  <div class="lab-relleno"><p class="mono">↓ scroll</p></div>
+  <div class="lab-wrap">
+    <h2 class="lab-h2">Cinco ediciones. Un origen: San Martín.</h2>
+  </div>
+  <ExplodedView />
+  <div class="lab-relleno"><p class="mono">fin de la escena</p></div>
+</LabLayout>

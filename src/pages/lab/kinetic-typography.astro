@@ -1,0 +1,34 @@
+---
+import LabLayout from './_LabLayout.astro';
+import KineticText from '../../components/motion/KineticText.astro';
+
+const frases = [
+  'Crecimos oyendo «si no estudias, terminarás cultivando café».',
+  'Estudiamos café y volvimos a la finca.',
+  'El café nunca fue el problema. *La mirada que teníamos sobre él, sí.*',
+];
+---
+<LabLayout title="Kinetic typography" intro="Inicio, manifiesto: las palabras se encienden una a una mientras bajas. Sin pin: el texto nunca retiene el scroll.">
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Baja y sube: el texto se enciende y se apaga con el scroll.</li>
+      <li>Reduced-motion o sin JS: texto completo a plena opacidad.</li>
+      <li>Bloque con <code>data-tema="oscuro"</code> de <code>tokens.css</code>.</li>
+    </ul>
+  </div>
+  <div class="lab-relleno"><p class="mono">↓ scroll</p></div>
+  <section class="manifiesto" data-tema="oscuro">
+    <div class="lab-wrap">
+      <KineticText frases={frases} firma="Casharpitas · Moyobamba" />
+    </div>
+  </section>
+  <div class="lab-relleno"><p class="mono">fin</p></div>
+</LabLayout>
+<style>
+  .manifiesto {
+    background: var(--tema-fondo);
+    color: var(--tema-texto);
+    padding-block: clamp(5rem, 14vw, 12rem);
+  }
+</style>

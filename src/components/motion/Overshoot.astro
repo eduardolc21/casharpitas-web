@@ -1,0 +1,151 @@
+---
+/**
+ * Overshoot — microinteracción de rebote leve en botones y CTA (sistema.md §4 y §5). A4.
+ *
+ * Aplica la receta oficial de botones (`--duracion-media` + `--curva-rebote`,
+ * `translateY(-2px) scale(1.02)`, altura táctil ≥ 44 px) o envuelve cualquier CTA propio.
+ *
+ * Props
+ *   href       string                                             Si se pasa, renderiza <a>; si no, <button> (o <span> si variante='envolver')
+ *   variante   'primario' | 'secundario' | 'whatsapp' | 'claro' | 'envolver'  Estilo visual (defecto 'primario')
+ *   externo    boolean                                            Si true añade target="_blank" rel="noopener noreferrer" y aviso sr-only
+ *   lang       'es' | 'en'                                        Idioma del aviso de nueva pestaña (defecto 'es')
+ *   tipo       'button' | 'submit'                                Tipo cuando renderiza <button> (defecto 'button')
+ *   ariaLabel  string                                             Etiqueta accesible opcional
+ *   class      string                                             Clases extra opcionales
+ *
+ * Estados
+ *   - 100 % CSS (0 KB JS).
+ *   - prefers-reduced-motion: elimina el transform y conserva solo respuesta instantánea de color/foco.
+ */
+interface Props {
+  href?: string;
+  variante?: 'primario' | 'secundario' | 'whatsapp' | 'claro' | 'envolver';
+  externo?: boolean;
+  lang?: 'es' | 'en';
+  tipo?: 'button' | 'submit';
+  ariaLabel?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variante = 'primario',
+  externo = false,
+  lang = 'es',
+  tipo = 'button',
+  ariaLabel,
+  class: className,
+} = Astro.props;
+
+const nuevaPestana = lang === 'es' ? 'abre en nueva pestaña' : 'opens in a new tab';
+const ariaConAviso = ariaLabel && externo ? `${ariaLabel} (${nuevaPestana})` : ariaLabel;
+---
+
+{variante === 'envolver' ? (
+  <span class:list={['ov-wrap', className]}><slot /></span>
+) : href ? (
+  <a
+    class:list={['ov', `ov--${variante}`, className]}
+    href={href}
+    target={externo ? '_blank' : undefined}
+    rel={externo ? 'noopener noreferrer' : undefined}
+    aria-label={ariaConAviso}
+  >
+    <slot />
+    {externo && !ariaLabel && <span class="ov__sr"> ({nuevaPestana})</span>}
+  </a>
+) : (
+  <button
+    type={tipo}
+    class:list={['ov', `ov--${variante}`, className]}
+    aria-label={ariaLabel}
+  >
+    <slot />
+  </button>
+)}
+
+<style>
+  .ov {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.7rem 1.4rem;
+    border-radius: var(--radio-pildora, 999px);
+    border: 2px solid transparent;
+    font-family: var(--familia-texto, sans-serif);
+    font-weight: var(--peso-bold, 700);
+    font-size: 0.9375rem;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-boton, 0.04em);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1)),
+      background-color var(--duracion-instantanea, 100ms),
+      border-color var(--duracion-instantanea, 100ms);
+  }
+  .ov--primario {
+    background: var(--paleta-cafe, #2B1F17);
+    color: var(--paleta-crema, #F6EEE3);
+    border-color: var(--paleta-cafe, #2B1F17);
+  }
+  .ov--secundario {
+    background: transparent;
+    color: var(--paleta-cafe, #2B1F17);
+    border-color: var(--paleta-cafe, #2B1F17);
+  }
+  .ov--whatsapp {
+    background: var(--paleta-verde, #23644D);
+    color: var(--paleta-blanco, #FFFFFF);
+    border-color: var(--paleta-verde, #23644D);
+  }
+  .ov--claro {
+    background: var(--paleta-crema, #F6EEE3);
+    color: var(--paleta-cafe, #2B1F17);
+    border-color: var(--paleta-crema, #F6EEE3);
+  }
+
+  .ov:hover,
+  .ov-wrap > :global(*):hover {
+    transform: translateY(-2px) scale(1.02);
+  }
+  .ov:active,
+  .ov-wrap > :global(*):active {
+    transform: translateY(0) scale(0.98);
+  }
+  .ov:focus-visible {
+    outline: 3px solid var(--paleta-foco, #23644D);
+    outline-offset: 3px;
+  }
+
+  .ov__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ov-wrap {
+    display: inline-flex;
+  }
+  .ov-wrap > :global(*) {
+    transition: transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ov,
+    .ov-wrap > :global(*) {
+      transition: background-color var(--duracion-instantanea, 100ms);
+    }
+    .ov:hover,
+    .ov:active,
+    .ov-wrap > :global(*):hover,
+    .ov-wrap > :global(*):active {
+      transform: none;
+    }
+  }
+</style>

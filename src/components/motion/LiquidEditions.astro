@@ -1,0 +1,532 @@
+---
+/**
+ * LiquidEditions — selector de ediciones Perro Bravo con «liquid transition» (Café). A4.
+ *
+ * Al cambiar de edición, el color `--tema-acento` de la edición entrante se VIERTE desde
+ * la pestaña elegida como un chorro de café y da paso al fondo `--tema-fondo` de la ficha.
+ * Usa directamente `[data-tema="<id>"]` de `src/styles/tokens.css` y emite el evento
+ * `edicion:cambio` (`detail: { id, tema }`) para que la página actualice su banda o header.
+ *
+ * Props
+ *   ediciones       Edicion[]                 Lista de ediciones (id, nombre, variedad, notas[], precio, ...)
+ *   inicial         EdicionTema               id de la edición abierta al cargar (también lee #<id> de la URL)
+ *   lang            'es' | 'en'               Idioma de rótulos por defecto (defecto 'es')
+ *   whatsapp        string                    Número internacional sin '+' (defecto '51986429960')
+ *   etapa2          boolean                   false (defecto): reserva ancho oculto del botón carrito
+ *   actualizarHash  boolean                   true (defecto): sincroniza `#<id>` en la URL al cambiar
+ *   textos          Partial<LiquidTextos>     Opcional: sobreescribe textos UI desde src/i18n/
+ *
+ * Tipos de datos (compatibles con src/content/cafes/)
+ *   Edicion: { id, nombre, variedad, notas[], precio, extra?, origen?, imagen?, imagenAlt?, whatsappMessage?, hrefFicha? }
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS: las 5 ediciones una debajo de otra, cada una con su `[data-tema]`.
+ *   - Con JS: pestañas (role=tablist, flechas ←/→, Inicio/Fin) + vertido SVG (`--duracion-escena`).
+ *   - Táctil: deslizar horizontalmente sobre la bolsa cambia de edición (`touch-action: pan-y`).
+ *   - prefers-reduced-motion: fundido de color suave sin vertido.
+ */
+import type { ImageMetadata } from 'astro';
+import oldTimes from './img/bolsa-old-times.webp';
+import floral from './img/bolsa-floral.webp';
+import funky from './img/bolsa-funky.webp';
+import mieles from './img/bolsa-mieles-negras.webp';
+import robusta from './img/bolsa-robusta.webp';
+
+export type EdicionTema = 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta';
+
+export interface Edicion {
+  id: EdicionTema;
+  nombre: string;
+  variedad: string;
+  notas: string[];
+  precio: string;
+  extra?: string;
+  origen?: string;
+  imagen?: ImageMetadata;
+  imagenAlt?: string;
+  whatsappMessage?: string;
+  hrefFicha?: string;
+}
+
+export interface LiquidTextos {
+  label: string;
+  origen: string;
+  pedir: (nombre: string) => string;
+  verFicha: string;
+  carrito: string;
+  nuevaPestana: string;
+  msg: (nombre: string, precio: string) => string;
+  alt: (nombre: string) => string;
+}
+
+interface Props {
+  ediciones: Edicion[];
+  inicial?: EdicionTema;
+  lang?: 'es' | 'en';
+  whatsapp?: string;
+  etapa2?: boolean;
+  actualizarHash?: boolean;
+  textos?: Partial<LiquidTextos>;
+}
+
+const {
+  ediciones,
+  lang = 'es',
+  inicial = ediciones[0]?.id ?? 'old-times',
+  whatsapp = '51986429960',
+  etapa2 = false,
+  actualizarHash = true,
+  textos,
+} = Astro.props;
+
+const bolsasPorDefecto: Record<EdicionTema, ImageMetadata> = {
+  'old-times': oldTimes,
+  floral,
+  funky,
+  'mieles-negras': mieles,
+  robusta,
+};
+
+const baseTextos: Record<'es' | 'en', LiquidTextos> = {
+  es: {
+    label: 'Ediciones Perro Bravo',
+    origen: 'San Martín · 250 g · café tostado',
+    pedir: (n: string) => `Pedir ${n} por WhatsApp`,
+    verFicha: 'Ver ficha',
+    carrito: 'Agregar al carrito',
+    nuevaPestana: 'abre en nueva pestaña',
+    msg: (n: string, p: string) =>
+      `Hola, quiero pedir Perro Bravo ${n} (250 g, S/ ${p}). En grano o molido: ___ · Cantidad: ___ · Ciudad: ___`,
+    alt: (n: string) => `Bolsa de café Perro Bravo ${n}, 250 g`,
+  },
+  en: {
+    label: 'Perro Bravo editions',
+    origen: 'San Martín · 250 g · roasted coffee',
+    pedir: (n: string) => `Order ${n} on WhatsApp`,
+    verFicha: 'View details',
+    carrito: 'Add to cart',
+    nuevaPestana: 'opens in a new tab',
+    msg: (n: string, p: string) =>
+      `Hi, I'd like to order Perro Bravo ${n} (250 g, S/ ${p}). Whole bean or ground: ___ · Quantity: ___ · City: ___`,
+    alt: (n: string) => `Perro Bravo ${n} coffee bag, 250 g`,
+  },
+};
+
+const t: LiquidTextos = { ...baseTextos[lang], ...textos };
+---
+
+<div class="liq" data-liq data-tema={inicial} data-hash={actualizarHash ? '1' : '0'}>
+  <div class="liq__selector" role="tablist" aria-label={t.label} hidden>
+    {ediciones.map((e) => (
+      <button
+        type="button"
+        role="tab"
+        id={`liq-t-${e.id}`}
+        aria-controls={e.id}
+        aria-selected={e.id === inicial}
+        tabindex={e.id === inicial ? 0 : -1}
+        data-tema-btn={e.id}
+      >
+        <span class="liq__punto" data-tema={e.id} aria-hidden="true"></span>
+        {e.nombre}
+      </button>
+    ))}
+  </div>
+
+  <div class="liq__escenario">
+    <svg class="liq__vertido" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path class="liq__vertido-acento" d="" />
+      <path class="liq__vertido-fondo" d="" />
+    </svg>
+    {ediciones.map((e) => {
+      const b = e.imagen ?? bolsasPorDefecto[e.id];
+      const msg = e.whatsappMessage ?? t.msg(e.nombre, e.precio);
+      return (
+        <article
+          class="liq__panel"
+          id={e.id}
+          data-tema={e.id}
+          role="tabpanel"
+          aria-labelledby={`liq-t-${e.id}`}
+          data-activo={e.id === inicial ? '' : undefined}
+        >
+          <div class="liq__bolsa">
+            <img
+              src={b.src}
+              width={b.width}
+              height={b.height}
+              alt={e.imagenAlt ?? t.alt(e.nombre)}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+          </div>
+          <div class="liq__info">
+            <p class="liq__mono">{e.origen ?? t.origen}</p>
+            <h3>{e.nombre}</h3>
+            <p class="liq__variedad">{e.variedad}</p>
+            <ul class="liq__notas">
+              {e.notas.map((n, i) => <li style={`--n:${i}`}>{n}</li>)}
+            </ul>
+            {e.extra && <p class="liq__extra">{e.extra}</p>}
+            <p class="liq__precio">S/ {e.precio}</p>
+            <div class="liq__acciones">
+              <a class="liq__btn" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
+                {t.pedir(e.nombre)}
+                <span class="liq__sr"> ({t.nuevaPestana})</span>
+              </a>
+              {e.hrefFicha && (
+                <a class="liq__btn liq__btn--borde" href={e.hrefFicha}>{t.verFicha}</a>
+              )}
+              {etapa2 ? (
+                <button type="button" class="liq__btn liq__btn--borde" data-carrito={e.id}>{t.carrito}</button>
+              ) : (
+                <span class="liq__btn liq__btn--borde liq__reserva" aria-hidden="true">{t.carrito}</span>
+              )}
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+
+<style>
+  .liq h3, .liq p, .liq ul { margin: 0; }
+  .liq__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .liq__mono {
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    line-height: var(--interlinea-mono, 1.5);
+    text-transform: uppercase;
+    color: var(--paleta-cafe-2, #5C4A3A);
+  }
+
+  /* ---------- Base (sin JS): paneles apilados con sus [data-tema] de tokens.css ---------- */
+  .liq__escenario { position: relative; display: grid; gap: var(--espacio-sm, 1rem); }
+  .liq__vertido { display: none; }
+  .liq__panel {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(1rem, 3vw, 3rem);
+    align-items: center;
+    grid-template-columns: 1fr;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: var(--radio-md, 16px);
+    background: var(--tema-fondo, var(--paleta-crema, #F6EEE3));
+    color: var(--paleta-cafe, #2B1F17);
+    scroll-margin-top: 5rem;
+  }
+  @media (min-width: 760px) { .liq__panel { grid-template-columns: minmax(12rem, 22rem) 1fr; } }
+  .liq__bolsa { justify-self: center; width: min(100%, 22rem); touch-action: pan-y; user-select: none; }
+  .liq__bolsa img {
+    width: 100%;
+    height: auto;
+    max-height: 280px;
+    object-fit: contain;
+    filter: var(--sombra-bolsa, drop-shadow(0 30px 30px rgb(0 0 0 / 0.24)));
+  }
+  @media (min-width: 760px) { .liq__bolsa img { max-height: none; } }
+  .liq__info { display: grid; gap: var(--espacio-2xs, 0.55rem); justify-items: start; }
+  .liq__info h3 {
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-h2, 3.5rem);
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-condensado, 62%);
+    text-transform: uppercase;
+    line-height: var(--interlinea-display, 0.92);
+    letter-spacing: var(--tracking-display, -0.01em);
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+  }
+  .liq__variedad { font-size: var(--texto-lead, 1.25rem); font-weight: var(--peso-semi, 600); }
+  .liq__notas { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .liq__notas li {
+    font-family: var(--familia-acento, Georgia, serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.15rem;
+    padding: 0.2rem 0.75rem;
+    border-radius: var(--radio-pildora, 999px);
+    border: 1px solid var(--tema-texto, var(--paleta-cafe, #2B1F17));
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+  }
+  .liq__extra { color: var(--paleta-cafe-2, #5C4A3A); }
+  .liq__precio {
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-precio, clamp(2rem, 1.6667rem + 1.4815vw, 3rem));
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-semi, 75%);
+    line-height: 1;
+    margin-top: 0.4rem;
+  }
+  .liq__acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.4rem; }
+  .liq__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.8rem 1.3rem;
+    border-radius: var(--radio-pildora, 999px);
+    font-family: var(--familia-texto, sans-serif);
+    font-weight: var(--peso-bold, 700);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-boton, 0.04em);
+    font-size: 0.9rem;
+    text-decoration: none;
+    cursor: pointer;
+    background: var(--paleta-verde, #23644D);
+    color: var(--paleta-blanco, #FFFFFF);
+    border: 2px solid var(--paleta-verde, #23644D);
+    transition: transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+  .liq__btn:hover { transform: translateY(-2px) scale(1.02); }
+  .liq__btn:focus-visible { outline: 3px solid var(--paleta-foco, #23644D); outline-offset: 3px; }
+  .liq__btn--borde { background: transparent; color: var(--paleta-cafe, #2B1F17); border-color: var(--paleta-cafe, #2B1F17); }
+  .liq__reserva { visibility: hidden; }
+  @media (max-width: 759px) {
+    .liq__reserva { display: none; }
+    .liq__acciones .liq__btn { width: 100%; justify-content: center; }
+  }
+
+  /* Selector de pestañas */
+  .liq__selector { display: flex; flex-wrap: wrap; gap: var(--espacio-2xs, 0.5rem); margin-bottom: var(--espacio-sm, 1rem); }
+  .liq__selector button {
+    font-family: var(--familia-texto, sans-serif);
+    font-weight: var(--peso-semi, 600);
+    font-size: var(--texto-sm, 0.95rem);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border: 2px solid var(--paleta-cafe, #2B1F17);
+    background: transparent;
+    color: var(--paleta-cafe, #2B1F17);
+    border-radius: var(--radio-pildora, 999px);
+    padding: 0.45rem 1rem;
+    transition:
+      background-color var(--duracion-instantanea, 100ms),
+      color var(--duracion-instantanea, 100ms),
+      transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1));
+  }
+  .liq__selector button:hover { transform: translateY(-1px); }
+  .liq__selector button[aria-selected="true"] { background: var(--paleta-cafe, #2B1F17); color: var(--paleta-crema, #F6EEE3); }
+  .liq__selector button:focus-visible { outline: 3px solid var(--paleta-foco, #23644D); outline-offset: 3px; }
+  .liq__punto {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--tema-acento, var(--paleta-cafe, #2B1F17));
+    box-shadow: 0 0 0 1px var(--paleta-linea, rgb(43 31 23 / 0.2));
+  }
+
+  /* ---------- Con JS: un solo escenario, un panel visible ---------- */
+  .liq--js .liq__escenario {
+    display: block;
+    border-radius: var(--radio-md, 16px);
+    overflow: hidden;
+    background: var(--liq-fondo, var(--tema-fondo));
+  }
+  .liq--js .liq__vertido { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  .liq--js .liq__vertido-acento { fill: var(--liq-acento, transparent); }
+  .liq--js .liq__vertido-fondo { fill: var(--liq-nuevo, transparent); }
+  .liq--js .liq__panel { background: transparent; border-radius: 0; }
+  .liq--js .liq__panel:not([data-activo]) { display: none; }
+  .liq--js .liq__panel[data-saliendo] {
+    position: absolute;
+    inset: 0;
+    animation: liq-sale var(--duracion-rapida, 200ms) var(--curva-entrada, ease-in) both;
+  }
+  .liq--js .liq__panel[data-entrando] .liq__bolsa {
+    animation: liq-bolsa var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+  .liq--js .liq__panel[data-entrando] .liq__info > * {
+    animation: liq-entra var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)) both;
+  }
+  .liq--js .liq__panel[data-entrando] .liq__notas li {
+    animation: liq-pop var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+    animation-delay: calc(var(--duracion-rapida, 200ms) + var(--n, 0) * var(--escalonado, 60ms));
+  }
+  @keyframes liq-sale { to { opacity: 0; transform: translateY(-8px); } }
+  @keyframes liq-entra { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes liq-bolsa { from { opacity: 0; transform: translateY(24px) rotate(-3deg); } }
+  @keyframes liq-pop { from { opacity: 0; transform: scale(0.6); } }
+
+  /* Reduced motion: fundido limpio sin vertido SVG */
+  .liq--reduce .liq__escenario { transition: background-color 260ms ease; }
+  .liq--reduce .liq__panel[data-entrando] *,
+  .liq--reduce .liq__panel[data-entrando] .liq__bolsa { animation: liq-fade 260ms ease both !important; }
+  .liq--reduce .liq__panel[data-saliendo] { animation: none; display: none; }
+  @keyframes liq-fade { from { opacity: 0; } }
+</style>
+
+<script>
+  import { reducedMotion, readDurationMs, ease, clamp } from './lib/motion';
+
+  function init(root: HTMLElement) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const paneles = [...root.querySelectorAll<HTMLElement>('.liq__panel')];
+    const escenario = root.querySelector<HTMLElement>('.liq__escenario')!;
+    const pathAcento = root.querySelector<SVGPathElement>('.liq__vertido-acento')!;
+    const pathFondo = root.querySelector<SVGPathElement>('.liq__vertido-fondo')!;
+    const ids = tabs.map((b) => b.dataset.temaBtn!);
+    const actualizarHash = root.dataset.hash !== '0';
+    let actual = Math.max(0, ids.indexOf(root.dataset.tema ?? ids[0]));
+    let raf = 0;
+    let fin: (() => void) | null = null;
+
+    root.classList.add('liq--js');
+    root.querySelector<HTMLElement>('.liq__selector')!.hidden = false;
+
+    const leerTema = (id: string) => {
+      const cs = getComputedStyle(paneles[ids.indexOf(id)]);
+      return {
+        fondo: cs.getPropertyValue('--tema-fondo').trim(),
+        acento: cs.getPropertyValue('--tema-acento').trim(),
+      };
+    };
+
+    escenario.style.setProperty('--liq-fondo', leerTema(ids[actual]).fondo);
+
+    function mostrar(i: number, desde: number) {
+      const prev = paneles[desde];
+      const next = paneles[i];
+      paneles.forEach((p) => p.removeAttribute('data-entrando'));
+      if (prev !== next) {
+        prev.setAttribute('data-saliendo', '');
+        const salidaMs = Math.max(16, readDurationMs('--duracion-rapida', 200) + 20);
+        setTimeout(() => {
+          prev.removeAttribute('data-activo');
+          prev.removeAttribute('data-saliendo');
+        }, salidaMs);
+      }
+      next.setAttribute('data-activo', '');
+      next.setAttribute('data-entrando', '');
+    }
+
+    /** Construye el trazado de ola + chorro para un progreso t (0→1). */
+    function pathOla(t: number, x0: number, conChorro: boolean): string {
+      if (t <= 0) return '';
+      const tc = clamp(t / 0.28);
+      const tl = clamp((t - 0.1) / 0.9);
+      const nivel = 100 - 104 * ease.inOutCubic(tl);
+      const amp = 3.2 * (1 - tl) * clamp(tl * 6);
+      const fase = t * 9;
+      let d = `M0 100`;
+      for (let x = 0; x <= 100; x += 4) {
+        const bulto = -6 * (1 - tl) * Math.exp(-((x - x0) ** 2) / 60);
+        const y = nivel + amp * Math.sin(x * 0.16 + fase) + amp * 0.5 * Math.sin(x * 0.37 - fase * 1.3) + bulto;
+        d += ` L${x} ${y.toFixed(2)}`;
+      }
+      d += ` L100 100 Z`;
+      if (conChorro) {
+        const w = 1.2 + 2.8 * ease.outCubic(tc) * (1 - clamp((t - 0.7) / 0.3));
+        const arriba = 100 * ease.inOutCubic(clamp((t - 0.6) / 0.4));
+        const abajo = Math.max(arriba, 100 * ease.outCubic(tc));
+        if (w > 0.05 && abajo > arriba) {
+          d += ` M${x0 - w} ${arriba} L${x0 + w} ${arriba} L${x0 + w * 1.4} ${abajo} L${x0 - w * 1.4} ${abajo} Z`;
+        }
+      }
+      return d;
+    }
+
+    function seleccionar(i: number, foco = false) {
+      if (i === actual) return;
+      fin?.();
+      const desde = actual;
+      actual = i;
+      const id = ids[i];
+      tabs.forEach((b, j) => {
+        b.setAttribute('aria-selected', String(j === i));
+        b.tabIndex = j === i ? 0 : -1;
+      });
+      if (foco) tabs[i].focus();
+      root.dataset.tema = id;
+      root.dispatchEvent(new CustomEvent('edicion:cambio', { bubbles: true, detail: { id, tema: id } }));
+      if (actualizarHash) history.replaceState(null, '', `#${id}`);
+
+      const { fondo, acento } = leerTema(id);
+      const duracion = readDurationMs('--duracion-escena', 900);
+
+      if (reducedMotion() || duracion <= 0) {
+        root.classList.add('liq--reduce');
+        escenario.style.setProperty('--liq-fondo', fondo);
+        mostrar(i, desde);
+        return;
+      }
+
+      root.classList.remove('liq--reduce');
+      const er = escenario.getBoundingClientRect();
+      const tr = tabs[i].getBoundingClientRect();
+      const x0 = clamp(((tr.left + tr.width / 2 - er.left) / er.width) * 100, 6, 94);
+      escenario.style.setProperty('--liq-acento', acento);
+      escenario.style.setProperty('--liq-nuevo', fondo);
+      let mostrado = false;
+      const t0 = performance.now();
+      escenario.style.minHeight = `${escenario.offsetHeight}px`;
+
+      fin = () => {
+        cancelAnimationFrame(raf);
+        if (!mostrado) mostrar(i, desde);
+        escenario.style.setProperty('--liq-fondo', fondo);
+        pathAcento.setAttribute('d', '');
+        pathFondo.setAttribute('d', '');
+        escenario.style.minHeight = '';
+        fin = null;
+      };
+
+      paneles[desde].setAttribute('data-saliendo', '');
+      const paso = (now: number) => {
+        const t = clamp((now - t0) / duracion);
+        // La ola de --tema-acento se vierte primero; --tema-fondo la sigue para dejar la ficha legible.
+        pathAcento.setAttribute('d', pathOla(clamp(t * 1.12), x0, true));
+        pathFondo.setAttribute('d', pathOla(clamp((t - 0.14) / 0.86), x0, false));
+        if (!mostrado && t > 0.45) {
+          mostrado = true;
+          mostrar(i, desde);
+        }
+        if (t < 1) raf = requestAnimationFrame(paso);
+        else fin?.();
+      };
+      raf = requestAnimationFrame(paso);
+    }
+
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => seleccionar(i));
+      b.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const k = { ArrowRight: (actual + 1) % n, ArrowLeft: (actual - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+        if (k === undefined) return;
+        e.preventDefault();
+        seleccionar(k, true);
+      });
+    });
+
+    // Deslizar sobre la bolsa (táctil y ratón): umbral 40 px y más horizontal que vertical.
+    paneles.forEach((p) => {
+      const zona = p.querySelector<HTMLElement>('.liq__bolsa')!;
+      let x = 0, y = 0, activo = false;
+      zona.addEventListener('pointerdown', (e) => { x = e.clientX; y = e.clientY; activo = true; });
+      zona.addEventListener('pointerup', (e) => {
+        if (!activo) return;
+        activo = false;
+        const dx = e.clientX - x, dy = e.clientY - y;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          seleccionar((actual + (dx < 0 ? 1 : -1) + ids.length) % ids.length);
+        }
+      });
+      zona.addEventListener('pointercancel', () => (activo = false));
+    });
+
+    const desdeHash = () => {
+      const k = ids.indexOf(location.hash.slice(1));
+      if (k >= 0) seleccionar(k);
+    };
+    window.addEventListener('hashchange', desdeHash);
+    desdeHash();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-liq]').forEach(init);
+</script>

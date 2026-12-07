@@ -1,0 +1,61 @@
+---
+import LabLayout from './_LabLayout.astro';
+import BeforeAfter from '../../components/motion/BeforeAfter.astro';
+import labVerde from '../../components/motion/img/lab-verde.webp';
+import labCata from '../../components/motion/img/lab-cata.webp';
+---
+<LabLayout
+  title="Before / after hero"
+  intro="Laboratorio: deslizador comparativo del proceso de evaluación (análisis físico de café verde ↔ evaluación sensorial en mesa de cata)."
+>
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Arrastra el divisor con ratón o dedo (el scroll vertical sigue libre en móvil; solo el asa captura arrastre).</li>
+      <li>Teclado: enfoca el control con Tab y usa ← / → (paso 5 %), Shift + ← / → (15 %), Inicio y Fin.</li>
+      <li>Reduced-motion o sin JS: dos imágenes apiladas con sus rótulos y pies descriptivos.</li>
+      <li>TODO: reemplazar con par fotográfico café verde ↔ café tostado cuando lleguen las tomas de producto.</li>
+    </ul>
+  </div>
+
+  <section class="lab-wrap lab-seccion ba-demo">
+    <div class="ba-demo__texto">
+      <p class="mono">Laboratorio de café · Moyobamba</p>
+      <h2 class="lab-h2">Del lote a la taza, y de vuelta a la finca.</h2>
+      <p>Catamos su café, identificamos qué frena su puntaje y lo acompañamos a corregirlo desde la postcosecha.</p>
+    </div>
+    <BeforeAfter
+      antes={{
+        img: labVerde,
+        alt: 'Jóvenes del laboratorio clasificando defectos físicos en muestras de café verde sobre mesa',
+        etiqueta: '01 · Café verde (físico)',
+        pie: 'Análisis físico: humedad, defectos primarios/secundarios y rendimiento.',
+      }}
+      despues={{
+        img: labCata,
+        alt: 'Equipo catando café en la sala de laboratorio de Casharpitas en Moyobamba',
+        etiqueta: '02 · Mesa de cata (sensorial)',
+        pie: 'Evaluación sensorial bajo protocolo SCA con informe de mejora en finca.',
+      }}
+      inicial={52}
+    />
+  </section>
+</LabLayout>
+
+<style>
+  .ba-demo {
+    display: grid;
+    gap: var(--espacio-lg);
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .ba-demo {
+      grid-template-columns: minmax(18rem, 1fr) minmax(24rem, 1.25fr);
+    }
+  }
+  .ba-demo__texto {
+    display: grid;
+    gap: var(--espacio-xs);
+  }
+  .ba-demo__texto p { margin: 0; max-width: var(--medida-lead); }
+</style>
