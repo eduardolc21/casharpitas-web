@@ -1,0 +1,298 @@
+/*
+ * Casharpitas — tokens de diseño (dirección A «Etiqueta» + foto a sangre y alternancia papel/foto de B)
+ * Dueño: A3. Guía de uso: docs/diseno/sistema.md. Contrastes: docs/diseno/fuentes-y-color.md.
+ *
+ * Se importa en src/layouts/global.css, debajo de `@import 'tailwindcss'`.
+ * Las variables CSS son la fuente de verdad; el bloque @theme las expone a Tailwind
+ * (bg-crema, text-cafe, font-display, ease-salida, etc.).
+ * Nombres: las variables fuente usan --paleta-*, --familia-*, --curva-* (y --texto-*, --espacio-*, --radio-*, --sombra-*,
+ * --duracion-*) para no chocar con los nombres de Tailwind (--color-*, --font-*, --ease-*), que se definen en @theme.
+ * Escala fluida: de 360 px a 1440 px de ancho de ventana.
+ */
+
+/* ───────────────────────── 1. Fuentes (OFL, servidas desde public/fonts/) ───────────────────────── */
+/* Vite antepone la base (/casharpitas-web) a las rutas absolutas de public/ en el CSS. */
+/* A5: precargar solo /fonts/archivo-latin.woff2 en el <head> (es la que pinta el primer titular). */
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+/* Instrument Serif: solo la itálica (es el acento; la redonda no se usa). */
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/instrument-serif-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url("/fonts/martian-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Martian Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-stretch: 75% 112.5%;
+  font-display: swap;
+  src: url("/fonts/martian-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ───────────────────────── 2. Variables ───────────────────────── */
+:root {
+  /* — Familias (máximo 3) — */
+  --familia-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;  /* display Y texto */
+  --familia-texto:   "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --familia-acento:  "Instrument Serif", Georgia, "Times New Roman", serif;          /* solo itálica */
+  --familia-mono:    "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* — Anchos de Archivo (font-stretch, eje wdth) — */
+  --ancho-condensado: 62%;   /* titulares: «OLD TIMES» de la etiqueta */
+  --ancho-semi:       75%;   /* lemas, precios, subtítulos */
+  --ancho-normal:     100%;  /* texto */
+  --ancho-extendido:  125%;  /* marca: «PERRO BRAVO» */
+  --ancho-mono:       87.5%; /* Martian Mono en fichas */
+
+  /* — Pesos — */
+  --peso-texto: 400;
+  --peso-medio: 500;
+  --peso-semi:  600;
+  --peso-bold:  700;
+  --peso-display: 800;
+  --peso-black: 900;
+
+  /* — Escala tipográfica fluida (360 → 1440 px) — */
+  --texto-mono: clamp(0.6875rem, 0.65rem + 0.17vw, 0.8125rem);    /* 11 → 13 */
+  --texto-sm:   clamp(0.875rem, 0.8333rem + 0.1852vw, 1rem);      /* 14 → 16 */
+  --texto-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);      /* 16 → 18 */
+  --texto-lead: clamp(1.125rem, 1rem + 0.5556vw, 1.5rem);         /* 18 → 24 */
+  --texto-h4:   clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem);     /* 20 → 24 */
+  --texto-h3:   clamp(1.5rem, 1.25rem + 1.1111vw, 2.25rem);       /* 24 → 36 */
+  --texto-h2:   clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem);       /* 40 → 76 */
+  --texto-h1:   clamp(3rem, 1.75rem + 5.5556vw, 6.75rem);         /* 48 → 108 (páginas internas) */
+  --texto-hero: clamp(3.5rem, 1rem + 11.1111vw, 11rem);           /* 56 → 176 (Inicio) */
+  --texto-precio: clamp(2rem, 1.6667rem + 1.4815vw, 3rem);        /* 32 → 48 */
+
+  /* — Interlineados — */
+  --interlinea-display: 0.92;
+  --interlinea-titulo:  1.0;
+  --interlinea-ajustada: 1.25;
+  --interlinea-texto:   1.55;
+  --interlinea-mono:    1.5;
+
+  /* — Tracking — */
+  --tracking-display: -0.01em;
+  --tracking-acento:  -0.01em;
+  --tracking-mono:    0.04em;
+  --tracking-marca:   0.02em;
+  --tracking-boton:   0.04em;
+
+  /* — Medida de línea — */
+  --medida-texto: 62ch;
+  --medida-lead:  36ch;
+
+  /* — Color base — */
+  --paleta-crema:    #F6EEE3;  /* fondo principal */
+  --paleta-papel:    #FBF7F1;  /* fondo alterno (de B), secciones «papel» */
+  --paleta-crema-2:  #EFE3D3;  /* superficie hundida */
+  --paleta-cafe:     #2B1F17;  /* texto y fondos oscuros */
+  --paleta-cafe-2:   #5C4A3A;  /* texto secundario (AA en crema, papel y crema-2) */
+  --paleta-linea:    rgb(43 31 23 / 0.2);   /* reglas finas sobre claro */
+  --paleta-linea-clara: rgb(246 238 227 / 0.25); /* reglas finas sobre oscuro */
+  --paleta-verde:    #23644D;  /* verde San Martín = verde Funky: WhatsApp, acento, foco */
+  --paleta-beige:    #C6A87F;  /* del logo: detalles, nunca texto sobre claro */
+  --paleta-oro:      #F1C697;  /* acento sobre café oscuro */
+  --paleta-blanco:   #FFFFFF;
+
+  /* — Estados — */
+  --paleta-foco:     var(--paleta-verde);   /* anillo de foco sobre claro */
+  --paleta-foco-oscuro: var(--paleta-oro);  /* anillo de foco sobre café / bandas oscuras */
+  --paleta-error:    #A3261B;              /* 6,41 sobre crema */
+  --paleta-exito:    var(--paleta-verde);
+  --paleta-aviso-fondo: var(--paleta-oro);  /* fondo de avisos; texto en --paleta-cafe */
+  --opacidad-desactivado: 0.45;
+
+  /* — Ediciones Perro Bravo (de las etiquetas del catálogo) — */
+  --ed-old-times-banda: #B34B28;  --ed-old-times-sobre: #F9EBDD; --ed-old-times-ficha: #F9EBDD; --ed-old-times-texto: #9A3E1F;
+  --ed-floral-banda:    #A8CDE4;  --ed-floral-sobre:    #1D3B57; --ed-floral-ficha:    #EBF2F6; --ed-floral-texto:    #1D3B57;
+  --ed-funky-banda:     #23644D;  --ed-funky-sobre:     #ECEFE1; --ed-funky-ficha:     #ECEFE1; --ed-funky-texto:     #23644D;
+  --ed-mieles-negras-banda: #642D4D; --ed-mieles-negras-sobre: #F2E6ED; --ed-mieles-negras-ficha: #F2E6ED; --ed-mieles-negras-texto: #642D4D;
+  --ed-robusta-banda:   #2E2621;  --ed-robusta-sobre:   #F1C697; --ed-robusta-ficha:   #F1E8DD; --ed-robusta-texto:   #2E2621;
+
+  /* — Tema activo (por defecto, el de la marca; lo cambian [data-tema="…"]) —
+       fondo  = fondo de la sección o ficha
+       texto  = texto y titulares sobre --tema-fondo
+       acento = color fuerte (banda de etiqueta, botón, liquid transition)
+       sobre-acento = texto sobre --tema-acento                                 */
+  --tema-fondo: var(--paleta-crema);
+  --tema-texto: var(--paleta-cafe);
+  --tema-acento: var(--paleta-cafe);
+  --tema-sobre-acento: var(--paleta-crema);
+
+  /* — Espaciado fluido — */
+  --espacio-3xs: 0.25rem;                                       /* 4 */
+  --espacio-2xs: 0.5rem;                                        /* 8 */
+  --espacio-xs:  clamp(0.75rem, 0.7083rem + 0.1852vw, 0.875rem);/* 12 → 14 */
+  --espacio-sm:  clamp(1rem, 0.9167rem + 0.3704vw, 1.25rem);    /* 16 → 20 */
+  --espacio-md:  clamp(1.5rem, 1.3333rem + 0.7407vw, 2rem);     /* 24 → 32 */
+  --espacio-lg:  clamp(2rem, 1.6667rem + 1.4815vw, 3rem);       /* 32 → 48 */
+  --espacio-xl:  clamp(3rem, 2.3333rem + 2.963vw, 5rem);        /* 48 → 80 */
+  --espacio-2xl: clamp(3.5rem, 2.3333rem + 5.1852vw, 7rem);     /* 56 → 112: padding vertical de sección */
+  --espacio-3xl: clamp(5rem, 3.3333rem + 7.4074vw, 10rem);      /* 80 → 160 */
+
+  /* — Layout — */
+  --ancho-max: 84rem;            /* 1344 */
+  --ancho-texto: 44rem;
+  --margen-lateral: clamp(1.25rem, 0.8333rem + 1.8519vw, 2.5rem); /* 20 → 40 */
+  --alto-header: 4.5rem;
+
+  /* — Radios — */
+  --radio-xs: 4px;     /* chips TODO / etiquetas pequeñas */
+  --radio-sm: 8px;
+  --radio-md: clamp(12px, 0.6667rem + 0.7407vw, 18px);  /* tarjetas, fichas */
+  --radio-lg: clamp(16px, 0.8333rem + 1.1111vw, 24px);  /* fotos grandes, bloques */
+  --radio-pildora: 999px;  /* botones y chips */
+
+  /* — Sombras (cálidas, tono café) — */
+  --sombra-sm: 0 1px 2px rgb(43 31 23 / 0.08);
+  --sombra-md: 0 1px 0 rgb(0 0 0 / 0.05), 0 20px 40px -24px rgb(43 31 23 / 0.35);
+  --sombra-lg: 0 2px 0 rgb(0 0 0 / 0.04), 0 40px 80px -32px rgb(43 31 23 / 0.45);
+  --sombra-bolsa: drop-shadow(0 30px 30px rgb(0 0 0 / 0.24));  /* para filter: en PNG/WebP con alfa */
+
+  /* — Motion (compartido con A4) — */
+  --duracion-instantanea: 100ms;  /* cambios de estado (hover de color) */
+  --duracion-rapida: 200ms;       /* microinteracciones, chips pop-in */
+  --duracion-media: 350ms;        /* botones overshoot, flip de tarjeta (mitad) */
+  --duracion-lenta: 600ms;        /* cambio de tema por edición, mask reveal */
+  --duracion-escena: 900ms;       /* liquid transition completa, transición de página */
+  --duracion-dibujo: 1600ms;      /* line draw de un tramo */
+  --escalonado: 60ms;             /* stagger entre elementos (palabras, chips) */
+
+  --curva-salida: cubic-bezier(0.22, 1, 0.36, 1);        /* entra y frena: revelados, cambios de tema */
+  --curva-entrada: cubic-bezier(0.64, 0, 0.78, 0);       /* sale acelerando: elementos que se van */
+  --curva-entrada-salida: cubic-bezier(0.65, 0, 0.35, 1); /* escenas, liquid transition */
+  --curva-rebote: cubic-bezier(0.34, 1.56, 0.64, 1);     /* overshoot leve: botones y CTA */
+  --curva-lineal: linear;                                 /* scrub con scroll */
+
+  /* — Capas — */
+  --z-base: 0;
+  --z-sobre: 10;
+  --z-header: 100;
+  --z-menu: 200;
+  --z-transicion: 300;  /* liquid / mask transition por encima de todo */
+  --z-foco: 400;
+}
+
+/* Temas por edición: aplicar en <body>, una <section> o una tarjeta. */
+[data-tema="old-times"]     { --tema-fondo: var(--ed-old-times-ficha);     --tema-texto: var(--ed-old-times-texto);     --tema-acento: var(--ed-old-times-banda);     --tema-sobre-acento: var(--ed-old-times-sobre); }
+[data-tema="floral"]        { --tema-fondo: var(--ed-floral-ficha);        --tema-texto: var(--ed-floral-texto);        --tema-acento: var(--ed-floral-banda);        --tema-sobre-acento: var(--ed-floral-sobre); }
+[data-tema="funky"]         { --tema-fondo: var(--ed-funky-ficha);         --tema-texto: var(--ed-funky-texto);         --tema-acento: var(--ed-funky-banda);         --tema-sobre-acento: var(--ed-funky-sobre); }
+[data-tema="mieles-negras"] { --tema-fondo: var(--ed-mieles-negras-ficha); --tema-texto: var(--ed-mieles-negras-texto); --tema-acento: var(--ed-mieles-negras-banda); --tema-sobre-acento: var(--ed-mieles-negras-sobre); }
+[data-tema="robusta"]       { --tema-fondo: var(--ed-robusta-ficha);       --tema-texto: var(--ed-robusta-texto);       --tema-acento: var(--ed-robusta-banda);       --tema-sobre-acento: var(--ed-robusta-sobre); }
+/* Temas de sección sin edición */
+[data-tema="papel"]  { --tema-fondo: var(--paleta-papel); --tema-texto: var(--paleta-cafe); --tema-acento: var(--paleta-cafe); --tema-sobre-acento: var(--paleta-crema); }
+[data-tema="oscuro"] { --tema-fondo: var(--paleta-cafe);  --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
+[data-tema="verde"]  { --tema-fondo: var(--paleta-verde); --tema-texto: var(--paleta-crema); --tema-acento: var(--paleta-oro); --tema-sobre-acento: var(--paleta-cafe); --paleta-foco: var(--paleta-foco-oscuro); --paleta-linea: var(--paleta-linea-clara); }
+
+/* Movimiento reducido: A4 lee estas variables; con 0 ms las escenas quedan en su estado final. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duracion-rapida: 0ms;
+    --duracion-media: 0ms;
+    --duracion-lenta: 0ms;
+    --duracion-escena: 0ms;
+    --duracion-dibujo: 0ms;
+    --escalonado: 0ms;
+  }
+}
+
+/* ───────────────────────── 3. Tailwind v4: utilidades desde los tokens ─────────────────────────
+   `inline` hace que la utilidad use var(--…) en vez de copiar el valor, así los temas funcionan. */
+@theme inline {
+  --font-display: var(--familia-display);
+  --font-texto: var(--familia-texto);
+  --font-acento: var(--familia-acento);
+  --font-mono: var(--familia-mono);
+
+  --color-crema: var(--paleta-crema);
+  --color-papel: var(--paleta-papel);
+  --color-crema-2: var(--paleta-crema-2);
+  --color-cafe: var(--paleta-cafe);
+  --color-cafe-2: var(--paleta-cafe-2);
+  --color-linea: var(--paleta-linea);
+  --color-foco: var(--paleta-foco);
+  --color-verde: var(--paleta-verde);
+  --color-beige: var(--paleta-beige);
+  --color-oro: var(--paleta-oro);
+  --color-error: var(--paleta-error);
+  --color-tema-fondo: var(--tema-fondo);
+  --color-tema-texto: var(--tema-texto);
+  --color-tema-acento: var(--tema-acento);
+  --color-tema-sobre-acento: var(--tema-sobre-acento);
+
+  --text-mono: var(--texto-mono);
+  --text-sm: var(--texto-sm);
+  --text-base: var(--texto-base);
+  --text-lead: var(--texto-lead);
+  --text-h4: var(--texto-h4);
+  --text-h3: var(--texto-h3);
+  --text-h2: var(--texto-h2);
+  --text-h1: var(--texto-h1);
+  --text-hero: var(--texto-hero);
+  --text-precio: var(--texto-precio);
+
+  --radius-xs: var(--radio-xs);
+  --radius-sm: var(--radio-sm);
+  --radius-md: var(--radio-md);
+  --radius-lg: var(--radio-lg);
+  --radius-pildora: var(--radio-pildora);
+
+  --shadow-sm: var(--sombra-sm);
+  --shadow-md: var(--sombra-md);
+  --shadow-lg: var(--sombra-lg);
+
+  --ease-salida: var(--curva-salida);
+  --ease-entrada: var(--curva-entrada);
+  --ease-entrada-salida: var(--curva-entrada-salida);
+  --ease-rebote: var(--curva-rebote);
+
+  --spacing-3xs: var(--espacio-3xs);
+  --spacing-2xs: var(--espacio-2xs);
+  --spacing-xs: var(--espacio-xs);
+  --spacing-sm: var(--espacio-sm);
+  --spacing-md: var(--espacio-md);
+  --spacing-lg: var(--espacio-lg);
+  --spacing-xl: var(--espacio-xl);
+  --spacing-2xl: var(--espacio-2xl);
+  --spacing-3xl: var(--espacio-3xl);
+}
