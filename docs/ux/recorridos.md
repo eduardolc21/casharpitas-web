@@ -77,7 +77,7 @@ WhatsApp: "Hola, quiero estudiar café y no sé por qué curso empezar. Mi exper
 
 ## 2. B2C comprar café — consumidor de especialidad
 
-**Lo que necesita:** ver las 5 ediciones con precio, saber a qué sabe cada una, y pedir sin fricción. Envío: "a todo el Perú" (costo `TODO`).
+**Lo que necesita:** ver las 5 ediciones con precio, saber a qué sabe cada una, y pedir sin fricción. Envío: Moyobamba sin costo; resto del Perú por agencia, 2 a 5 días hábiles, costo según destino informado por WhatsApp (DEMO, `datos-demo.md` §2). Grano entero o molido a pedido (DEMO).
 
 ### 2A. Llega desde Instagram a Café
 ```
@@ -117,7 +117,7 @@ Mismo recorrido, el botón cambia: "Agregar al carrito" (1) → Carrito (2) → 
    │ [llena: nombre, organización, tipo (cooperativa / productor / tostador / cafetería / institución / otro), servicio, volumen aprox., WhatsApp o correo, mensaje]
    │ clic 3: Enviar
    ↓
-/es/contacto/gracias/  "Te escribimos en ___" (TODO: plazo de respuesta, Eduardo/cliente)
+/es/contacto/gracias/  "Te respondemos en el día" (DEMO: `datos-demo.md` §6; horario lun–sáb 8:00–18:00, DEMO)
 ```
 **3 clics.** Si en la tarjeta de un servicio toca "Consultar este servicio", el formulario se abre con ese servicio ya marcado (mismo número de clics, un campo menos).
 
@@ -138,8 +138,8 @@ Entra por Nosotros (historia, equipo, logros) → banda CTA "¿Trabajas con prod
 ### 3E. Cafetería que quiere capacitar a su equipo
 Puede entrar por Escuela o por Laboratorio. Las dos tienen la salida:
 - Escuela → ruta "A tu medida" → "Capacitación para tu equipo" → WhatsApp (3 clics desde Inicio).
-- Laboratorio → servicio "Capacitación a jóvenes y equipos" → Consultar → Enviar (3).
-`TODO:` A1 confirma si se ofrece capacitación a cafeterías; si no, se quita la línea de Escuela.
+- Laboratorio → servicio "Capacitación de equipos" → Consultar → Enviar (3).
+Confirmado como servicio "Capacitación de equipos" (cooperativas, cafeterías, instituciones) en `datos-demo.md` §3 (DEMO).
 
 ---
 
@@ -161,11 +161,11 @@ Número: **51 986 429 960** (`https://wa.me/51986429960?text=…`, texto codific
 |---|---|---|
 | Cabecera / Inicio / Nosotros | "Hola, vengo de la web de Casharpitas y quiero información." | "Hi, I found Casharpitas online and would like some information." |
 | Escuela (general) | "Hola, quiero estudiar café y no sé por qué curso empezar." | "Hi, I want to study coffee and need help choosing a course." |
-| Ficha de curso | "Hola, quiero inscribirme en {curso} (nivel: ___). ¿Próxima fecha y precio?" | "Hi, I'd like to enrol in {course} (level: ___). Next date and price?" |
+| Ficha de curso | "Hola, quiero inscribirme en {curso} (nivel: ___). ¿Próxima fecha, precio y cupos?" | "Hi, I'd like to enrol in {course} (level: ___). Next date and price?" |
 | Cursos a medida | "Hola, quiero un curso a medida para ___ personas sobre ___." | — |
 | Laboratorio (general) | "Hola, somos ___ y queremos hablar de nuestro lote." | "Hi, we are ___ and want to talk about our coffee lot." |
 | Servicio | "Hola, nos interesa {servicio} para ___ (volumen aprox.: ___)." | "Hi, we're interested in {service} for ___ (approx. volume: ___)." |
-| Edición | "Hola, quiero pedir Perro Bravo {edición} (250 g, S/ {precio}). Cantidad: ___. Ciudad: ___." | "Hi, I'd like to order Perro Bravo {edition} (250 g, S/ {price}). Qty: ___. City: ___." |
+| Edición | "Hola, quiero pedir Perro Bravo {edición} (250 g, S/ {precio}). ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___." | "Hi, I'd like to order Perro Bravo {edition} (250 g, S/ {price}). Qty: ___. City: ___." |
 | Café (general) | "Hola, quiero pedir café Perro Bravo." | "Hi, I'd like to order Perro Bravo coffee." |
 
 Reglas: siempre se dice de qué página viene; los huecos `___` invitan a completar sin obligar; nunca se promete precio o fecha que no esté en el sitio.
@@ -177,10 +177,13 @@ Un solo formulario, dos lugares. El campo **"¿En qué te ayudamos?"** cambia lo
 | Tipo | Campos extra |
 |---|---|
 | Quiero inscribirme en un curso | Curso (lista de 10), nivel (si aplica) |
-| Soy organización / mi lote | Tipo de organización, servicio de interés, volumen aproximado |
-| Quiero comprar café | Edición(es), cantidad, ciudad (`TODO:` en etapa 2 esto pasa al carrito) |
+| Soy organización / mi lote | Tipo de organización, servicio de interés (Análisis de lote · Perfilamiento de tueste · Asesoría en postcosecha · Capacitación de equipos · Visita), volumen aproximado |
+| Quiero comprar café | Edición(es), grano o molido (y método), cantidad, ciudad (en la etapa 2 esto pasa al carrito) |
 | Otra consulta | — |
 
 Siempre: nombre, WhatsApp o correo (uno de los dos obligatorio), mensaje, consentimiento con enlace a Privacidad.
 Precarga por URL: `?tipo=curso&curso=barista-skills`, `?tipo=organizacion&servicio=postcosecha`, `?tipo=cafe&edicion=floral`.
 Envío: `TODO:` A5 propone el servicio (GitHub Pages es estático: Formspree, Web3Forms o similar; en Hostinger, PHP). Sin JavaScript, el formulario sigue funcionando con todos los campos visibles.
+
+## 7. Visitas (B2B y alumnos)
+Visitas al laboratorio y a Casharpitas Farm con cita previa por WhatsApp (DEMO, `datos-demo.md` §3): Laboratorio `#visitas` → "Agendar visita por WhatsApp" (1) → Enviar (2). Responde la objeción de A1 del tostador que quiere conocer las fincas.

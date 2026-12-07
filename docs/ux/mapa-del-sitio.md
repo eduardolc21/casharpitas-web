@@ -37,20 +37,22 @@
 
 | Ruta | Curso | Slug (igual en ES y EN) | Entidad | Niveles | Duración | Modalidad |
 |---|---|---|---|---|---|---|
-| **Empieza aquí** | Introduction to Coffee | `introduction-to-coffee` | SCA | — | TODO | TODO |
+| **Empieza aquí** | Introduction to Coffee | `introduction-to-coffee` | SCA | Inicial | 1 día (DEMO) | Presencial (DEMO) |
 | **Barra** | Barista Skills | `barista-skills` | SCA | Foundation · Intermediate · Professional | 3 días | Presencial |
 | | Brewing | `brewing` | SCA | Foundation · Intermediate | 2 días | Presencial |
 | **Cata** | Coffee Cupping | `coffee-cupping` | SCA | Foundation · Intermediate · Professional | 2–3 días | Presencial |
-| | Sensory Professional | `sensory-professional` | SCA | — | TODO | TODO |
-| | CVA for Cuppers | `cva-for-cuppers` | SCA | — | TODO | TODO |
-| | Q Grader | `q-grader` | CQI (`TODO:` confirmar; el PDF dice SCA) | — | TODO | TODO |
+| | Sensory Professional | `sensory-professional` | SCA | Intermedio / Profesional (DEMO) | 3 días (DEMO) | Presencial (DEMO) |
+| | CVA for Cuppers | `cva-for-cuppers` | SCA | Intermedio (DEMO) | 2 días (DEMO) | Presencial (DEMO) |
+| | Q Arabica Grader | `q-arabica-grader` | **CQI** | Profesional, requiere experiencia en cata (DEMO) | 6 días (DEMO) | Presencial, Moyobamba (DEMO) |
 | **Tueste y café verde** | Roasting | `roasting` | SCA | Foundation · Intermediate | 3 días | Presencial |
 | | Green Coffee | `green-coffee` | SCA | Foundation · Intermediate | 3 días | Presencial |
 | **A tu medida** | Cursos personalizados | ES `a-medida` / EN `custom` | Casharpitas | Según necesidad | Variable | Presencial |
 
 - Los **niveles no generan fichas nuevas**: van como opciones dentro de la ficha del curso (y en el mensaje de WhatsApp: "Quiero inscribirme en Barista Skills, nivel ___").
 - Por qué rutas: el alumno piensa en "quiero trabajar en barra" o "quiero catar", no en códigos de módulo. Cada ruta responde "¿por dónde empiezo?" y muestra qué sigue (benchmark: SCA y Bettr).
-- Precio y fechas: "Consultar" en todos.
+- Precio y fechas: "Consultar" en todos. Inscripción: cupos limitados; la vacante se separa con un adelanto (DEMO, sin montos).
+- (DEMO) = dato simulado de `docs/datos-demo.md` §1, aprobado para la vista previa. En el contenido lleva `demo: true` (A1/A5) para reemplazarlo antes de publicar.
+- La escuela de catación y barismo se llama **Café del Huerto** (PDF de marca, `datos-demo.md` §0). Propuesta: la página sigue siendo "Escuela" en el menú y en la URL (es lo que busca el usuario) y el H1 o el sello dicen "Escuela Café del Huerto". A1 decide el texto.
 
 ### 2.2 Fichas de edición (5)
 
@@ -66,15 +68,18 @@ Los slugs de edición no se traducen: "Mieles Negras" es nombre propio también 
 
 ### 2.3 Anclas de Laboratorio (sin página propia)
 
-| Servicio | Ancla ES | Ancla EN |
-|---|---|---|
-| Catación y perfilamiento | `#catacion` | `#cupping` |
-| Evaluación de calidad por lote | `#evaluacion-de-lote` | `#lot-assessment` |
-| Mejora de postcosecha (fermentación y secado) | `#postcosecha` | `#post-harvest` |
-| Acompañamiento a productores | `#acompanamiento` | `#farmer-support` |
-| Formación práctica en campo | `#formacion-en-campo` | `#field-training` |
-| Capacitación a jóvenes y equipos | `#capacitacion` | `#training` |
-| Formulario B2B | `#hablemos` | `#lets-talk` |
+Los datos demo (`docs/datos-demo.md` §3) definen **4 servicios con ficha** (qué incluye, muestra, plazo, precio). Los 6 servicios de la web actual (mapa de mensajes de A1) se agrupan dentro de ellos para no repetir:
+
+| Servicio (ficha) | Agrupa (6 de la web actual) | Ancla ES | Ancla EN |
+|---|---|---|---|
+| Análisis de lote | Catación y perfilamiento · Evaluación de calidad por lote | `#analisis-de-lote` | `#lot-analysis` |
+| Perfilamiento de tueste | (perfilamiento) | `#perfilamiento-de-tueste` | `#roast-profiling` |
+| Asesoría en postcosecha | Mejora de postcosecha · Acompañamiento a productores | `#postcosecha` | `#post-harvest` |
+| Capacitación de equipos | Formación práctica en campo · Capacitación a jóvenes | `#capacitacion` | `#training` |
+| Visitas al laboratorio y a Casharpitas Farm | — | `#visitas` | `#visits` |
+| Formulario B2B | — | `#hablemos` | `#lets-talk` |
+
+`TODO:` A1 confirma esta agrupación (4 fichas en vez de 6 tarjetas).
 
 Por qué anclas y no fichas: el B2B no compra un servicio suelto; describe su caso y pide una propuesta. Una página con todo + un formulario al final es un clic menos y menos páginas que mantener en dos idiomas. Si en la etapa 2 un servicio necesita SEO propio, se le crea ficha sin romper las anclas.
 
@@ -148,7 +153,7 @@ infoperrobravo@gmail.com · @perrobravofarm
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ [Logo claro]                 ESCUELA            LABORATORIO      CAFÉ       │
 │ Escuela y laboratorio        Cursos SCA         Servicios        Perro Bravo│
-│ de café de San Martín.       Q Grader (CQI)     Método           Old Times  │
+│ de café de San Martín.       Q Grader (CQI)     Análisis de lote           Old Times  │
 │ Poco floro, más acción,      Cursos a medida    Hablemos de      Floral     │
 │ más café.                    Ver todos          tu lote          Funky      │
 │                                                                  Mieles N.  │
@@ -188,6 +193,8 @@ infoperrobravo@gmail.com · @perrobravofarm
 
 - **Curso:** `slug, nombre, ruta, emisor (SCA|CQI|Casharpitas), niveles[], duración, modalidad, para_quien, aprendes[], requisitos, siguiente[], precio: "consultar", fechas: "consultar", whatsapp_mensaje{es,en}, imagen`.
 - **Edición:** `slug, nombre, variedad, proceso, notas[], cuerpo, posgusto, precio (número, PEN), peso_g: 250, molienda[] (TODO), color_banda, color_ficha, imagen_bolsa, whatsapp_mensaje{es,en}, sku (etapa 2), stock (etapa 2), disponible (bool)`.
-- **Servicio:** `ancla{es,en}, nombre, para_quien, que_incluye[], entregable, imagen`.
+- **Servicio:** `ancla{es,en}, nombre, para_quien, que_incluye[], muestra, plazo_resultados, entregable, precio: "consultar", demo (bool), imagen`.
+- **Envíos (Café):** `presentaciones[], tueste, local{zona, costo}, nacional{medio, plazo, costo}, pago[], demo: true`.
+- **FAQ:** `pagina, pregunta, respuesta, demo (bool)` (una lista por página: Escuela, Laboratorio, Café).
 
 A1 es dueño de los textos (`src/content/`); A2 solo fija qué campos necesita cada plantilla.
