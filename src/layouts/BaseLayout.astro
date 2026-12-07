@@ -1,7 +1,8 @@
 ---
 /**
  * Layout base de todas las páginas.
- * - <html lang> correcto, título (sin duplicar "· Casharpitas"), descripción, canonical, Open Graph.
+ * - <html lang> correcto, título vía formatDocumentTitle() (sin duplicar "· Casharpitas").
+ * - Open Graph completo (og:title, og:description, og:type, og:image, og:image:alt, og:locale) y JSON-LD tipado (src/i18n/seo.ts).
  * - Precarga de fonts/archivo-latin.woff2 con withBase().
  * - <link rel="alternate" hreflang> para es, en y x-default.
  * - Enlace "saltar al contenido", cabecera global, <main id="contenido"> y pie de página.
@@ -21,6 +22,13 @@ import {
   type SectionKey,
 } from '../config';
 import { getDict } from '../i18n';
+import {
+  formatDocumentTitle,
+  serializeJsonLd,
+  type JsonLdObject,
+  type OgMeta,
+} from '../i18n/seo';
+import { getDefaultOgImageAbsUrl } from '../lib/seo-helpers';
 import { pathWithoutLocale, withBase } from '../lib/url';
 import './global.css';
 
@@ -41,6 +49,12 @@ interface Props {
   transparentHero?: boolean;
   /** Tema opcional para <body> (p. ej. edición Perro Bravo). */
   bodyTema?: string;
+  /** Metadatos Open Graph generados con getPageOg / getCourseOg / getProductOg. */
+  og?: OgMeta;
+  /** URL absoluta opcional para og:image (por defecto casharpitas-og.jpg 1200×630). */
+  ogImageUrl?: string;
+  /** Uno o varios bloques JSON-LD generados con src/i18n/seo.ts. */
+  jsonLd?: JsonLdObject | readonly JsonLdObject[];
   noindex?: boolean;
   showHeader?: boolean;
   showFooter?: boolean;
@@ -55,6 +69,9 @@ const {
   headerWhatsappMessage,
   transparentHero = false,
   bodyTema,
+  og,
+  ogImageUrl,
+  jsonLd,
   noindex = false,
   showHeader = true,
   showFooter = true,
@@ -66,8 +83,13 @@ const hrefs = Object.fromEntries(
   LOCALES.map((l) => [l, getAbsoluteLocaleUrl(l, pathFor(l))]),
 ) as Record<Locale, string>;
 
-const alreadyHasBrand = new RegExp(`\\b${SITE_NAME}\\b`, 'i').test(title);
-const fullTitle = alreadyHasBrand ? title : `${title} · ${SITE_NAME}`;
+const fullTitle = formatDocumentTitle(title);
+const ogTitle = og?.title ?? fullTitle;
+const ogDescription = og?.description ?? description;
+const ogType = og?.type ?? 'website';
+const ogLocale = og?.locale ?? OG_LOCALE[lang];
+const ogImage = ogImageUrl ?? getDefaultOgImageAbsUrl(Astro.site);
+const ogImageAlt = og?.imageAlt ?? fullTitle;
 const t = getDict(lang).ui;
 ---
 
@@ -92,24 +114,32 @@ const t = getDict(lang).ui;
       crossorigin
     />
 
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={hrefs[lang]} />
-    <meta property="og:locale" content={OG_LOCALE[lang]} />
+    <meta property="og:locale" content={ogLocale} />
     {
       LOCALES.filter((l) => l !== lang).map((l) => (
         <meta property="og:locale:alternate" content={OG_LOCALE[l]} />
       ))
     }
-    <!-- TODO: og:image definitiva cuando A1/A3 cierren la portada social -->
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={ogTitle} />
+    <meta name="twitter:description" content={ogDescription} />
+    <meta name="twitter:image" content={ogImage} />
+    {jsonLd && <script type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />}
     <slot name="head" />
   </head>
   <body
     data-tema={bodyTema}
-    class="min-h-dvh flex flex-col bg-crema text-cafe antialiased overflow-x-clip"
+    class:list={[
+      'min-h-dvh flex flex-col antialiased overflow-x-clip',
+      bodyTema ? 'bg-tema-fondo text-tema-texto' : 'bg-crema text-cafe',
+    ]}
   >
     <a
       href="#contenido"

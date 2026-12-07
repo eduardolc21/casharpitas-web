@@ -16,7 +16,7 @@
  */
 import { FORM_ENDPOINT, whatsappUrl, type Locale } from '../../config';
 import { getDict } from '../../i18n';
-import { sectionUrl } from '../../lib/url';
+import { sectionUrl, withBase } from '../../lib/url';
 import Button from './Button.astro';
 
 type FormTone = 'tu' | 'usted';
@@ -58,7 +58,7 @@ const {
     { slug: 'q-arabica-grader', label: 'Q Arabica Grader (CQI)' },
     { slug: 'roasting', label: 'Roasting (SCA)' },
     { slug: 'green-coffee', label: 'Green Coffee (SCA)' },
-    { slug: 'a-medida', label: 'Cursos personalizados' },
+    { slug: lang === 'en' ? 'custom' : 'a-medida', label: lang === 'en' ? 'Custom courses' : 'Cursos personalizados' },
   ],
   editions = [
     { slug: 'old-times', label: 'Old Times · S/ 25.00' },
@@ -93,7 +93,8 @@ const copy = {
 const privacyHref = sectionUrl(lang, 'privacidad');
 const thanksHref = sectionUrl(lang, 'gracias');
 const [consentBefore, consentAfter] = copy.consentimiento.split('{politica}');
-const formAction = FORM_ENDPOINT || '/contacto.php';
+const formAction = FORM_ENDPOINT || withBase('/contacto.php');
+const emailPlaceholder = lang === 'en' ? 'name@example.com' : 'nombre@correo.com';
 
 const serviceOptions = [
   { value: 'analisis-de-lote', label: t.pie.analisisLote },
@@ -138,7 +139,7 @@ const labelClass = 'block text-sm font-semibold text-cafe mb-1.5';
   <!-- Campo trampa anti-spam (honeypot): oculto para personas, si se rellena se descarta el envío -->
   <div class="sr-only" aria-hidden="true">
     <label for={`${idPrefix}-website`}>
-      {lang === 'en' ? 'Leave this field empty' : 'No completes este campo'}
+      {t.a11y.campoTrampa}
     </label>
     <input
       id={`${idPrefix}-website`}
@@ -221,7 +222,7 @@ const labelClass = 'block text-sm font-semibold text-cafe mb-1.5';
           type="email"
           inputmode="email"
           autocomplete="email"
-          placeholder="nombre@correo.com"
+          placeholder={emailPlaceholder}
           class={fieldClass}
         />
         <p id={`${idPrefix}-correo-err`} data-err-for="correo" class="form-error hidden" role="alert"></p>
@@ -600,7 +601,7 @@ const labelClass = 'block text-sm font-semibold text-cafe mb-1.5';
           statusBox.classList.remove('hidden');
         }
         if (submitBtn) submitBtn.disabled = false;
-        if (submitText) submitText.textContent = form.dataset.submitLabel ?? 'Enviar';
+        if (submitText) submitText.textContent = form.dataset.submitLabel ?? '';
       }
     });
   });

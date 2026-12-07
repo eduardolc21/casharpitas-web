@@ -180,4 +180,68 @@
     scrollbar-width: thin;
     scrollbar-color: var(--paleta-linea) transparent;
   }
+
+  /* Tipografía de contenido Markdown (fichas de curso, edición, Nosotros, Privacidad) */
+  .prose-editorial {
+    max-width: var(--medida-texto);
+    color: var(--paleta-cafe);
+    font-size: var(--texto-base);
+    line-height: var(--interlinea-texto);
+  }
+  .prose-editorial h2 {
+    font-family: var(--familia-display);
+    font-stretch: var(--ancho-condensado);
+    font-variation-settings: 'wdth' 62;
+    font-weight: var(--peso-display);
+    font-size: var(--texto-h3);
+    text-transform: uppercase;
+    line-height: 1;
+    margin-top: 2.25rem;
+    margin-bottom: 0.85rem;
+    color: var(--paleta-cafe);
+  }
+  .prose-editorial h2:first-child {
+    margin-top: 0;
+  }
+  .prose-editorial p {
+    margin-top: 0.9rem;
+    color: var(--paleta-cafe-2);
+  }
+  .prose-editorial p strong {
+    color: var(--paleta-cafe);
+    font-weight: var(--peso-bold);
+  }
+  .prose-editorial ul {
+    margin-top: 0.85rem;
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--paleta-cafe-2);
+    display: grid;
+    gap: 0.45rem;
+  }
+  .prose-editorial li strong {
+    color: var(--paleta-cafe);
+  }
+  .prose-editorial blockquote {
+    margin-block: 1.75rem;
+    padding: 1.25rem 1.5rem;
+    border-left: 4px solid var(--paleta-verde);
+    background: var(--paleta-crema);
+    border-radius: 0 var(--radio-md) var(--radio-md) 0;
+    font-family: var(--familia-acento);
+    font-style: italic;
+    font-size: var(--texto-lead);
+    line-height: 1.35;
+    color: var(--paleta-cafe);
+  }
+  .prose-editorial blockquote p {
+    margin: 0;
+    color: inherit;
+  }
+  .prose-editorial a {
+    color: var(--paleta-verde);
+    font-weight: var(--peso-semi);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
 }

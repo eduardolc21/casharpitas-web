@@ -1,0 +1,81 @@
+---
+/**
+ * Bloque de Preguntas Frecuentes reutilizable con <details> nativo (funciona sin JS).
+ * Usado en Escuela, fichas de curso, Laboratorio, Café y fichas de edición.
+ */
+import type { Locale } from '../../config';
+import { getDict } from '../../i18n';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+export interface FaqItem {
+  readonly p: string;
+  readonly r: string;
+  readonly demo?: boolean;
+}
+
+interface Props {
+  lang: Locale;
+  items: readonly FaqItem[];
+  title?: string;
+  whatsappMessage?: string;
+  ctaLabel?: string;
+  bg?: 'crema' | 'papel';
+  id?: string;
+}
+
+const {
+  lang,
+  items,
+  title,
+  whatsappMessage,
+  ctaLabel,
+  bg = 'papel',
+  id,
+} = Astro.props;
+
+const t = getDict(lang).ui;
+const heading = title ?? t.faq.titulo;
+const waLabel = ctaLabel ?? t.botones.otraDuda;
+const waMsg = whatsappMessage ?? t.whatsapp.general;
+---
+
+<section
+  id={id}
+  data-tema={bg === 'papel' ? 'papel' : undefined}
+  class:list={['py-2xl border-t border-linea', bg === 'papel' ? 'bg-papel text-cafe' : 'bg-crema text-cafe']}
+>
+  <div class="wrap max-w-4xl">
+    <h2 class="tipo-titular text-h2 text-cafe mb-8">{heading}</h2>
+
+    <div class="divide-y divide-linea border-y border-linea">
+      {
+        items.map((item) => (
+          <details class="group py-1">
+            <summary class="flex items-center justify-between gap-4 py-4 min-h-[48px] cursor-pointer list-none text-base sm:text-lg font-bold text-cafe hover:text-verde transition-colors">
+              <span>{item.p}</span>
+              <span
+                aria-hidden="true"
+                class="shrink-0 w-7 h-7 rounded-pildora border border-cafe/30 inline-grid place-items-center text-sm font-mono transition-transform duration-200 group-open:rotate-45"
+              >
+                +
+              </span>
+            </summary>
+            <div class="pb-5 pr-8 text-base text-cafe-2 leading-relaxed max-w-[62ch]">
+              <p>{item.r}</p>
+            </div>
+          </details>
+        ))
+      }
+    </div>
+
+    <div class="mt-8">
+      <WhatsAppButton lang={lang} message={waMsg} label={waLabel} variant="secundario" />
+    </div>
+  </div>
+</section>
+
+<style>
+  details summary::-webkit-details-marker {
+    display: none;
+  }
+</style>
