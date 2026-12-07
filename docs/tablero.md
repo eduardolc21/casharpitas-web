@@ -16,10 +16,15 @@
 | Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Aprobada (A+B; decisiones en decisiones.md) | — |
 | Publicar vista previa en GitHub Pages | A0 | Pages activado, push hecho | — |
 | Tokens de diseño (`src/styles/tokens.css`) + sistema + fuentes woff2 | A3 `arte` | En curso (fase 2) | — |
-| Textos ES en `src/content/` + `src/i18n/` | A1 `estratega` | En curso (fase 2) | — |
+| Textos ES en `src/content/` + `src/i18n/` | A1 `estratega` | Entregado y fusionado en main; A1 en pausa hasta la fase 3 (EN + SEO) | — |
+| Campos route/highlights/next (cursos) y whatsappMessage (cafés) en el esquema | A5 `frontend` | En curso | — |
 | Prototipos de efectos en `src/pages/lab/` con tokens provisionales | A4 `motion` | En curso (fase 2, adelanto) | Tokens de A3 para cerrar |
 
 ## Datos que faltan del cliente
+- TODO: validar con los instructores el temario «Qué aprendes» de los 10 cursos (redactado desde los programas públicos SCA/CQI)
+- TODO: razón social y RUC (pie y Privacidad)
+- TODO: años de los hitos para la línea de tiempo de Nosotros
+
 Simulado para la demo (`docs/datos-demo.md`, marcador DEMO): duraciones de los 4 programas del PDF, envíos, servicios B2B, quién tuesta, tono B2B, horario. Resuelto con fuentes: "Café del Huerto" = escuela de Casharpitas; CAPISAM se cita como en el PDF.
 Resuelto el 6 dic: contactos (valen para todo), cursos (ambas listas), Robusta, Mieles Negras = Pache, imágenes IA aprobadas para la demo.
 - TODO: confirmar la dirección (candidata: Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba, de la web actual)
