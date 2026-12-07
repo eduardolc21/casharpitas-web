@@ -1,0 +1,20 @@
+---
+import LabLayout from './_LabLayout.astro';
+import ImageAccordion from '../../components/motion/ImageAccordion.astro';
+import { rutas } from './_datos-escuela';
+---
+<LabLayout title="Image accordion" intro="Escuela: «Elige tu ruta». 5 rutas, 10 cursos. Pasa el mouse, haz clic o recorre con Tab y las flechas ←/→.">
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>≥ 900 px: acordeón horizontal, una ruta siempre abierta (Empieza aquí).</li>
+      <li>&lt; 900 px: lista con las 5 rutas abiertas e índice de chips fijo.</li>
+      <li>Sin JS: lista abierta. Reduced-motion: sin animar ancho ni fundidos.</li>
+      <li>Textos de ruta provisionales (A1). «Ver curso» apunta a fichas que aún no existen.</li>
+    </ul>
+  </div>
+  <section class="lab-wrap" style="padding-block: 3rem 6rem">
+    <h2 class="mono" style="margin:0 0 1rem">Elige tu ruta</h2>
+    <ImageAccordion rutas={rutas} />
+  </section>
+</LabLayout>

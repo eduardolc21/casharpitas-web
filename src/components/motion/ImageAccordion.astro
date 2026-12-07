@@ -1,0 +1,226 @@
+---
+/**
+ * ImageAccordion — «Elige tu ruta» (Escuela). A4.
+ *
+ * 5 paneles = 5 rutas de aprendizaje; el panel abierto muestra las tarjetas de
+ * sus cursos. Uno siempre abierto (por defecto el primero).
+ *
+ * Props
+ *   rutas      Ruta[] (ver tipo abajo). Cada curso: slug, nombre, entidad, duracion, demo?
+ *   abierta    id de la ruta abierta al cargar (defecto: la primera)
+ *   lang       'es' | 'en'
+ *   whatsapp   número en formato internacional sin '+' (defecto 51986429960, brief §3)
+ *   hrefCurso  (slug) => URL de la ficha del curso (defecto /<lang>/escuela/<slug>/ con la base)
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS: los 5 paneles abiertos, uno debajo del otro (todo el contenido visible).
+ *   - ≥ 900 px con JS: acordeón horizontal. Se abre con hover (intención 90 ms), clic,
+ *     foco de teclado, Enter/Espacio y flechas ←/→ entre cabeceras.
+ *   - < 900 px (móvil/táctil): SIN acordeón. Lista vertical con las 5 rutas abiertas e
+ *     índice de chips fijo arriba (wireframe escuela §2): inscribirse no cuesta un toque extra.
+ *   - prefers-reduced-motion: mismo comportamiento, sin animar el ancho ni los fundidos.
+ * Accesibilidad: cada cabecera es <button aria-expanded aria-controls>; los paneles
+ * cerrados quedan `inert` (fuera del orden de tabulación) solo en modo acordeón.
+ */
+import type { ImageMetadata } from 'astro';
+
+export interface Curso { slug: string; nombre: string; entidad: string; duracion: string; demo?: boolean }
+export interface Ruta { id: string; nombre: string; linea: string; foto: ImageMetadata; alt: string; cursos: Curso[] }
+interface Props {
+  rutas: Ruta[];
+  abierta?: string;
+  lang?: 'es' | 'en';
+  whatsapp?: string;
+  hrefCurso?: (slug: string) => string;
+}
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const {
+  rutas,
+  lang = 'es',
+  abierta = rutas[0]?.id,
+  whatsapp = '51986429960',
+  hrefCurso = (slug: string) => `${base}/${lang}/${lang === 'es' ? 'escuela' : 'school'}/${slug}/`,
+} = Astro.props;
+
+const t = {
+  es: { cursos: (n: number) => `${n} ${n === 1 ? 'curso' : 'cursos'}`, rutas: 'Rutas', precio: 'Precio y fechas: consultar', modalidad: 'Presencial · Moyobamba', inscribete: 'Inscríbete', ver: 'Ver curso', msg: (c: string) => `Hola, quiero inscribirme en el curso ${c}. ¿Cuándo es el próximo grupo?` },
+  en: { cursos: (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`, rutas: 'Paths', precio: 'Price and dates: ask us', modalidad: 'In person · Moyobamba', inscribete: 'Enroll', ver: 'See course', msg: (c: string) => `Hi, I'd like to enroll in the ${c} course. When is the next group?` },
+}[lang];
+const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(t.msg(curso))}`;
+---
+
+<div class="acc" data-acc>
+  <nav class="acc__indice" aria-label={t.rutas}>
+    <ul>
+      {rutas.map((r) => <li><a href={`#ruta-${r.id}`}>{r.nombre}</a></li>)}
+    </ul>
+  </nav>
+
+  <div class="acc__paneles">
+    {rutas.map((r, i) => (
+      <section class="acc__panel" id={`ruta-${r.id}`} data-id={r.id} data-abierto={r.id === abierta ? '' : undefined} style={`--i:${i}`}>
+        <img class="acc__foto" src={r.foto.src} width={r.foto.width} height={r.foto.height} alt={r.alt} loading="lazy" decoding="async" />
+        <h3 class="acc__cab">
+          <button type="button" class="acc__boton" id={`acc-b-${r.id}`} aria-expanded="true" aria-controls={`acc-c-${r.id}`}>
+            <span class="acc__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="acc__nombre">{r.nombre}</span>
+            <span class="acc__cuantos mono">{t.cursos(r.cursos.length)}</span>
+          </button>
+        </h3>
+        <div class="acc__contenido" id={`acc-c-${r.id}`} role="region" aria-labelledby={`acc-b-${r.id}`}>
+          <p class="acc__linea">{r.linea}</p>
+          <ul class="acc__cursos">
+            {r.cursos.map((c) => (
+              <li class="acc__curso" data-demo={c.demo ? '' : undefined}>
+                {/* DEMO: duración de los programas marcados demo (docs/datos-demo.md §1) */}
+                <span class="acc__entidad mono">{c.entidad}</span>
+                <h4>{c.nombre}</h4>
+                <p class="mono">{c.duracion} · {t.modalidad}</p>
+                <p class="acc__precio">{t.precio}</p>
+                <div class="acc__acciones">
+                  <a class="acc__btn acc__btn--wa" href={wa(c.nombre)} target="_blank" rel="noopener">{t.inscribete}<span class="sr"> — {c.nombre} (WhatsApp)</span></a>
+                  <a class="acc__btn" href={hrefCurso(c.slug)}>{t.ver}<span class="sr"> — {c.nombre}</span></a>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))}
+  </div>
+</div>
+
+<style>
+  .acc { --acc-veil: #2B1F17; position: relative; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .acc h3, .acc h4, .acc p, .acc ul { margin: 0; }
+  .acc ul { list-style: none; padding: 0; }
+
+  /* ---------- Base = lista vertical (sin JS y móvil) ---------- */
+  .acc__indice { position: sticky; top: 0; z-index: 3; background: var(--crema, #F6EEE3); padding-block: .75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--linea, #2B1F1733); }
+  .acc__indice ul { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding-inline: 1px; }
+  .acc__indice a {
+    display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; padding: .4rem .9rem; border-radius: 999px;
+    border: 1.5px solid var(--cafe, #2B1F17); color: var(--cafe, #2B1F17); text-decoration: none; font-weight: 600; font-size: .95rem;
+  }
+  .acc__paneles { display: grid; gap: 2rem; }
+  .acc__panel { position: relative; border-radius: var(--radio, 16px); overflow: hidden; background: var(--cafe, #2B1F17); color: var(--crema, #F6EEE3); scroll-margin-top: 5rem; }
+  .acc__foto { width: 100%; height: 7.5rem; object-fit: cover; }
+  .acc__boton {
+    all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem;
+    width: 100%; padding: 1rem 1.25rem .5rem;
+  }
+  .acc__boton:focus-visible { outline: 3px solid var(--oro, #F1C697); outline-offset: -3px; }
+  .acc__nombre { font-size: var(--t-h3, 1.75rem); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: 1; }
+  .acc__cuantos, .acc__num { color: var(--oro, #F1C697); }
+  .acc__contenido { padding: 0 1.25rem 1.25rem; display: grid; gap: 1rem; }
+  .acc__linea { font-family: var(--f-acento, Georgia, serif); font-style: italic; font-size: var(--t-lead, 1.25rem); line-height: 1.2; }
+  .acc__cursos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+  .acc__curso { background: var(--crema, #F6EEE3); color: var(--cafe, #2B1F17); border-radius: 12px; padding: 1rem; display: grid; gap: .4rem; align-content: start; }
+  .acc__curso h4 { font-size: 1.35rem; font-weight: 800; font-variation-settings: "wdth" 75; text-transform: uppercase; line-height: 1.02; }
+  .acc__entidad { justify-self: start; border: 1px solid currentColor; border-radius: 999px; padding: .15rem .55rem; }
+  .acc__precio { color: var(--cafe-2, #5C4A3A); font-size: .9rem; }
+  .acc__acciones { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+  .acc__btn {
+    display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .9rem; border-radius: 999px; font-weight: 700; font-size: .85rem;
+    text-transform: uppercase; letter-spacing: .03em; text-decoration: none; color: var(--cafe, #2B1F17); border: 2px solid var(--cafe, #2B1F17);
+    transition: transform var(--dur-rapida, 180ms) var(--ease-overshoot, ease);
+  }
+  .acc__btn--wa { background: var(--verde, #23644D); border-color: var(--verde, #23644D); color: #fff; }
+  .acc__btn:hover { transform: translateY(-2px); }
+  .acc__btn:focus-visible { outline: 3px solid var(--verde, #23644D); outline-offset: 2px; }
+
+  /* ---------- Acordeón horizontal (JS añade .acc--h en ≥ 900 px) ---------- */
+  .acc--h .acc__indice { display: none; }
+  .acc--h .acc__paneles { display: flex; gap: .5rem; height: clamp(34rem, 74vh, 40rem); }
+  .acc--h .acc__panel {
+    flex: 1 1 0; min-width: 4.75rem; display: flex; flex-direction: column; justify-content: flex-end;
+    transition: flex-grow var(--dur-lenta, 900ms) var(--ease-out, ease);
+  }
+  .acc--h .acc__panel[data-abierto] { flex-grow: 7; }
+  .acc--h .acc__foto { position: absolute; inset: 0; height: 100%; transition: transform var(--dur-lenta, 900ms) var(--ease-out, ease), filter var(--dur-media, 450ms); filter: saturate(.85); }
+  .acc--h .acc__panel:not([data-abierto]):hover .acc__foto { transform: scale(1.04); filter: saturate(1); }
+  .acc--h .acc__panel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, var(--acc-veil) 0%, color-mix(in srgb, var(--acc-veil) 70%, transparent) 45%, color-mix(in srgb, var(--acc-veil) 15%, transparent) 100%); }
+  .acc--h .acc__cab, .acc--h .acc__contenido { position: relative; z-index: 2; }
+  /* Cerrado: cabecera ocupa todo el panel, nombre en vertical. */
+  .acc--h .acc__panel:not([data-abierto]) .acc__cab { position: absolute; inset: 0; }
+  .acc--h .acc__panel:not([data-abierto]) .acc__boton {
+    height: 100%; padding: 1.25rem .9rem; flex-direction: column; flex-wrap: nowrap; justify-content: space-between; align-items: center;
+  }
+  .acc--h .acc__panel:not([data-abierto]) .acc__nombre { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+  .acc--h .acc__panel:not([data-abierto]) .acc__cuantos { writing-mode: vertical-rl; transform: rotate(180deg); }
+  .acc--h .acc__panel:not([data-abierto]) .acc__contenido { opacity: 0; visibility: hidden; position: absolute; }
+  /* Abierto: el contenido entra cuando el panel ya casi creció. */
+  .acc--h .acc__panel[data-abierto] .acc__boton { cursor: default; padding: 1.5rem 1.5rem .5rem; }
+  .acc--h .acc__panel[data-abierto] .acc__nombre { font-size: var(--t-h2, 3rem); }
+  .acc--h .acc__contenido { padding: 0 1.5rem 1.5rem; min-width: 26rem; }
+  .acc--h .acc__panel[data-abierto] .acc__contenido { animation: acc-entra var(--dur-media, 450ms) var(--ease-out, ease) .25s both; }
+  .acc--h .acc__panel[data-abierto] .acc__curso { animation: acc-entra var(--dur-media, 450ms) var(--ease-out, ease) both; animation-delay: calc(.3s + var(--n, 0) * 60ms); }
+  @keyframes acc-entra { from { opacity: 0; transform: translateY(12px); } }
+  .acc--h .acc__cursos { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .acc--h .acc__panel, .acc--h .acc__foto { transition: none; }
+    .acc--h .acc__panel[data-abierto] .acc__contenido, .acc--h .acc__panel[data-abierto] .acc__curso { animation: none; }
+  }
+</style>
+
+<script>
+  function init(root: HTMLElement) {
+    const paneles = [...root.querySelectorAll<HTMLElement>('.acc__panel')];
+    const botones = paneles.map((p) => p.querySelector<HTMLButtonElement>('.acc__boton')!);
+    const contenidos = paneles.map((p) => p.querySelector<HTMLElement>('.acc__contenido')!);
+    paneles.forEach((p) => p.querySelectorAll<HTMLElement>('.acc__curso').forEach((c, i) => c.style.setProperty('--n', String(i))));
+    const mq = window.matchMedia('(min-width: 900px)');
+    let horizontal = false;
+    let timer = 0;
+
+    function abrir(i: number) {
+      paneles.forEach((p, j) => {
+        const on = i === j;
+        p.toggleAttribute('data-abierto', on);
+        botones[j].setAttribute('aria-expanded', String(on));
+        contenidos[j].inert = !on;
+      });
+    }
+
+    function modo() {
+      horizontal = mq.matches;
+      root.classList.toggle('acc--h', horizontal);
+      if (horizontal) {
+        const i = Math.max(0, paneles.findIndex((p) => p.hasAttribute('data-abierto')));
+        abrir(i);
+      } else {
+        // Lista: todo abierto (cada ruta se puede plegar, pero empieza abierta).
+        paneles.forEach((p, j) => { p.setAttribute('data-abierto', ''); botones[j].setAttribute('aria-expanded', 'true'); contenidos[j].inert = false; contenidos[j].hidden = false; });
+      }
+    }
+
+    botones.forEach((b, i) => {
+      b.addEventListener('click', () => {
+        if (horizontal) return abrir(i);
+        const abierto = b.getAttribute('aria-expanded') === 'true';
+        b.setAttribute('aria-expanded', String(!abierto));
+        contenidos[i].hidden = abierto;
+      });
+      b.addEventListener('focus', () => { if (horizontal) abrir(i); });
+      b.addEventListener('keydown', (e) => {
+        if (!horizontal || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+        e.preventDefault();
+        const k = (i + (e.key === 'ArrowRight' ? 1 : -1) + botones.length) % botones.length;
+        botones[k].focus();
+      });
+      // Hover con intención: solo ratón, para que pasar el cursor de largo no abra todo.
+      paneles[i].addEventListener('pointerenter', (e) => {
+        if (!horizontal || e.pointerType !== 'mouse') return;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => abrir(i), 90);
+      });
+      paneles[i].addEventListener('pointerleave', () => clearTimeout(timer));
+    });
+
+    mq.addEventListener('change', modo);
+    modo();
+  }
+  document.querySelectorAll<HTMLElement>('[data-acc]').forEach(init);
+</script>
