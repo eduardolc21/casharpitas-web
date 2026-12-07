@@ -209,6 +209,7 @@ Resultado [WEB]: *Menos pérdidas. Más criterio. Más valor.*
 **CTA**
 - Principal: **Hablemos de tu lote** (formulario B2B: organización, tipo, servicio de interés, volumen aproximado, mensaje).
 - Secundario: **Escríbenos por WhatsApp** al 986 429 960, o a infoperrobravo@gmail.com.
+- Para tostadores/importadores: **Consulte lotes disponibles** → `DEMO:` *café verde de productores que acompañamos, por consulta.*
 - Para tostadores/importadores: **Visita San Martín** (el PDF pide que los compradores conozcan las fincas). `DEMO:` *Visitas al laboratorio y a Casharpitas Farm con cita previa por WhatsApp.*
 - Para productores: **Envía tu muestra** → `DEMO:` *1 kg de pergamino o 350 g de oro, con tu nombre, lote, variedad y proceso. Resultados en 5 días hábiles.*
 
@@ -217,11 +218,11 @@ Resultado [WEB]: *Menos pérdidas. Más criterio. Más valor.*
 | Objeción | Respuesta |
 |---|---|
 | "¿Cuánto cuesta?" | Precio: consultar. Depende del servicio y del volumen. `DEMO:` Sin volumen mínimo para el análisis; las asesorías se acuerdan por campaña. (El "laboratorio de uso gratuito" del PDF es **visión**, no servicio actual: no se promete.) |
-| "¿Trabajan fuera de San Martín?" | `DEMO:` Las muestras pueden llegar desde cualquier lugar del Perú. `TODO:` confirmar si las asesorías y capacitaciones se hacen fuera de la región (`datos-demo.md` no lo cubre). |
+| "¿Trabajan fuera de San Martín?" | `DEMO:` Sí. Hacemos asesorías y capacitaciones en todo el Perú, con coordinación previa; en San Martín vamos a su finca o planta. Las muestras pueden llegar desde cualquier lugar del país. |
 | "¿Cómo envío una muestra?" | `DEMO:` 1 kg de pergamino o 350 g de café oro, a nuestra dirección en Moyobamba (`TODO: confirmar`), con tu nombre, lote, variedad y proceso. Recibes el informe en PDF en 5 días hábiles. |
 | "¿Puedo conocerlos antes?" | `DEMO:` Sí: visitas al laboratorio y a Casharpitas Farm, con cita previa por WhatsApp. |
 | "¿Tienen resultados reales?" | 150 productores asesorados, la primera clasificación a Taza de Excelencia desde la zona y el primer concurso de catadores de San Martín. |
-| "¿Pueden vender volumen?" (tostador) | `TODO:` confirmar si venden café verde o por volumen (`datos-demo.md` no lo cubre). Mientras tanto: "Escríbanos y conversemos sobre su necesidad", sin prometer cantidades. El PDF pide financiar planta "para ofrecer mayor volumen": hoy el volumen es limitado. |
+| "¿Venden café verde?" (tostador/importador) | `DEMO:` Sí: lotes de café verde de los productores que acompañamos, por consulta. Escríbanos y le contamos qué hay disponible. **No se prometen volúmenes ni puntajes** (el PDF dice que hoy el volumen es limitado). |
 | "Son muy jóvenes." | Hijos de productores, con licencias Q Grader y Q Processing, y formación como ingenieros agroforestal, en suelos y agua, y en industrias alimentarias. [PDF] |
 
 ---
@@ -258,7 +259,7 @@ Resultado [WEB]: *Menos pérdidas. Más criterio. Más valor.*
 2. ~~Entidad de Q Grader~~ → Q Arabica Grader, CQI.
 3. ~~Contactos~~ → resuelto: 986 429 960 · infoperrobravo@gmail.com · @perrobravofarm para todo el sitio.
 4. ~~Envíos de café~~ → `DEMO:` (datos-demo §2).
-5. B2B: ~~muestras, visitas, cafeterías, volumen mínimo~~ → `DEMO:` (datos-demo §3). **Sigue abierto:** asesorías fuera de San Martín y venta de café por volumen o verde.
+5. B2B: ~~muestras, visitas, cafeterías, volumen mínimo~~ → `DEMO:` (datos-demo §3). ~~Alcance y café verde~~ → `DEMO:` todo el Perú con coordinación previa; café verde por consulta, sin volúmenes ni puntajes.
 6. ~~CAPISAM~~ → se cita como en el PDF, sin logo ni "aliado".
 7. ~~Tuteo o usted~~ → tuteo; "usted" en formularios y fichas B2B.
 8. Dirección (confirmar) y apellido de Keys (sección 6).
