@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dirección B — Laboratorio editorial · Casharpitas</title>
+<!-- Exploración (fase 1): fuentes desde Google Fonts. En la fase 2 se sirven desde public/fonts/ en woff2. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Geist+Mono:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --papel:#FBF7F1; --crema:#F6EEE3; --tinta:#2B1F17; --tinta-2:#5C4A3A; --regla:#2B1F1726;
+  --verde:#23644D;
+  --f-display:"Bricolage Grotesque", "Arial Narrow", sans-serif;
+  --f-texto:"Newsreader", Georgia, serif;
+  --f-mono:"Geist Mono", ui-monospace, monospace;
+  /* Escala fluida 360 → 1440 px */
+  --t-hero: clamp(3.25rem, 1.375rem + 8.33vw, 9rem);    /* 52 → 144 */
+  --t-h2:   clamp(2.25rem, 1.5rem + 3.33vw, 4.5rem);    /* 36 → 72 */
+  --t-h3:   clamp(1.5rem, 1.25rem + 1.11vw, 2.25rem);   /* 24 → 36 */
+  --t-lead: clamp(1.25rem, 1.083rem + 0.74vw, 1.75rem); /* 20 → 28 */
+  --t-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);/* 16 → 18 */
+  --t-mono: clamp(0.6875rem, 0.65rem + 0.17vw, 0.8125rem);
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --tema-fondo:#F9EBDD; --tema-color:#B34B28; --tema-texto:#9A3E1F; --tema-sobre:#F9EBDD;
+}
+[data-ed="old-times"]{--tema-fondo:#F9EBDD;--tema-color:#B34B28;--tema-texto:#9A3E1F;--tema-sobre:#F9EBDD}
+[data-ed="floral"]{--tema-fondo:#EBF2F6;--tema-color:#A8CDE4;--tema-texto:#1D3B57;--tema-sobre:#1D3B57}
+[data-ed="funky"]{--tema-fondo:#ECEFE1;--tema-color:#23644D;--tema-texto:#23644D;--tema-sobre:#ECEFE1}
+[data-ed="mieles-negras"]{--tema-fondo:#F2E6ED;--tema-color:#642D4D;--tema-texto:#642D4D;--tema-sobre:#F2E6ED}
+[data-ed="robusta"]{--tema-fondo:#F1E8DD;--tema-color:#2E2621;--tema-texto:#2E2621;--tema-sobre:#F1C697}
+
+*{box-sizing:border-box;margin:0}
+body{background:var(--papel);color:var(--tinta);font-family:var(--f-texto);font-optical-sizing:auto;font-size:var(--t-base);line-height:1.6}
+img{max-width:100%;display:block}
+.wrap{width:min(100% - 2.5rem, 86rem);margin-inline:auto}
+.mono{font-family:var(--f-mono);font-size:var(--t-mono);letter-spacing:.02em;text-transform:uppercase;line-height:1.5}
+.disp{font-family:var(--f-display);font-variation-settings:"wdth" 75,"opsz" 96;font-weight:700;letter-spacing:-.02em;line-height:.95}
+.ita{font-family:var(--f-texto);font-style:italic;font-weight:300;letter-spacing:-.02em;font-variation-settings:"opsz" 72}
+.nota-demo{background:var(--tinta);color:var(--papel);text-align:center;padding:.4rem 1rem}
+
+header .wrap{display:flex;justify-content:space-between;align-items:center;padding-block:1.25rem;border-bottom:1px solid var(--regla)}
+header img{height:3.5rem;width:auto}
+header nav{display:flex;gap:clamp(1rem,2.5vw,2.5rem)}
+header a{color:inherit;text-decoration:none}
+
+/* Hero: foto protagonista */
+.hero{display:grid;gap:clamp(1.5rem,3vw,3rem);padding-block:clamp(2rem,5vw,5rem)}
+@media (min-width:960px){.hero{grid-template-columns:1.25fr 1fr;align-items:end}}
+.hero h1{font-size:var(--t-hero)}
+.hero h1 .ita{display:block;font-size:.9em;color:var(--verde);margin-block:.05em}
+.hero .lead{font-size:var(--t-lead);line-height:1.35;max-width:30ch;margin-top:clamp(1.5rem,3vw,2.5rem)}
+.hero figure{position:relative}
+.hero figure img{width:100%;aspect-ratio:4/5;max-height:44rem;object-fit:cover;border-radius:999px 999px 24px 24px}
+.hero figcaption{display:flex;justify-content:space-between;gap:1rem;margin-top:.75rem;color:var(--tinta-2)}
+.sello{position:absolute;left:-1.25rem;bottom:2.5rem;background:var(--papel);border:1px solid var(--tinta);border-radius:999px;padding:.7rem 1.1rem}
+@media (max-width:959px){.sello{left:.75rem}}
+
+.btn{display:inline-flex;align-items:center;gap:.75rem;font-family:var(--f-display);font-variation-settings:"wdth" 100,"opsz" 24;font-weight:600;font-size:1rem;padding:.95rem 1.4rem;border-radius:999px;border:1px solid var(--tinta);background:var(--tinta);color:var(--papel);text-decoration:none;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--verde);outline-offset:3px}
+.btn--borde{background:transparent;color:var(--tinta)}
+.btn--wa{background:var(--verde);border-color:var(--verde);color:#fff}
+.btn .flecha{font-family:var(--f-texto);font-style:italic}
+.acciones{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2rem}
+
+/* Banda de foto a sangre */
+.sangre img{width:100%;height:clamp(18rem,55vw,44rem);object-fit:cover}
+.sangre p{color:var(--tinta-2)}
+
+section{padding-block:clamp(4rem,9vw,9rem)}
+.cabecera{display:grid;gap:1rem;margin-bottom:clamp(2rem,4vw,4rem)}
+@media (min-width:960px){.cabecera{grid-template-columns:14rem 1fr}}
+.cabecera h2{font-size:var(--t-h2);max-width:16ch}
+.cabecera h2 .ita{color:var(--verde)}
+.num{color:var(--tinta-2);padding-top:.6rem;border-top:1px solid var(--tinta)}
+
+/* Texto editorial a dos columnas */
+.editorial{display:grid;gap:2rem}
+@media (min-width:960px){.editorial{grid-template-columns:14rem 1fr 1fr;}}
+.editorial .cita{font-size:var(--t-lead);line-height:1.3;font-style:italic;font-weight:300}
+.editorial p+p{margin-top:1em}
+.capitular::first-letter{font-family:var(--f-display);font-variation-settings:"wdth" 75,"opsz" 96;font-weight:700;float:left;font-size:4.2em;line-height:.8;margin:.05em .08em 0 0;color:var(--verde)}
+
+/* Hoja de laboratorio: ficha técnica */
+.hoja{display:grid;gap:clamp(1.5rem,3vw,3rem);align-items:stretch}
+@media (min-width:960px){.hoja{grid-template-columns:1fr 1.1fr}}
+.hoja .bolsa{background:var(--tema-color);border-radius:24px;display:grid;place-items:center;padding:clamp(1.5rem,4vw,3rem);transition:background .6s var(--ease-out);min-height:24rem}
+.hoja .bolsa img{width:min(100%,20rem);filter:drop-shadow(0 30px 30px #0000003d)}
+.ficha{background:var(--tema-fondo);border-radius:24px;padding:clamp(1.5rem,3vw,2.5rem);transition:background .6s var(--ease-out);display:flex;flex-direction:column}
+.ficha h3{font-size:clamp(2.75rem, 2rem + 3.3vw, 5rem);color:var(--tema-texto);transition:color .6s}
+.ficha .notas{font-style:italic;font-weight:300;font-size:var(--t-lead);line-height:1.3;margin-top:.5rem;color:var(--tema-texto)}
+.tabla{display:grid;grid-template-columns:repeat(2,1fr);margin-top:1.5rem;border-top:1px solid var(--tinta)}
+.tabla div{padding:.85rem 0;border-bottom:1px solid var(--regla)}
+.tabla div:nth-child(odd){padding-right:1rem}
+.tabla dt{color:var(--tinta-2)}
+.tabla dd{font-family:var(--f-mono);font-size:.95rem;margin-top:.15rem}
+.ficha .pie{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-top:auto;padding-top:1.5rem}
+.precio{white-space:nowrap;font-size:clamp(2.25rem, 1.8rem + 2vw, 3.5rem)}
+.selector{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:1.5rem}
+.selector button{font:inherit;cursor:pointer;border:1px solid var(--tinta);background:transparent;color:var(--tinta);border-radius:999px;padding:.45rem .85rem}
+.selector button[aria-pressed="true"]{background:var(--tinta);color:var(--papel)}
+
+/* Ediciones: fila de bolsas sobre color plano */
+.fila-ed{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(15rem,1fr);gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem}
+.ed{scroll-snap-align:start;border-radius:20px;overflow:hidden;background:var(--tema-fondo);display:flex;flex-direction:column;cursor:pointer}
+.ed .foto{background:var(--tema-color);aspect-ratio:4/5;display:grid;place-items:center;padding:1.5rem}
+.ed .foto img{height:100%;width:auto;object-fit:contain;filter:drop-shadow(0 16px 18px #00000033)}
+.ed .txt{padding:1.1rem 1.25rem 1.4rem;color:var(--tema-texto)}
+.ed h3{font-size:clamp(1.75rem, 1.5rem + 1vw, 2.5rem)}
+.ed p{font-style:italic;line-height:1.3;margin-top:.3rem}
+.ed .mono{display:flex;justify-content:space-between;margin-top:.9rem;padding-top:.6rem;border-top:1px solid currentColor}
+
+/* Curso con foto */
+.curso{display:grid;border-radius:24px;overflow:hidden;background:var(--verde);color:#F6EEE3}
+@media (min-width:960px){.curso{grid-template-columns:1fr 1fr}}
+.curso img{width:100%;height:100%;min-height:18rem;object-fit:cover}
+.curso .txt{padding:clamp(1.5rem,4vw,3.5rem);display:flex;flex-direction:column;gap:1.25rem}
+.curso h3{font-size:clamp(2.5rem, 1.8rem + 3vw, 4.5rem)}
+.curso h3 .ita{display:block;color:#F1C697}
+.curso .datos{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:.5rem 2.5rem;padding-block:1rem;border-block:1px solid #F6EEE340}
+.curso .datos b{display:block;font-family:var(--f-texto);font-size:1.15rem;text-transform:none;letter-spacing:0;font-weight:500}
+.curso .btn{background:#F6EEE3;color:var(--tinta);border-color:#F6EEE3;align-self:flex-start}
+.chip{border:1px solid currentColor;border-radius:999px;padding:.3rem .65rem;margin-right:.35rem}
+.todo{background:#F1C697;color:var(--tinta);padding:.1rem .35rem;border-radius:4px}
+
+/* Sistema */
+.muestras{display:grid;gap:2rem}
+@media (min-width:960px){.muestras{grid-template-columns:repeat(3,1fr)}}
+.muestra{border-top:1px solid var(--tinta);padding-top:1rem}
+.muestra .grande{font-size:clamp(2.75rem, 2rem + 3vw, 5rem);line-height:1;margin-block:.75rem}
+.contraste-scroll{overflow-x:auto;margin-top:2.5rem}
+.contraste{width:100%;border-collapse:collapse}
+.contraste th,.contraste td{text-align:left;padding:.6rem .5rem;border-bottom:1px solid var(--regla)}
+.contraste .sw{display:inline-block;padding:.3rem .6rem;border-radius:6px;font-family:var(--f-mono);font-size:.85rem}
+footer{border-top:1px solid var(--tinta);padding-block:3rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:space-between;align-items:end}
+footer img{height:5.5rem;width:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-ed="floral">
+
+<p class="nota-demo mono">Dirección B — «Laboratorio editorial» · página de muestra para la puerta 1 · no es el diseño final de ninguna página</p>
+
+<header>
+  <div class="wrap">
+    <img src="logo/casharpitas.svg" alt="Casharpitas" width="56" height="56">
+    <nav class="mono" aria-label="Muestra"><a href="#escuela">Escuela</a><a href="#lab">Laboratorio</a><a href="#cafe">Café</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div>
+      <p class="mono" style="color:var(--tinta-2);margin-bottom:1.25rem">N.º 01 — Escuela y laboratorio de café · Moyobamba, San Martín</p>
+      <h1 class="disp">Formamos <span class="ita">y asesoramos</span> a caficultores y jóvenes</h1>
+      <p class="lead">para elevar calidad, precio justo y orgullo por el café.</p>
+      <div class="acciones">
+        <a class="btn" href="#escuela">Quiero aprender <span class="flecha">→</span></a>
+        <a class="btn btn--borde" href="#cafe">Quiero café</a>
+        <a class="btn btn--borde" href="#lab">Soy organización</a>
+      </div>
+    </div>
+    <figure>
+      <img src="img/manos-cerezas.webp" alt="Manos con cerezas de café maduras" width="1200" height="1600">
+      <span class="sello mono">Poco floro · más acción · más café</span>
+      <figcaption class="mono"><span>Cosecha, San Martín</span><span>Foto real · Selección/IMG 16</span></figcaption>
+    </figure>
+  </div>
+
+  <figure class="sangre">
+    <img src="img/sala-cata.webp" alt="Sala de cata con pared de ladrillo; un grupo cata café en la mesa" width="1600" height="1200" loading="lazy">
+    <figcaption class="wrap mono" style="padding-top:.75rem"><p>Sala de cata · Foto real · Selección/IMG 23</p></figcaption>
+  </figure>
+
+  <section id="lab">
+    <div class="wrap">
+      <div class="cabecera"><span class="num mono">02 — Laboratorio</span><h2 class="disp">La calidad no empieza en la taza, <span class="ita">empieza en la finca</span></h2></div>
+      <div class="editorial">
+        <span></span>
+        <p class="cita">«Ningún café merece llamarse malo.»</p>
+        <div>
+          <p class="capitular">Casharpitas es tu aliado en calidad, formación y procesamiento de café especial. Este párrafo muestra el texto corrido en Newsreader: 16 px en móvil, 18 px en escritorio, interlineado 1,6.</p>
+          <p>Acentos y eñes: cáñamo, año, pequeño, acción, cosecha, catación, fermentación. La serif da el tono de cuaderno de laboratorio y su itálica hace de acento en los titulares, sin sumar una cuarta familia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cafe" style="padding-top:0">
+    <div class="wrap">
+      <div class="cabecera"><span class="num mono">03 — Café Perro Bravo</span><h2 class="disp">Cinco ediciones. <span class="ita">Un origen.</span></h2></div>
+      <div class="hoja">
+        <div class="bolsa"><img id="bolsa" src="img/bolsa-floral.webp" alt="Bolsa Perro Bravo, edición Floral (render del catálogo)" width="480" height="684"></div>
+        <article class="ficha" aria-live="polite">
+          <p class="mono" style="color:var(--tinta-2)">Ficha técnica · Café tostado · 250 g</p>
+          <h3 class="disp" data-campo="nombre">Floral</h3>
+          <p class="notas" data-campo="notas">jazmín · hierba luisa · miel silvestre · bayas · acidez a pomarrosa</p>
+          <dl class="tabla mono">
+            <div><dt>Origen</dt><dd>San Martín, Perú</dd></div>
+            <div><dt>Variedad</dt><dd data-campo="variedad">Geisha</dd></div>
+            <div><dt>Presentación</dt><dd>Grano o molido<!-- DEMO: datos-demo.md §2 --></dd></div>
+            <div><dt>Tueste</dt><dd>Semanal, fecha en la bolsa<!-- DEMO: datos-demo.md §2 --></dd></div>
+          </dl>
+          <div class="pie"><span class="disp precio" data-campo="precio">S/ 50.00</span><a class="btn btn--wa" href="#">Pedir por WhatsApp</a></div>
+          <div class="selector mono" role="group" aria-label="Edición">
+            <button data-set="old-times" aria-pressed="false">Old Times</button><button data-set="floral" aria-pressed="true">Floral</button><button data-set="funky" aria-pressed="false">Funky</button><button data-set="mieles-negras" aria-pressed="false">Mieles Negras</button><button data-set="robusta" aria-pressed="false">Robusta</button>
+          </div>
+        </article>
+      </div>
+      <p class="mono" style="color:var(--tinta-2);margin-top:1rem">El selector cambia el tema (fondo, color y texto). En el sitio, el cambio lo hace el liquid transition de A4. Bolsas: renders del catálogo PDF, no fotos.</p>
+
+      <div class="fila-ed" style="margin-top:clamp(2.5rem,5vw,4rem)">
+        <article class="ed" data-ed="old-times"><div class="foto"><img src="img/bolsa-old-times.webp" alt="" width="480" height="684" loading="lazy"></div><div class="txt"><h3 class="disp">Old Times</h3><p>chocolate · panela · toffee</p><div class="mono"><span>Caturra y Timor</span><span>S/ 25.00</span></div></div></article>
+        <article class="ed" data-ed="floral"><div class="foto"><img src="img/bolsa-floral.webp" alt="" width="480" height="684" loading="lazy"></div><div class="txt"><h3 class="disp">Floral</h3><p>jazmín · hierba luisa · bayas</p><div class="mono"><span>Geisha</span><span>S/ 50.00</span></div></div></article>
+        <article class="ed" data-ed="funky"><div class="foto"><img src="img/bolsa-funky.webp" alt="" width="480" height="684" loading="lazy"></div><div class="txt"><h3 class="disp">Funky</h3><p>aguaymanto · mandarina · piña</p><div class="mono"><span>Marshell</span><span>S/ 40.00</span></div></div></article>
+        <article class="ed" data-ed="mieles-negras"><div class="foto"><img src="img/bolsa-mieles-negras.webp" alt="" width="480" height="684" loading="lazy"></div><div class="txt"><h3 class="disp">Mieles Negras</h3><p>taperibá · algarrobina · dátiles</p><div class="mono"><span>Pache · Honey</span><span>S/ 40.00</span></div></div></article>
+        <article class="ed" data-ed="robusta"><div class="foto"><img src="img/bolsa-robusta.webp" alt="" width="480" height="684" loading="lazy"></div><div class="txt"><h3 class="disp">Robusta</h3><p>notas tostadas · chocolate negro</p><div class="mono"><span>Café robusta</span><span>S/ 35.00</span></div></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="escuela" style="padding-top:0">
+    <div class="wrap">
+      <div class="cabecera"><span class="num mono">04 — Escuela</span><h2 class="disp">Cursos <span class="ita">&amp; certificaciones</span></h2></div>
+      <article class="curso">
+        <img src="img/mesa-cata.webp" alt="Mesa de cata con tazas azules" width="1200" height="1600" loading="lazy">
+        <div class="txt">
+          <!-- DEMO: duración, modalidad y nivel de Q Arabica Grader simulados (docs/datos-demo.md §1) -->
+          <p class="mono"><span class="chip">CQI</span><span class="chip">Presencial</span><span class="chip">Profesional</span></p>
+          <h3 class="disp">Q Arabica <span class="ita">Grader</span></h3>
+          <p style="max-width:40ch">Tarjeta de muestra con foto real: el banner de color plano + foto que el cliente marcó en sus referencias.</p>
+          <div class="datos mono"><span>Duración<b>6 días</b></span><span>Modalidad<b>Presencial</b></span><span>Precio<b>Consultar</b></span></div>
+          <a class="btn" href="#">Inscribirme por WhatsApp <span class="flecha">→</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section style="background:var(--crema)">
+    <div class="wrap">
+      <div class="cabecera"><span class="num mono">05 — Sistema</span><h2 class="disp">Tres familias, <span class="ita">ni una más</span></h2></div>
+      <div class="muestras">
+        <div class="muestra"><p class="mono">Display · Bricolage Grotesque (variable: ancho 75–100, opsz, peso)</p><p class="grande disp">Mieles Negras</p><p>Ancho 75 y peso 700 en titulares. Tiene rasgos de tinta (la «a», la «g») que le dan voz propia sin perder lo condensado.</p></div>
+        <div class="muestra"><p class="mono">Texto y acento · Newsreader (variable: opsz, peso, itálica)</p><p class="grande ita">empieza en la finca</p><p>Texto corrido en redonda; su itálica fina en tamaño grande es el acento de los titulares.</p></div>
+        <div class="muestra"><p class="mono">Datos · Geist Mono (variable)</p><p class="grande" style="font-family:var(--f-mono);font-size:clamp(1.25rem, 1rem + 1.5vw, 2rem)">Variedad: Pache</p><p>Fichas de laboratorio: origen, variedad, proceso, duración, precio.</p></div>
+      </div>
+      <div class="contraste-scroll">
+        <table class="contraste">
+          <caption class="mono" style="text-align:left;padding-bottom:.5rem">Contraste WCAG 2.x (AA: 4,5 texto normal · 3 texto grande)</caption>
+          <thead class="mono"><tr><th>Par</th><th>Ratio</th><th>Uso</th></tr></thead>
+          <tbody>
+            <tr><td><span class="sw" style="background:#FBF7F1;color:#2B1F17;border:1px solid #2B1F1733">#2B1F17 / #FBF7F1</span></td><td>15,01</td><td>Texto base</td></tr>
+            <tr><td><span class="sw" style="background:#F9EBDD;color:#9A3E1F">#9A3E1F / #F9EBDD</span></td><td>5,82</td><td>Old Times, ficha</td></tr>
+            <tr><td><span class="sw" style="background:#EBF2F6;color:#1D3B57">#1D3B57 / #EBF2F6</span></td><td>10,23</td><td>Floral, ficha</td></tr>
+            <tr><td><span class="sw" style="background:#ECEFE1;color:#23644D">#23644D / #ECEFE1</span></td><td>6,00</td><td>Funky, ficha</td></tr>
+            <tr><td><span class="sw" style="background:#F2E6ED;color:#642D4D">#642D4D / #F2E6ED</span></td><td>8,55</td><td>Mieles Negras, ficha</td></tr>
+            <tr><td><span class="sw" style="background:#F1E8DD;color:#2E2621">#2E2621 / #F1E8DD</span></td><td>12,24</td><td>Robusta, ficha</td></tr>
+            <tr><td><span class="sw" style="background:#23644D;color:#F6EEE3">#F6EEE3 / #23644D</span></td><td>6,08</td><td>Tarjeta de curso y botón WhatsApp</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="logo/casharpitas.svg" alt="Casharpitas" width="88" height="88">
+    <p class="mono">WhatsApp 986 429 960 · infoperrobravo@gmail.com · @perrobravofarm<br>Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba <span class="todo">TODO: confirmar</span></p>
+  </div>
+</footer>
+
+<script>
+const datos={
+  "old-times":{nombre:"Old Times",notas:"chocolate · panela · toffee",variedad:"Blend Caturra y Timor",precio:"S/ 25.00"},
+  "floral":{nombre:"Floral",notas:"jazmín · hierba luisa · miel silvestre · bayas · acidez a pomarrosa",variedad:"Geisha",precio:"S/ 50.00"},
+  "funky":{nombre:"Funky",notas:"aguaymanto · mandarina · frutos rojos · piña · nibs de cacao",variedad:"Marshell",precio:"S/ 40.00"},
+  "mieles-negras":{nombre:"Mieles Negras",notas:"taperibá · algarrobina · dátiles · té negro",variedad:"Pache · proceso Honey",precio:"S/ 40.00"},
+  "robusta":{nombre:"Robusta",notas:"notas tostadas · chocolate negro · malta · madera",variedad:"Café robusta",precio:"S/ 35.00"}
+};
+const botones=document.querySelectorAll('[data-set]');
+function tema(ed){
+  document.body.dataset.ed=ed;
+  botones.forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===ed));
+  const d=datos[ed];
+  for(const k of ['nombre','notas','variedad','precio']) document.querySelector(`.ficha [data-campo="${k}"]`).textContent=d[k];
+  const img=document.getElementById('bolsa'); img.src=`img/bolsa-${ed}.webp`; img.alt=`Bolsa Perro Bravo, edición ${d.nombre} (render del catálogo)`;
+}
+botones.forEach(b=>b.addEventListener('click',()=>tema(b.dataset.set)));
+document.querySelectorAll('.ed').forEach(e=>e.addEventListener('click',()=>tema(e.dataset.ed)));
+</script>
+</body>
+</html>
