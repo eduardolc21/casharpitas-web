@@ -1,23 +1,37 @@
 ---
 import LabLayout from './_LabLayout.astro';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+import { withBase } from '../../lib/url';
+
 const efectos = [
-  { slug: 'exploded-view', nombre: 'Exploded view', donde: 'Inicio · bloque Café', estado: 'Prototipo' },
-  { slug: 'image-accordion', nombre: 'Image accordion', donde: 'Escuela · 5 rutas', estado: 'Prototipo' },
-  { slug: 'liquid-transition', nombre: 'Liquid transition', donde: 'Café · 5 ediciones', estado: 'Prototipo' },
-  { slug: 'kinetic-typography', nombre: 'Kinetic typography', donde: 'Inicio · manifiesto', estado: 'Prototipo' },
+  { slug: 'exploded-view', nombre: 'Exploded view', donde: 'Inicio · bloque Café', estado: 'Protagonista' },
+  { slug: 'image-accordion', nombre: 'Image accordion', donde: 'Escuela · 5 rutas', estado: 'Protagonista' },
+  { slug: 'liquid-transition', nombre: 'Liquid transition', donde: 'Café · 5 ediciones', estado: 'Protagonista' },
+  { slug: 'kinetic-typography', nombre: 'Kinetic typography', donde: 'Inicio · manifiesto', estado: 'Protagonista' },
 ];
 ---
-<LabLayout title="Lab de efectos" intro="Prototipos de A4 con tokens provisionales (dirección A «Etiqueta»). Cada efecto respeta prefers-reduced-motion, funciona sin JS y tiene versión táctil. No se indexa.">
+<LabLayout title="Lab de efectos" intro="Componentes aislados de A4 alineados a src/styles/tokens.css. Cada efecto respeta prefers-reduced-motion, funciona sin JS y tiene versión táctil. No se indexa.">
   <ul class="lab-lista lab-wrap">
     {efectos.map((e) => (
-      <li><a href={`${base}/lab/${e.slug}/`}><span class="mono">{e.donde} · {e.estado}</span><strong>{e.nombre}</strong></a></li>
+      <li>
+        <a href={withBase(`/lab/${e.slug}/`)}>
+          <span class="mono">{e.donde} · {e.estado}</span>
+          <strong>{e.nombre}</strong>
+        </a>
+      </li>
     ))}
   </ul>
 </LabLayout>
 <style>
-  .lab-lista { list-style: none; padding: 2rem 0 6rem; margin-block: 0; display: grid; gap: .75rem; }
-  .lab-lista a { display: grid; gap: .25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--linea); color: inherit; text-decoration: none; }
-  .lab-lista strong { font-size: var(--t-h3); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: 1; }
-  .lab-lista a:hover strong, .lab-lista a:focus-visible strong { color: var(--verde); }
+  .lab-lista { list-style: none; padding: var(--espacio-lg) 0 var(--espacio-2xl); margin-block: 0; display: grid; gap: var(--espacio-xs); }
+  .lab-lista a { display: grid; gap: var(--espacio-3xs); padding: var(--espacio-sm) 0; border-bottom: 1px solid var(--paleta-linea); color: inherit; text-decoration: none; }
+  .lab-lista strong {
+    font-family: var(--familia-display);
+    font-size: var(--texto-h3);
+    font-weight: var(--peso-display);
+    font-stretch: var(--ancho-condensado);
+    text-transform: uppercase;
+    line-height: var(--interlinea-titulo);
+    transition: color var(--duracion-instantanea);
+  }
+  .lab-lista a:hover strong, .lab-lista a:focus-visible strong { color: var(--paleta-verde); }
 </style>

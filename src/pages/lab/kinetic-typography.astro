@@ -1,7 +1,7 @@
 ---
 import LabLayout from './_LabLayout.astro';
 import KineticText from '../../components/motion/KineticText.astro';
-// Frases del manifiesto: propuesta de A1 (wireframe inicio §3). El texto final vive en src/content/.
+
 const frases = [
   'Crecimos oyendo «si no estudias, terminarás cultivando café».',
   'Estudiamos café y volvimos a la finca.',
@@ -14,17 +14,21 @@ const frases = [
     <ul>
       <li>Baja y sube: el texto se enciende y se apaga con el scroll.</li>
       <li>Reduced-motion o sin JS: texto completo a plena opacidad.</li>
-      <li>Texto de A1 (propuesta del wireframe); la versión final la entrega A1.</li>
+      <li>Bloque con <code>data-tema="oscuro"</code> de <code>tokens.css</code>.</li>
     </ul>
   </div>
   <div class="lab-relleno"><p class="mono">↓ scroll</p></div>
-  <section class="manifiesto">
+  <section class="manifiesto" data-tema="oscuro">
     <div class="lab-wrap">
-      <KineticText frases={frases} firma="Casharpitas, Moyobamba" />
+      <KineticText frases={frases} firma="Casharpitas · Moyobamba" />
     </div>
   </section>
   <div class="lab-relleno"><p class="mono">fin</p></div>
 </LabLayout>
 <style>
-  .manifiesto { background: var(--cafe); color: var(--crema); padding-block: clamp(5rem, 14vw, 12rem); }
+  .manifiesto {
+    background: var(--tema-fondo);
+    color: var(--tema-texto);
+    padding-block: clamp(5rem, 14vw, 12rem);
+  }
 </style>

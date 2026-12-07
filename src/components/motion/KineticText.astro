@@ -6,18 +6,27 @@
  * sección: el efecto ocurre mientras el bloque cruza la pantalla (≤ 1 viewport de recorrido).
  *
  * Props
- *   frases   string[]  Cada frase es un párrafo. *palabras entre asteriscos* van en itálica de acento.
- *   firma    string    Firma pequeña al pie (opcional)
- *   as       'div' | 'blockquote'  (defecto 'blockquote')
- *   tenue    número 0–1: opacidad de las palabras aún no leídas (defecto 0.18)
+ *   frases   string[]            Cada frase es un párrafo. *palabras entre asteriscos* van en itálica de acento.
+ *   firma    string              Firma pequeña al pie en mono (opcional)
+ *   as       'div' | 'blockquote' Elemento contenedor (defecto 'blockquote')
+ *   tenue    number              Opacidad 0–1 de las palabras aún no leídas (defecto 0.18)
+ *   tema     Tema                Tema data-tema opcional (p. ej. 'oscuro', 'verde', 'papel'); si se omite hereda del padre
  *
  * Estados
  *   - Sin JS o prefers-reduced-motion: texto completo visible a plena opacidad.
  *   - Con JS: UNA sola variable CSS (--p) por frame; cada palabra calcula su opacidad en CSS.
  *   - Táctil/móvil: igual (solo opacidad, compuesta por la GPU).
  */
-interface Props { frases: string[]; firma?: string; as?: 'div' | 'blockquote'; tenue?: number }
-const { frases, firma, as: Tag = 'blockquote', tenue = 0.18 } = Astro.props;
+export type Tema = 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta' | 'papel' | 'oscuro' | 'verde';
+
+interface Props {
+  frases: string[];
+  firma?: string;
+  as?: 'div' | 'blockquote';
+  tenue?: number;
+  tema?: Tema;
+}
+const { frases, firma, as: Tag = 'blockquote', tenue = 0.18, tema } = Astro.props;
 
 let i = 0;
 const parrafos = frases.map((f) =>
@@ -29,19 +38,52 @@ const parrafos = frases.map((f) =>
 const total = i;
 ---
 
-<Tag class="kt" data-kt style={`--n:${total};--tenue:${tenue}`}>
+<Tag class="kt" data-kt data-tema={tema} style={`--n:${total};--tenue:${tenue}`}>
   {parrafos.map((p) => (
-    <p>{p.map((x) => <><span class:list={['kt__w', { acento: x.acento }]} style={`--i:${x.i}`}>{x.w}</span>{' '}</>)}</p>
+    <p>
+      {p.map((x) => (
+        <><span class:list={['kt__w', { 'kt__acento': x.acento }]} style={`--i:${x.i}`}>{x.w}</span>{' '}</>
+      ))}
+    </p>
   ))}
-  {firma && <footer class="mono kt__firma">{firma}</footer>}
+  {firma && <footer class="kt__firma">{firma}</footer>}
 </Tag>
 
 <style>
-  .kt { margin: 0; font-size: clamp(1.75rem, 1rem + 3.6vw, 4.75rem); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: 1.02; letter-spacing: -.005em; }
-  .kt p { margin: 0 0 .5em; max-width: 22ch; }
-  .kt .acento { text-transform: none; font-size: 1.08em; color: var(--oro, #F1C697); }
-  .kt__firma { margin-top: 2rem; opacity: .75; }
-  .kt--on .kt__w { opacity: clamp(var(--tenue), calc((var(--p, 0) - var(--i)) / 3), 1); }
+  .kt {
+    margin: 0;
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-h2, clamp(2.5rem, 1.75rem + 3.3333vw, 4.75rem));
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-condensado, 62%);
+    text-transform: uppercase;
+    line-height: var(--interlinea-titulo, 1.0);
+    letter-spacing: var(--tracking-display, -0.01em);
+  }
+  .kt p { margin: 0 0 0.5em; max-width: 22ch; }
+  .kt__acento {
+    font-family: var(--familia-acento, Georgia, serif);
+    font-style: italic;
+    font-weight: 400;
+    font-stretch: normal;
+    text-transform: none;
+    letter-spacing: var(--tracking-acento, -0.01em);
+    font-size: 1.04em;
+    color: var(--kt-acento, var(--tema-acento, var(--paleta-oro, #F1C697)));
+  }
+  .kt__firma {
+    margin-top: var(--espacio-lg, 2rem);
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    line-height: var(--interlinea-mono, 1.5);
+    text-transform: uppercase;
+    opacity: 0.78;
+  }
+  .kt--on .kt__w {
+    opacity: clamp(var(--tenue), calc((var(--p, 0) - var(--i)) / 3), 1);
+  }
 </style>
 
 <script>
@@ -60,8 +102,11 @@ const total = i;
       stop = trackScroll(el, (rect, vh) => {
         // 0 cuando el texto asoma por abajo (85 %); todo encendido cuando su final llega al 55 %.
         const p = passProgress(rect, vh, 0.85, 0.55) * (n + 3);
-        const r = Math.round(p * 20) / 20; // escribe solo si cambia (menos estilos recalculados)
-        if (r !== ultimo) { ultimo = r; el.style.setProperty('--p', String(r)); }
+        const r = Math.round(p * 20) / 20;
+        if (r !== ultimo) {
+          ultimo = r;
+          el.style.setProperty('--p', String(r));
+        }
       });
     };
     onReducedMotionChange(montar);

@@ -10,11 +10,11 @@ import { rutas } from './_datos-escuela';
       <li>≥ 900 px: acordeón horizontal, una ruta siempre abierta (Empieza aquí).</li>
       <li>&lt; 900 px: lista con las 5 rutas abiertas e índice de chips fijo.</li>
       <li>Sin JS: lista abierta. Reduced-motion: sin animar ancho ni fundidos.</li>
-      <li>Textos de ruta provisionales (A1). «Ver curso» apunta a fichas que aún no existen.</li>
+      <li>Cada ruta usa su <code>data-tema</code> del sistema de diseño en las tarjetas de curso.</li>
     </ul>
   </div>
-  <section class="lab-wrap" style="padding-block: 3rem 6rem">
-    <h2 class="mono" style="margin:0 0 1rem">Elige tu ruta</h2>
+  <section class="lab-wrap lab-seccion">
+    <h2 class="mono" style="margin:0 0 var(--espacio-sm)">Elige tu ruta</h2>
     <ImageAccordion rutas={rutas} />
   </section>
 </LabLayout>

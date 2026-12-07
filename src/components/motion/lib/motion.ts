@@ -7,18 +7,20 @@
  * cargan aquí y en ningún otro sitio (requisito de equipo/04-motion-designer.md).
  *
  * API
- *   reducedMotion()            → true si el usuario pide menos movimiento.
- *   onReducedMotionChange(fn)  → avisa si cambia la preferencia (fn(bool)).
- *   isCoarse()                 → true en pantallas táctiles sin hover.
- *   trackScroll(el, fn)        → llama fn(rect, vh) en cada frame de scroll
- *                                mientras `el` está cerca del viewport.
- *                                Devuelve una función para dejar de seguirlo.
- *   stickyProgress(rect, vh)   → 0→1 a lo largo de una escena fijada (sticky).
- *   passProgress(rect, vh, a, b) → 0→1 mientras el elemento cruza la pantalla
- *                                (a = punto de inicio y b = de fin, en fracciones
- *                                del alto del viewport, medidos desde el borde
- *                                superior del elemento).
- *   clamp, lerp, ease          → utilidades.
+ *   reducedMotion()                → true si el usuario pide menos movimiento.
+ *   onReducedMotionChange(fn)      → avisa si cambia la preferencia (fn(bool)).
+ *   isCoarse()                     → true en pantallas táctiles sin hover.
+ *   readDurationMs(token, fallback)→ lee una duración CSS de tokens.css en ms.
+ *   trackScroll(el, fn)            → llama fn(rect, vh) en cada frame de scroll
+ *                                    mientras `el` está cerca del viewport.
+ *                                    Devuelve una función para dejar de seguirlo.
+ *   observeOnce(el, fn, margin)    → dispara fn() una sola vez cuando `el` entra en pantalla.
+ *   stickyProgress(rect, vh)       → 0→1 a lo largo de una escena fijada (sticky).
+ *   passProgress(rect, vh, a, b)   → 0→1 mientras el elemento cruza la pantalla
+ *                                    (a = punto de inicio y b = de fin, en fracciones
+ *                                    del alto del viewport, medidos desde el borde
+ *                                    superior del elemento).
+ *   clamp, lerp, ease              → utilidades.
  */
 
 const rmQuery =
@@ -36,16 +38,37 @@ export function onReducedMotionChange(fn: (reduce: boolean) => void): () => void
 export const isCoarse = (): boolean =>
   typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
+/**
+ * Lee un token de duración de src/styles/tokens.css (p. ej. '--duracion-escena')
+ * y devuelve milisegundos. En prefers-reduced-motion: reduce los tokens valen 0ms.
+ */
+export function readDurationMs(token: string, fallback: number): number {
+  if (typeof window === 'undefined') return fallback;
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+  if (!raw) return fallback;
+  if (raw.endsWith('ms')) {
+    const v = parseFloat(raw);
+    return Number.isFinite(v) ? v : fallback;
+  }
+  if (raw.endsWith('s')) {
+    const v = parseFloat(raw) * 1000;
+    return Number.isFinite(v) ? v : fallback;
+  }
+  const v = parseFloat(raw);
+  return Number.isFinite(v) ? v : fallback;
+}
+
 export const clamp = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Curvas: misma intención que --ease-out (cubic-bezier(.22,1,.36,1)) de los tokens. */
+
+/** Curvas: misma intención que --curva-salida y --curva-entrada-salida de tokens.css. */
 export const ease = {
   outCubic: (t: number) => 1 - Math.pow(1 - t, 3),
   inOutCubic: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
   outQuart: (t: number) => 1 - Math.pow(1 - t, 4),
 };
 
-/* ---------- bucle único ---------- */
+/* ---------- bucle único de scroll ---------- */
 
 type Sub = { el: Element; fn: (rect: DOMRect, vh: number) => void; visible: boolean };
 const subs = new Set<Sub>();
@@ -89,6 +112,39 @@ export function trackScroll(el: Element, fn: (rect: DOMRect, vh: number) => void
   return () => {
     subs.delete(s);
     io?.unobserve(el);
+  };
+}
+
+/** Observador compartido para entradas de una sola vez (PopIn, MaskReveal). */
+const onceMap = new Map<Element, () => void>();
+let onceIo: IntersectionObserver | null = null;
+
+export function observeOnce(el: Element, fn: () => void): () => void {
+  if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
+    fn();
+    return () => {};
+  }
+  if (!onceIo) {
+    onceIo = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const cb = onceMap.get(e.target);
+          if (cb) {
+            onceMap.delete(e.target);
+            onceIo?.unobserve(e.target);
+            cb();
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+  }
+  onceMap.set(el, fn);
+  onceIo.observe(el);
+  return () => {
+    onceMap.delete(el);
+    onceIo?.unobserve(el);
   };
 }
 

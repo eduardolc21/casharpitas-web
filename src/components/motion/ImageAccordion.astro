@@ -6,11 +6,16 @@
  * sus cursos. Uno siempre abierto (por defecto el primero).
  *
  * Props
- *   rutas      Ruta[] (ver tipo abajo). Cada curso: slug, nombre, entidad, duracion, demo?
- *   abierta    id de la ruta abierta al cargar (defecto: la primera)
- *   lang       'es' | 'en'
- *   whatsapp   número en formato internacional sin '+' (defecto 51986429960, brief §3)
- *   hrefCurso  (slug) => URL de la ficha del curso (defecto /<lang>/escuela/<slug>/ con la base)
+ *   rutas      Ruta[]                         Lista de rutas con foto, alt y cursos[]
+ *   abierta    string                         id de la ruta abierta al cargar (defecto: la primera)
+ *   lang       'es' | 'en'                    Idioma de rótulos por defecto (defecto 'es')
+ *   whatsapp   string                         Número internacional sin '+' (defecto '51986429960', brief §3)
+ *   hrefCurso  (slug: string) => string       URL de la ficha del curso (respeta base automáticamente)
+ *   textos     Partial<AccordionTextos>       Opcional: sobreescribe textos UI desde src/i18n/
+ *
+ * Tipos de datos (compatibles con src/content/cursos/)
+ *   Curso: { slug, nombre, entidad, duracion, niveles?, modalidad?, precio?, whatsappMessage?, href?, demo? }
+ *   Ruta:  { id, nombre, linea, foto, alt, cursos, tema? }
  *
  * Estados (mejora progresiva)
  *   - Sin JS: los 5 paneles abiertos, uno debajo del otro (todo el contenido visible).
@@ -23,30 +28,84 @@
  * cerrados quedan `inert` (fuera del orden de tabulación) solo en modo acordeón.
  */
 import type { ImageMetadata } from 'astro';
+import { withBase } from '../../lib/url';
 
-export interface Curso { slug: string; nombre: string; entidad: string; duracion: string; demo?: boolean }
-export interface Ruta { id: string; nombre: string; linea: string; foto: ImageMetadata; alt: string; cursos: Curso[] }
+export type TemaRuta = 'papel' | 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta' | 'oscuro' | 'verde';
+
+export interface Curso {
+  slug: string;
+  nombre: string;
+  entidad: string;
+  duracion: string;
+  niveles?: string[];
+  modalidad?: string;
+  precio?: string;
+  whatsappMessage?: string;
+  href?: string;
+  demo?: boolean;
+}
+
+export interface Ruta {
+  id: string;
+  nombre: string;
+  linea: string;
+  foto: ImageMetadata;
+  alt: string;
+  cursos: Curso[];
+  tema?: TemaRuta;
+}
+
+export interface AccordionTextos {
+  cursos: (n: number) => string;
+  rutas: string;
+  precio: string;
+  modalidad: string;
+  inscribete: string;
+  ver: string;
+  msg: (curso: string) => string;
+}
+
 interface Props {
   rutas: Ruta[];
   abierta?: string;
   lang?: 'es' | 'en';
   whatsapp?: string;
   hrefCurso?: (slug: string) => string;
+  textos?: Partial<AccordionTextos>;
 }
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const {
   rutas,
   lang = 'es',
   abierta = rutas[0]?.id,
   whatsapp = '51986429960',
-  hrefCurso = (slug: string) => `${base}/${lang}/${lang === 'es' ? 'escuela' : 'school'}/${slug}/`,
+  hrefCurso = (slug: string) => withBase(`/${lang}/${lang === 'es' ? 'escuela' : 'school'}/${slug}/`),
+  textos,
 } = Astro.props;
 
-const t = {
-  es: { cursos: (n: number) => `${n} ${n === 1 ? 'curso' : 'cursos'}`, rutas: 'Rutas', precio: 'Precio y fechas: consultar', modalidad: 'Presencial · Moyobamba', inscribete: 'Inscríbete', ver: 'Ver curso', msg: (c: string) => `Hola, quiero inscribirme en el curso ${c}. ¿Cuándo es el próximo grupo?` },
-  en: { cursos: (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`, rutas: 'Paths', precio: 'Price and dates: ask us', modalidad: 'In person · Moyobamba', inscribete: 'Enroll', ver: 'See course', msg: (c: string) => `Hi, I'd like to enroll in the ${c} course. When is the next group?` },
-}[lang];
-const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(t.msg(curso))}`;
+const baseTextos: Record<'es' | 'en', AccordionTextos> = {
+  es: {
+    cursos: (n: number) => `${n} ${n === 1 ? 'curso' : 'cursos'}`,
+    rutas: 'Rutas de aprendizaje',
+    precio: 'Precio y fechas: consultar',
+    modalidad: 'Presencial · Moyobamba',
+    inscribete: 'Inscríbete',
+    ver: 'Ver curso',
+    msg: (c: string) => `Hola, quiero inscribirme en el curso ${c}. ¿Cuándo es el próximo grupo?`,
+  },
+  en: {
+    cursos: (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`,
+    rutas: 'Learning paths',
+    precio: 'Price and dates: ask us',
+    modalidad: 'In person · Moyobamba',
+    inscribete: 'Enroll',
+    ver: 'See course',
+    msg: (c: string) => `Hi, I'd like to enroll in the ${c} course. When is the next group?`,
+  },
+};
+
+const t: AccordionTextos = { ...baseTextos[lang], ...textos };
+const wa = (c: Curso) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(c.whatsappMessage ?? t.msg(c.nombre))}`;
 ---
 
 <div class="acc" data-acc>
@@ -58,28 +117,42 @@ const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURICompone
 
   <div class="acc__paneles">
     {rutas.map((r, i) => (
-      <section class="acc__panel" id={`ruta-${r.id}`} data-id={r.id} data-abierto={r.id === abierta ? '' : undefined} style={`--i:${i}`}>
+      <section
+        class="acc__panel"
+        id={`ruta-${r.id}`}
+        data-id={r.id}
+        data-tema="oscuro"
+        data-abierto={r.id === abierta ? '' : undefined}
+        style={`--i:${i}`}
+      >
         <img class="acc__foto" src={r.foto.src} width={r.foto.width} height={r.foto.height} alt={r.alt} loading="lazy" decoding="async" />
         <h3 class="acc__cab">
           <button type="button" class="acc__boton" id={`acc-b-${r.id}`} aria-expanded="true" aria-controls={`acc-c-${r.id}`}>
-            <span class="acc__num mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="acc__num acc__mono">{String(i + 1).padStart(2, '0')}</span>
             <span class="acc__nombre">{r.nombre}</span>
-            <span class="acc__cuantos mono">{t.cursos(r.cursos.length)}</span>
+            <span class="acc__cuantos acc__mono">{t.cursos(r.cursos.length)}</span>
           </button>
         </h3>
         <div class="acc__contenido" id={`acc-c-${r.id}`} role="region" aria-labelledby={`acc-b-${r.id}`}>
           <p class="acc__linea">{r.linea}</p>
           <ul class="acc__cursos">
             {r.cursos.map((c) => (
-              <li class="acc__curso" data-demo={c.demo ? '' : undefined}>
+              <li class="acc__curso" data-tema={r.tema ?? 'papel'} data-demo={c.demo ? '' : undefined}>
                 {/* DEMO: duración de los programas marcados demo (docs/datos-demo.md §1) */}
-                <span class="acc__entidad mono">{c.entidad}</span>
+                <div class="acc__chips">
+                  <span class="acc__entidad acc__mono">{c.entidad}</span>
+                  {c.niveles?.slice(0, 3).map((nv) => <span class="acc__nivel acc__mono">{nv}</span>)}
+                </div>
                 <h4>{c.nombre}</h4>
-                <p class="mono">{c.duracion} · {t.modalidad}</p>
-                <p class="acc__precio">{t.precio}</p>
+                <p class="acc__mono acc__meta">{c.duracion} · {c.modalidad ?? t.modalidad}</p>
+                <p class="acc__precio">{c.precio ?? t.precio}</p>
                 <div class="acc__acciones">
-                  <a class="acc__btn acc__btn--wa" href={wa(c.nombre)} target="_blank" rel="noopener">{t.inscribete}<span class="sr"> — {c.nombre} (WhatsApp)</span></a>
-                  <a class="acc__btn" href={hrefCurso(c.slug)}>{t.ver}<span class="sr"> — {c.nombre}</span></a>
+                  <a class="acc__btn acc__btn--wa" href={wa(c)} target="_blank" rel="noopener">
+                    {t.inscribete}<span class="sr"> — {c.nombre} (WhatsApp)</span>
+                  </a>
+                  <a class="acc__btn" href={c.href ?? hrefCurso(c.slug)}>
+                    {t.ver}<span class="sr"> — {c.nombre}</span>
+                  </a>
                 </div>
               </li>
             ))}
@@ -91,77 +164,211 @@ const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURICompone
 </div>
 
 <style>
-  .acc { --acc-veil: #2B1F17; position: relative; }
+  .acc { --acc-veil: var(--paleta-cafe, #2B1F17); position: relative; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .acc h3, .acc h4, .acc p, .acc ul { margin: 0; }
   .acc ul { list-style: none; padding: 0; }
+  .acc__mono {
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    line-height: var(--interlinea-mono, 1.5);
+    text-transform: uppercase;
+  }
 
   /* ---------- Base = lista vertical (sin JS y móvil) ---------- */
-  .acc__indice { position: sticky; top: 0; z-index: 3; background: var(--crema, #F6EEE3); padding-block: .75rem; margin-bottom: 1rem; border-bottom: 1px solid var(--linea, #2B1F1733); }
-  .acc__indice ul { display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none; padding-inline: 1px; }
-  .acc__indice a {
-    display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; padding: .4rem .9rem; border-radius: 999px;
-    border: 1.5px solid var(--cafe, #2B1F17); color: var(--cafe, #2B1F17); text-decoration: none; font-weight: 600; font-size: .95rem;
+  .acc__indice {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sobre, 10);
+    background: var(--paleta-crema, #F6EEE3);
+    padding-block: var(--espacio-xs, 0.75rem);
+    margin-bottom: var(--espacio-sm, 1rem);
+    border-bottom: 1px solid var(--paleta-linea, rgb(43 31 23 / 0.2));
   }
-  .acc__paneles { display: grid; gap: 2rem; }
-  .acc__panel { position: relative; border-radius: var(--radio, 16px); overflow: hidden; background: var(--cafe, #2B1F17); color: var(--crema, #F6EEE3); scroll-margin-top: 5rem; }
+  .acc__indice ul { display: flex; gap: var(--espacio-2xs, 0.5rem); overflow-x: auto; scrollbar-width: none; padding-inline: 2px; }
+  .acc__indice a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radio-pildora, 999px);
+    border: 2px solid var(--paleta-cafe, #2B1F17);
+    color: var(--paleta-cafe, #2B1F17);
+    text-decoration: none;
+    font-family: var(--familia-texto, sans-serif);
+    font-weight: var(--peso-bold, 700);
+    font-size: var(--texto-sm, 0.9rem);
+  }
+  .acc__paneles { display: grid; gap: var(--espacio-lg, 2rem); }
+  .acc__panel {
+    position: relative;
+    border-radius: var(--radio-md, 16px);
+    overflow: hidden;
+    background: var(--paleta-cafe, #2B1F17);
+    color: var(--paleta-crema, #F6EEE3);
+    scroll-margin-top: 5rem;
+  }
   .acc__foto { width: 100%; height: 7.5rem; object-fit: cover; }
   .acc__boton {
-    all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .75rem;
-    width: 100%; padding: 1rem 1.25rem .5rem;
+    all: unset;
+    box-sizing: border-box;
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    width: 100%;
+    padding: var(--espacio-sm, 1rem) var(--espacio-md, 1.25rem) var(--espacio-2xs, 0.5rem);
   }
-  .acc__boton:focus-visible { outline: 3px solid var(--oro, #F1C697); outline-offset: -3px; }
-  .acc__nombre { font-size: var(--t-h3, 1.75rem); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: 1; }
-  .acc__cuantos, .acc__num { color: var(--oro, #F1C697); }
-  .acc__contenido { padding: 0 1.25rem 1.25rem; display: grid; gap: 1rem; }
-  .acc__linea { font-family: var(--f-acento, Georgia, serif); font-style: italic; font-size: var(--t-lead, 1.25rem); line-height: 1.2; }
-  .acc__cursos { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
-  .acc__curso { background: var(--crema, #F6EEE3); color: var(--cafe, #2B1F17); border-radius: 12px; padding: 1rem; display: grid; gap: .4rem; align-content: start; }
-  .acc__curso h4 { font-size: 1.35rem; font-weight: 800; font-variation-settings: "wdth" 75; text-transform: uppercase; line-height: 1.02; }
-  .acc__entidad { justify-self: start; border: 1px solid currentColor; border-radius: 999px; padding: .15rem .55rem; }
-  .acc__precio { color: var(--cafe-2, #5C4A3A); font-size: .9rem; }
-  .acc__acciones { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .35rem; }
+  .acc__boton:focus-visible { outline: 3px solid var(--paleta-foco-oscuro, #F1C697); outline-offset: -3px; }
+  .acc__nombre {
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-h3, 1.75rem);
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-condensado, 62%);
+    text-transform: uppercase;
+    line-height: var(--interlinea-titulo, 1);
+    letter-spacing: var(--tracking-display, -0.01em);
+  }
+  .acc__cuantos, .acc__num { color: var(--paleta-oro, #F1C697); }
+  .acc__contenido { padding: 0 var(--espacio-md, 1.25rem) var(--espacio-md, 1.25rem); display: grid; gap: var(--espacio-sm, 1rem); }
+  .acc__linea {
+    font-family: var(--familia-acento, Georgia, serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: var(--texto-lead, 1.25rem);
+    line-height: var(--interlinea-ajustada, 1.25);
+  }
+  .acc__cursos { display: grid; gap: var(--espacio-xs, 0.75rem); grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+  .acc__curso {
+    background: var(--tema-fondo, var(--paleta-crema, #F6EEE3));
+    color: var(--paleta-cafe, #2B1F17);
+    border-radius: var(--radio-md, 12px);
+    padding: var(--espacio-sm, 1rem);
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+  .acc__curso h4 {
+    font-family: var(--familia-display, sans-serif);
+    font-size: var(--texto-h4, 1.35rem);
+    font-weight: var(--peso-display, 800);
+    font-stretch: var(--ancho-semi, 75%);
+    text-transform: uppercase;
+    line-height: var(--interlinea-titulo, 1);
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+  }
+  .acc__chips { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+  .acc__entidad {
+    border: 1.5px solid var(--tema-texto, var(--paleta-cafe, #2B1F17));
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+    border-radius: var(--radio-pildora, 999px);
+    padding: 0.1rem 0.55rem;
+  }
+  .acc__nivel {
+    background: color-mix(in srgb, var(--tema-texto, #2B1F17) 10%, transparent);
+    color: var(--paleta-cafe, #2B1F17);
+    border-radius: var(--radio-pildora, 999px);
+    padding: 0.1rem 0.5rem;
+  }
+  .acc__meta { color: var(--paleta-cafe, #2B1F17); }
+  .acc__precio { color: var(--paleta-cafe-2, #5C4A3A); font-size: var(--texto-sm, 0.9rem); }
+  .acc__acciones { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.35rem; }
   .acc__btn {
-    display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .9rem; border-radius: 999px; font-weight: 700; font-size: .85rem;
-    text-transform: uppercase; letter-spacing: .03em; text-decoration: none; color: var(--cafe, #2B1F17); border: 2px solid var(--cafe, #2B1F17);
-    transition: transform var(--dur-rapida, 180ms) var(--ease-overshoot, ease);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radio-pildora, 999px);
+    font-family: var(--familia-texto, sans-serif);
+    font-weight: var(--peso-bold, 700);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-boton, 0.04em);
+    text-decoration: none;
+    color: var(--paleta-cafe, #2B1F17);
+    border: 2px solid var(--paleta-cafe, #2B1F17);
+    transition:
+      transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1)),
+      background-color var(--duracion-instantanea, 100ms);
   }
-  .acc__btn--wa { background: var(--verde, #23644D); border-color: var(--verde, #23644D); color: #fff; }
-  .acc__btn:hover { transform: translateY(-2px); }
-  .acc__btn:focus-visible { outline: 3px solid var(--verde, #23644D); outline-offset: 2px; }
+  .acc__btn--wa {
+    background: var(--paleta-verde, #23644D);
+    border-color: var(--paleta-verde, #23644D);
+    color: var(--paleta-blanco, #FFFFFF);
+  }
+  .acc__btn:hover { transform: translateY(-2px) scale(1.02); }
+  .acc__btn:focus-visible { outline: 3px solid var(--paleta-foco, #23644D); outline-offset: 3px; }
 
   /* ---------- Acordeón horizontal (JS añade .acc--h en ≥ 900 px) ---------- */
   .acc--h .acc__indice { display: none; }
-  .acc--h .acc__paneles { display: flex; gap: .5rem; height: clamp(34rem, 74vh, 40rem); }
+  .acc--h .acc__paneles { display: flex; gap: var(--espacio-2xs, 0.5rem); height: clamp(34rem, 74vh, 42rem); }
   .acc--h .acc__panel {
-    flex: 1 1 0; min-width: 4.75rem; display: flex; flex-direction: column; justify-content: flex-end;
-    transition: flex-grow var(--dur-lenta, 900ms) var(--ease-out, ease);
+    flex: 1 1 0;
+    min-width: 4.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    transition: flex-grow var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
   }
   .acc--h .acc__panel[data-abierto] { flex-grow: 7; }
-  .acc--h .acc__foto { position: absolute; inset: 0; height: 100%; transition: transform var(--dur-lenta, 900ms) var(--ease-out, ease), filter var(--dur-media, 450ms); filter: saturate(.85); }
+  .acc--h .acc__foto {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    transition:
+      transform var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)),
+      filter var(--duracion-media, 350ms);
+    filter: saturate(0.85);
+  }
   .acc--h .acc__panel:not([data-abierto]):hover .acc__foto { transform: scale(1.04); filter: saturate(1); }
-  .acc--h .acc__panel::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, var(--acc-veil) 0%, color-mix(in srgb, var(--acc-veil) 70%, transparent) 45%, color-mix(in srgb, var(--acc-veil) 15%, transparent) 100%); }
+  .acc--h .acc__panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(
+      to top,
+      var(--acc-veil) 0%,
+      color-mix(in srgb, var(--acc-veil) 72%, transparent) 48%,
+      color-mix(in srgb, var(--acc-veil) 18%, transparent) 100%
+    );
+  }
   .acc--h .acc__cab, .acc--h .acc__contenido { position: relative; z-index: 2; }
   /* Cerrado: cabecera ocupa todo el panel, nombre en vertical. */
   .acc--h .acc__panel:not([data-abierto]) .acc__cab { position: absolute; inset: 0; }
   .acc--h .acc__panel:not([data-abierto]) .acc__boton {
-    height: 100%; padding: 1.25rem .9rem; flex-direction: column; flex-wrap: nowrap; justify-content: space-between; align-items: center;
+    height: 100%;
+    padding: 1.25rem 0.9rem;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
   }
   .acc--h .acc__panel:not([data-abierto]) .acc__nombre { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
   .acc--h .acc__panel:not([data-abierto]) .acc__cuantos { writing-mode: vertical-rl; transform: rotate(180deg); }
   .acc--h .acc__panel:not([data-abierto]) .acc__contenido { opacity: 0; visibility: hidden; position: absolute; }
   /* Abierto: el contenido entra cuando el panel ya casi creció. */
-  .acc--h .acc__panel[data-abierto] .acc__boton { cursor: default; padding: 1.5rem 1.5rem .5rem; }
-  .acc--h .acc__panel[data-abierto] .acc__nombre { font-size: var(--t-h2, 3rem); }
-  .acc--h .acc__contenido { padding: 0 1.5rem 1.5rem; min-width: 26rem; }
-  .acc--h .acc__panel[data-abierto] .acc__contenido { animation: acc-entra var(--dur-media, 450ms) var(--ease-out, ease) .25s both; }
-  .acc--h .acc__panel[data-abierto] .acc__curso { animation: acc-entra var(--dur-media, 450ms) var(--ease-out, ease) both; animation-delay: calc(.3s + var(--n, 0) * 60ms); }
+  .acc--h .acc__panel[data-abierto] .acc__boton { cursor: default; padding: var(--espacio-md, 1.5rem) var(--espacio-md, 1.5rem) var(--espacio-2xs, 0.5rem); }
+  .acc--h .acc__panel[data-abierto] .acc__nombre { font-size: var(--texto-h2, 3rem); }
+  .acc--h .acc__contenido { padding: 0 var(--espacio-md, 1.5rem) var(--espacio-md, 1.5rem); min-width: 24rem; }
+  .acc--h .acc__panel[data-abierto] .acc__contenido {
+    animation: acc-entra var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)) 180ms both;
+  }
+  .acc--h .acc__panel[data-abierto] .acc__curso {
+    animation: acc-entra var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)) both;
+    animation-delay: calc(220ms + var(--n, 0) * var(--escalonado, 60ms));
+  }
   @keyframes acc-entra { from { opacity: 0; transform: translateY(12px); } }
-  .acc--h .acc__cursos { grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr)); }
+  .acc--h .acc__cursos { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }
 
   @media (prefers-reduced-motion: reduce) {
-    .acc--h .acc__panel, .acc--h .acc__foto { transition: none; }
-    .acc--h .acc__panel[data-abierto] .acc__contenido, .acc--h .acc__panel[data-abierto] .acc__curso { animation: none; }
+    .acc--h .acc__panel, .acc--h .acc__foto, .acc__btn { transition: none; }
+    .acc--h .acc__panel[data-abierto] .acc__contenido,
+    .acc--h .acc__panel[data-abierto] .acc__curso { animation: none; }
   }
 </style>
 
@@ -170,7 +377,9 @@ const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURICompone
     const paneles = [...root.querySelectorAll<HTMLElement>('.acc__panel')];
     const botones = paneles.map((p) => p.querySelector<HTMLButtonElement>('.acc__boton')!);
     const contenidos = paneles.map((p) => p.querySelector<HTMLElement>('.acc__contenido')!);
-    paneles.forEach((p) => p.querySelectorAll<HTMLElement>('.acc__curso').forEach((c, i) => c.style.setProperty('--n', String(i))));
+    paneles.forEach((p) =>
+      p.querySelectorAll<HTMLElement>('.acc__curso').forEach((c, i) => c.style.setProperty('--n', String(i))),
+    );
     const mq = window.matchMedia('(min-width: 900px)');
     let horizontal = false;
     let timer = 0;
@@ -191,8 +400,12 @@ const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURICompone
         const i = Math.max(0, paneles.findIndex((p) => p.hasAttribute('data-abierto')));
         abrir(i);
       } else {
-        // Lista: todo abierto (cada ruta se puede plegar, pero empieza abierta).
-        paneles.forEach((p, j) => { p.setAttribute('data-abierto', ''); botones[j].setAttribute('aria-expanded', 'true'); contenidos[j].inert = false; contenidos[j].hidden = false; });
+        paneles.forEach((p, j) => {
+          p.setAttribute('data-abierto', '');
+          botones[j].setAttribute('aria-expanded', 'true');
+          contenidos[j].inert = false;
+          contenidos[j].hidden = false;
+        });
       }
     }
 
@@ -203,14 +416,15 @@ const wa = (curso: string) => `https://wa.me/${whatsapp}?text=${encodeURICompone
         b.setAttribute('aria-expanded', String(!abierto));
         contenidos[i].hidden = abierto;
       });
-      b.addEventListener('focus', () => { if (horizontal) abrir(i); });
+      b.addEventListener('focus', () => {
+        if (horizontal) abrir(i);
+      });
       b.addEventListener('keydown', (e) => {
         if (!horizontal || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
         e.preventDefault();
         const k = (i + (e.key === 'ArrowRight' ? 1 : -1) + botones.length) % botones.length;
         botones[k].focus();
       });
-      // Hover con intención: solo ratón, para que pasar el cursor de largo no abra todo.
       paneles[i].addEventListener('pointerenter', (e) => {
         if (!horizontal || e.pointerType !== 'mouse') return;
         clearTimeout(timer);

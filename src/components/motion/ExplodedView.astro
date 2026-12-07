@@ -6,74 +6,132 @@
  * grano oro → cereza. Al seguir bajando se vuelve a armar.
  *
  * Props
- *   edicion   'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta'  (defecto 'old-times')
- *   nombre    Nombre visible de la edición (defecto 'Old Times')
- *   variedad  Texto de variedad para el rótulo de la etiqueta
- *   notas     Notas en taza (texto corto)
- *   titulo    Título accesible de la escena (h2 lo pone la página; aquí va en aria-label)
- *   lang      'es' | 'en' (rótulos)
+ *   edicion       'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta' (defecto 'old-times')
+ *   nombre        string               Nombre visible de la edición (defecto 'Old Times')
+ *   variedad      string               Texto de variedad para el rótulo de la etiqueta
+ *   notas         string               Notas en taza (texto corto)
+ *   titulo        string               Título accesible de la escena (va en aria-label)
+ *   lang          'es' | 'en'          Idioma de rótulos y textos alternativos (defecto 'es')
+ *   textos        Partial<ExplodedTextos>  Opcional: sobreescribe cualquier rótulo desde i18n
+ *   imagenes      Partial<ExplodedImagenes> Opcional: sustituye bolsa/etiqueta/cereza por fotos propias
  *
  * Estados (mejora progresiva)
  *   - Sin JS o con prefers-reduced-motion: DIAGRAMA estático (bolsa + capas al lado, con rótulos).
  *   - Escritorio (≥ 760 px): escena fijada (sticky) de 240 vh → recorrido de 1,4 pantallas (< 2).
  *   - Móvil / táctil (< 760 px): secuencia de 3 cuadros con fundido (bolsa → granos → cereza)
- *     y puntos táctiles para saltar a cada cuadro. No bloquea el scroll en ningún caso.
+ *     y botones táctiles (≥ 44 px) para saltar a cada cuadro. No bloquea el scroll.
  *
- * Capas: bolsa-vacia.webp y etiqueta-<edicion>.webp se recortaron de la bolsa del catálogo PDF.
- * TODO: grano tostado y grano oro son ILUSTRACIONES SVG provisionales: no hay fotos (inventario §1.1).
- *       Reemplazar por recortes fotográficos (WebP con transparencia) cuando lleguen.
+ * Capas: bolsa-vacia.webp y etiqueta-<edicion>.webp recortadas del catálogo PDF.
+ * TODO: grano tostado y grano oro son ILUSTRACIONES SVG provisionales (aprobadas para la demo;
+ *       reemplazar por fotos reales recortadas WebP con alfa antes de publicar en casharpitas.com).
  */
+import type { ImageMetadata } from 'astro';
 import bolsaVacia from './img/bolsa-vacia.webp';
 import etOldTimes from './img/etiqueta-old-times.webp';
 import etFloral from './img/etiqueta-floral.webp';
 import etFunky from './img/etiqueta-funky.webp';
 import etMieles from './img/etiqueta-mieles-negras.webp';
 import etRobusta from './img/etiqueta-robusta.webp';
-import cereza from './img/cereza.webp';
+import cerezaImg from './img/cereza.webp';
 
-type Edicion = 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta';
+export type EdicionId = 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta';
+
+export interface ExplodedTextos {
+  bolsa: string;
+  bolsaTxt: string;
+  etiqueta: string;
+  etiquetaTxt: string;
+  etiquetaAlt: string;
+  tostado: string;
+  tostadoTxt: string;
+  oro: string;
+  oroTxt: string;
+  cereza: string;
+  cerezaTxt: string;
+  cerezaAlt: string;
+  pasos: [string, string, string];
+  ir: string;
+}
+
+export interface ExplodedImagenes {
+  bolsa: ImageMetadata;
+  etiqueta: ImageMetadata;
+  cereza: ImageMetadata;
+}
+
 interface Props {
-  edicion?: Edicion;
+  edicion?: EdicionId;
   nombre?: string;
   variedad?: string;
   notas?: string;
   titulo?: string;
   lang?: 'es' | 'en';
+  textos?: Partial<ExplodedTextos>;
+  imagenes?: Partial<ExplodedImagenes>;
 }
+
 const {
   edicion = 'old-times',
   nombre = 'Old Times',
   variedad = 'Blend Caturra y Timor',
   notas = 'chocolate · panela · toffee',
-  titulo = 'De la cereza a la bolsa',
+  titulo,
   lang = 'es',
+  textos,
+  imagenes,
 } = Astro.props;
 
-const etiquetas = {
-  'old-times': etOldTimes, floral: etFloral, funky: etFunky, 'mieles-negras': etMieles, robusta: etRobusta,
+const etiquetasPorEdicion: Record<EdicionId, ImageMetadata> = {
+  'old-times': etOldTimes,
+  floral: etFloral,
+  funky: etFunky,
+  'mieles-negras': etMieles,
+  robusta: etRobusta,
 };
-const etiqueta = etiquetas[edicion];
 
-const t = {
+const bolsa = imagenes?.bolsa ?? bolsaVacia;
+const etiqueta = imagenes?.etiqueta ?? etiquetasPorEdicion[edicion];
+const cereza = imagenes?.cereza ?? cerezaImg;
+
+const baseTextos: Record<'es' | 'en', ExplodedTextos> = {
   es: {
-    bolsa: 'La bolsa', bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
-    etiqueta: 'La etiqueta', etiquetaTxt: `${variedad} · ${notas}`,
-    tostado: 'Grano tostado', tostadoTxt: 'El que se muele para tu taza',
-    oro: 'Grano oro', oroTxt: 'Café verde, ya sin pergamino',
-    cereza: 'La cereza', cerezaTxt: 'Fruto maduro, cosechado a mano en San Martín',
-    pasos: ['Bolsa', 'Grano', 'Cereza'], ir: 'Ir a',
+    bolsa: 'La bolsa',
+    bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
+    etiqueta: 'La etiqueta',
+    etiquetaTxt: `${variedad} · ${notas}`,
+    etiquetaAlt: `Etiqueta Perro Bravo ${nombre}`,
+    tostado: 'Grano tostado',
+    tostadoTxt: 'El que se muele para tu taza',
+    oro: 'Grano oro',
+    oroTxt: 'Café verde, ya sin pergamino',
+    cereza: 'La cereza',
+    cerezaTxt: 'Fruto maduro, cosechado a mano en San Martín',
+    cerezaAlt: 'Manos con cerezas maduras de café en San Martín',
+    pasos: ['Bolsa', 'Grano', 'Cereza'],
+    ir: 'Ir a',
   },
   en: {
-    bolsa: 'The bag', bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
-    etiqueta: 'The label', etiquetaTxt: `${variedad} · ${notas}`,
-    tostado: 'Roasted bean', tostadoTxt: 'What gets ground for your cup',
-    oro: 'Green bean', oroTxt: 'Green coffee, parchment removed',
-    cereza: 'The cherry', cerezaTxt: 'Ripe fruit, hand-picked in San Martín',
-    pasos: ['Bag', 'Bean', 'Cherry'], ir: 'Go to',
+    bolsa: 'The bag',
+    bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
+    etiqueta: 'The label',
+    etiquetaTxt: `${variedad} · ${notas}`,
+    etiquetaAlt: `Perro Bravo ${nombre} label`,
+    tostado: 'Roasted bean',
+    tostadoTxt: 'What gets ground for your cup',
+    oro: 'Green bean',
+    oroTxt: 'Green coffee, parchment removed',
+    cereza: 'The cherry',
+    cerezaTxt: 'Ripe fruit, hand-picked in San Martín',
+    cerezaAlt: 'Hands holding ripe coffee cherries in San Martín',
+    pasos: ['Bag', 'Bean', 'Cherry'],
+    ir: 'Go to',
   },
-}[lang];
+};
 
-/* Granos ilustrados (provisional): racimo determinista de granos con su surco. */
+const t: ExplodedTextos = { ...baseTextos[lang], ...textos };
+const ariaTitulo = titulo ?? (lang === 'es' ? 'De la cereza a la bolsa' : 'From cherry to bag');
+
+/* TODO: ilustraciones SVG provisionales de grano tostado y grano oro (aprobadas para la demo). */
 function granos(seed: number) {
   const out: { x: number; y: number; r: number; s: number }[] = [];
   let a = seed;
@@ -87,55 +145,71 @@ function granos(seed: number) {
 }
 const gT = granos(7);
 const gO = granos(31);
+const uid = `ev-${edicion}-${Math.abs(nombre.length * 31 + variedad.length)}`;
 ---
 
-<section class="ev" data-ev aria-label={titulo}>
+<section class="ev" data-ev data-tema={edicion} aria-label={ariaTitulo}>
   <div class="ev__pista">
     <div class="ev__escena">
       <div class="ev__objeto">
         <figure class="ev__capa ev__capa--bolsa" data-capa="bolsa">
-          <img src={bolsaVacia.src} width={bolsaVacia.width} height={bolsaVacia.height} alt="" loading="lazy" decoding="async" />
-          <figcaption><span class="mono">01 · {t.bolsa}</span>{t.bolsaTxt}</figcaption>
+          <img src={bolsa.src} width={bolsa.width} height={bolsa.height} alt="" loading="lazy" decoding="async" />
+          <figcaption><span class="ev__tag">01 · {t.bolsa}</span>{t.bolsaTxt}</figcaption>
         </figure>
         <figure class="ev__capa ev__capa--etiqueta" data-capa="etiqueta">
-          <img src={etiqueta.src} width={etiqueta.width} height={etiqueta.height} alt={`Etiqueta Perro Bravo ${nombre}`} loading="lazy" decoding="async" />
-          <figcaption><span class="mono">02 · {t.etiqueta}</span>{t.etiquetaTxt}</figcaption>
+          <img src={etiqueta.src} width={etiqueta.width} height={etiqueta.height} alt={t.etiquetaAlt} loading="lazy" decoding="async" />
+          <figcaption><span class="ev__tag">02 · {t.etiqueta}</span>{t.etiquetaTxt}</figcaption>
         </figure>
         <figure class="ev__capa ev__capa--tostado" data-capa="tostado">
+          {/* TODO: reemplazar SVG provisional por foto real recortada de grano tostado */}
           <svg viewBox="0 0 120 120" role="img" aria-label={t.tostado}>
             {gT.map((g) => (
               <g transform={`translate(${g.x} ${g.y}) rotate(${g.r}) scale(${g.s})`}>
                 <ellipse rx="13" ry="17" fill="#3B2417" />
-                <ellipse rx="13" ry="17" fill="url(#ev-brillo)" />
+                <ellipse rx="13" ry="17" fill={`url(#${uid}-brillo)`} />
                 <path d="M0-14 C5-6 -5 6 0 14" stroke="#1C100A" stroke-width="2.2" fill="none" stroke-linecap="round" />
               </g>
             ))}
             <defs>
-              <radialGradient id="ev-brillo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /></radialGradient>
+              <radialGradient id={`${uid}-brillo`} cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+                <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+              </radialGradient>
             </defs>
           </svg>
-          <figcaption><span class="mono">03 · {t.tostado}</span>{t.tostadoTxt}</figcaption>
+          <figcaption><span class="ev__tag">03 · {t.tostado}</span>{t.tostadoTxt}</figcaption>
         </figure>
         <figure class="ev__capa ev__capa--oro" data-capa="oro">
+          {/* TODO: reemplazar SVG provisional por foto real recortada de grano oro */}
           <svg viewBox="0 0 120 120" role="img" aria-label={t.oro}>
             {gO.map((g) => (
               <g transform={`translate(${g.x} ${g.y}) rotate(${g.r}) scale(${g.s})`}>
                 <ellipse rx="13" ry="17" fill="#A9A47A" />
-                <ellipse rx="13" ry="17" fill="url(#ev-brillo)" />
+                <ellipse rx="13" ry="17" fill={`url(#${uid}-brillo-oro)`} />
                 <path d="M0-14 C5-6 -5 6 0 14" stroke="#6F6B48" stroke-width="2.2" fill="none" stroke-linecap="round" />
               </g>
             ))}
+            <defs>
+              <radialGradient id={`${uid}-brillo-oro`} cx=".35" cy=".3" r=".8">
+                <stop offset="0" stop-color="#fff" stop-opacity=".28" />
+                <stop offset=".6" stop-color="#fff" stop-opacity="0" />
+              </radialGradient>
+            </defs>
           </svg>
-          <figcaption><span class="mono">04 · {t.oro}</span>{t.oroTxt}</figcaption>
+          <figcaption><span class="ev__tag">04 · {t.oro}</span>{t.oroTxt}</figcaption>
         </figure>
         <figure class="ev__capa ev__capa--cereza" data-capa="cereza">
-          <img src={cereza.src} width={cereza.width} height={cereza.height} alt="Manos con cerezas de café maduras" loading="lazy" decoding="async" />
-          <figcaption><span class="mono">05 · {t.cereza}</span>{t.cerezaTxt}</figcaption>
+          <img src={cereza.src} width={cereza.width} height={cereza.height} alt={t.cerezaAlt} loading="lazy" decoding="async" />
+          <figcaption><span class="ev__tag">05 · {t.cereza}</span>{t.cerezaTxt}</figcaption>
         </figure>
       </div>
-      <ol class="ev__puntos" aria-label={titulo} hidden>
+      <ol class="ev__puntos" aria-label={ariaTitulo} hidden>
         {t.pasos.map((p, i) => (
-          <li><button type="button" data-ev-ir={i} aria-label={`${t.ir} ${p}`}><span class="mono">{p}</span></button></li>
+          <li>
+            <button type="button" data-ev-ir={i} aria-label={`${t.ir} ${p}`}>
+              <span class="ev__tag">{p}</span>
+            </button>
+          </li>
         ))}
       </ol>
     </div>
@@ -143,21 +217,45 @@ const gO = granos(31);
 </section>
 
 <style>
-  .ev { --ev-w: min(17rem, 19vw, 42vh); position: relative; }
+  .ev {
+    --ev-w: min(17rem, 17vw, 40vh);
+    position: relative;
+  }
   .ev figure { margin: 0; }
-  .ev figcaption { display: grid; gap: .15rem; font-size: .95rem; line-height: 1.3; color: var(--cafe-2, #5C4A3A); max-width: 16rem; }
-  .ev figcaption .mono { color: var(--cafe, #2B1F17); }
+  .ev figcaption {
+    display: grid;
+    gap: var(--espacio-3xs, 0.25rem);
+    font-family: var(--familia-texto, sans-serif);
+    font-size: var(--texto-sm, 0.95rem);
+    line-height: var(--interlinea-ajustada, 1.25);
+    color: var(--paleta-cafe-2, #5C4A3A);
+    max-width: 16rem;
+  }
+  .ev__tag {
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    line-height: var(--interlinea-mono, 1.5);
+    text-transform: uppercase;
+    color: var(--paleta-cafe, #2B1F17);
+  }
   .ev img, .ev svg { width: 100%; height: auto; display: block; }
-  .ev__capa--etiqueta img { border-radius: 10px; box-shadow: 0 18px 30px -18px #2b1f1766; }
+  .ev__capa--bolsa img { filter: var(--sombra-bolsa, drop-shadow(0 30px 30px rgb(0 0 0 / 0.24))); }
+  .ev__capa--etiqueta img { border-radius: var(--radio-sm, 8px); box-shadow: var(--sombra-md, 0 20px 40px -24px rgb(43 31 23 / 0.35)); }
   .ev__capa--cereza img { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
 
   /* ---- 1. DIAGRAMA ESTÁTICO (sin JS / reduced-motion): bolsa + capas al lado ---- */
   .ev__objeto {
-    display: grid; gap: 1.5rem 2rem; align-items: center;
+    display: grid;
+    gap: var(--espacio-md, 1.5rem) var(--espacio-lg, 2rem);
+    align-items: center;
     grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    padding-block: 2rem;
+    width: min(100% - 2 * var(--margen-lateral, 1.25rem), var(--ancho-max, 84rem));
+    margin-inline: auto;
+    padding-block: var(--espacio-lg, 2rem);
   }
-  .ev__capa { display: grid; gap: .75rem; justify-items: start; }
+  .ev__capa { display: grid; gap: var(--espacio-xs, 0.75rem); justify-items: start; }
   .ev__capa--bolsa img { max-width: 14rem; }
   .ev__capa--etiqueta img { max-width: 10rem; }
   .ev__capa--tostado svg, .ev__capa--oro svg { max-width: 8rem; }
@@ -165,10 +263,32 @@ const gO = granos(31);
 
   /* ---- 2. ESCENA ANIMADA (JS añade .ev--anim) ---- */
   .ev--anim .ev__pista { height: 240vh; }
-  .ev--anim .ev__escena { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; }
-  .ev--anim .ev__objeto { display: block; position: relative; width: var(--ev-w); aspect-ratio: 660 / 940; padding: 0; }
+  .ev--anim .ev__escena {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .ev--anim .ev__objeto {
+    display: block;
+    position: relative;
+    width: var(--ev-w);
+    aspect-ratio: 660 / 940;
+    margin-inline: 0;
+    padding: 0;
+  }
   .ev--anim .ev__capa { position: absolute; will-change: transform, opacity; }
-  .ev--anim .ev__capa figcaption { position: absolute; top: calc(100% + .75rem); left: 0; width: 13rem; opacity: var(--cap, 0); transform: translateY(calc((1 - var(--cap, 0)) * 8px)); }
+  .ev--anim .ev__capa figcaption {
+    position: absolute;
+    top: calc(100% + var(--espacio-xs, 0.75rem));
+    left: 0;
+    width: 13rem;
+    opacity: var(--cap, 0);
+    transform: translateY(calc((1 - var(--cap, 0)) * 8px));
+  }
   .ev--anim .ev__capa--bolsa { inset: 0; z-index: 1; }
   .ev--anim .ev__capa--bolsa img, .ev--anim .ev__capa--etiqueta img { max-width: none; }
   /* La etiqueta cae exacto sobre su lugar en la bolsa (recorte 127,226 → 534,760 de 660×940). */
@@ -178,10 +298,39 @@ const gO = granos(31);
 
   /* ---- 3. SECUENCIA MÓVIL (JS añade .ev--seq): 3 cuadros con fundido ---- */
   .ev--seq .ev__pista { height: 260vh; }
-  .ev--seq .ev__escena { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: 1fr auto; place-items: center; padding-block: 1rem 1.5rem; overflow: hidden; }
-  .ev--seq .ev__objeto { display: block; position: relative; width: min(62vw, 15rem); aspect-ratio: 660 / 940; padding: 0; }
-  .ev--seq .ev__capa { position: absolute; transition: opacity var(--dur-media, 450ms) var(--ease-out, ease), transform var(--dur-media, 450ms) var(--ease-out, ease); }
-  .ev--seq .ev__capa figcaption { position: absolute; top: calc(100% + .5rem); left: 0; right: 0; max-width: none; text-align: center; justify-items: center; }
+  .ev--seq .ev__escena {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    place-items: center;
+    padding-block: var(--espacio-sm, 1rem) var(--espacio-md, 1.5rem);
+    overflow: hidden;
+  }
+  .ev--seq .ev__objeto {
+    display: block;
+    position: relative;
+    width: min(62vw, 15rem);
+    aspect-ratio: 660 / 940;
+    margin-inline: 0;
+    padding: 0;
+  }
+  .ev--seq .ev__capa {
+    position: absolute;
+    transition:
+      opacity var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)),
+      transform var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+  .ev--seq .ev__capa figcaption {
+    position: absolute;
+    top: calc(100% + var(--espacio-2xs, 0.5rem));
+    left: 0;
+    right: 0;
+    max-width: none;
+    text-align: center;
+    justify-items: center;
+  }
   .ev--seq .ev__capa--bolsa { inset: 0; }
   .ev--seq .ev__capa--bolsa img, .ev--seq .ev__capa--etiqueta img { max-width: none; }
   .ev--seq .ev__capa--etiqueta { left: 19.24%; top: 24.04%; width: 61.67%; }
@@ -191,16 +340,29 @@ const gO = granos(31);
   .ev--seq .ev__capa--tostado figcaption, .ev--seq .ev__capa--oro figcaption { display: none; }
   .ev--seq .ev__capa--cereza { left: 0; top: 14%; width: 100%; }
   .ev--seq .ev__capa--tostado svg, .ev--seq .ev__capa--oro svg, .ev--seq .ev__capa--cereza img { max-width: none; }
-  .ev--seq [data-capa] { opacity: 0; transform: scale(.96); pointer-events: none; }
+  .ev--seq [data-capa] { opacity: 0; transform: scale(0.96); pointer-events: none; }
   .ev--seq[data-cuadro="0"] [data-capa="bolsa"], .ev--seq[data-cuadro="0"] [data-capa="etiqueta"],
   .ev--seq[data-cuadro="1"] [data-capa="tostado"], .ev--seq[data-cuadro="1"] [data-capa="oro"],
   .ev--seq[data-cuadro="2"] [data-capa="cereza"] { opacity: 1; transform: none; pointer-events: auto; }
-  .ev--seq .ev__puntos { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+  .ev--seq .ev__puntos { display: flex; gap: var(--espacio-2xs, 0.5rem); list-style: none; margin: 0; padding: 0; }
   .ev__puntos button {
-    font: inherit; min-height: 44px; min-width: 44px; padding: .5rem .9rem; border-radius: 999px; cursor: pointer;
-    border: 2px solid var(--cafe, #2B1F17); background: transparent; color: var(--cafe, #2B1F17);
+    font: inherit;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radio-pildora, 999px);
+    cursor: pointer;
+    border: 2px solid var(--paleta-cafe, #2B1F17);
+    background: transparent;
+    color: var(--paleta-cafe, #2B1F17);
+    transition:
+      background-color var(--duracion-instantanea, 100ms),
+      color var(--duracion-instantanea, 100ms),
+      transform var(--duracion-media, 350ms) var(--curva-rebote, cubic-bezier(0.34, 1.56, 0.64, 1));
   }
-  .ev__puntos button[aria-current="step"] { background: var(--cafe, #2B1F17); color: var(--crema, #F6EEE3); }
+  .ev__puntos button:focus-visible { outline: 3px solid var(--paleta-foco, #23644D); outline-offset: 3px; }
+  .ev__puntos button[aria-current="step"] { background: var(--paleta-cafe, #2B1F17); color: var(--paleta-crema, #F6EEE3); }
+  .ev__puntos button[aria-current="step"] .ev__tag { color: var(--paleta-crema, #F6EEE3); }
 </style>
 
 <script>
@@ -216,9 +378,7 @@ const gO = granos(31);
     oro: { x: 1.05, y: 0.06, r: 0, s: 0.95 },
     cereza: { x: 1.9, y: -0.06, r: 0, s: 1 },
   };
-  // Capas que nacen escondidas detrás de la bolsa: escala de partida.
   const OCULTA: Record<string, number> = { tostado: 0.45, oro: 0.45, cereza: 0.4 };
-  // Orden de salida (escalonado) de cada capa, 0→1.
   const RETRASO: Record<string, number> = { bolsa: 0, etiqueta: 0, tostado: 0.12, oro: 0.24, cereza: 0.36 };
 
   /** p (0→1 del recorrido) → apertura e (0 cerrada, 1 abierta, y vuelta a 0). */
@@ -242,7 +402,11 @@ const gO = granos(31);
       root.classList.remove('ev--anim', 'ev--seq');
       root.removeAttribute('data-cuadro');
       puntos.hidden = true;
-      capas.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; c.style.removeProperty('--cap'); });
+      capas.forEach((c) => {
+        c.style.transform = '';
+        c.style.opacity = '';
+        c.style.removeProperty('--cap');
+      });
     }
 
     function escritorio() {
@@ -251,9 +415,9 @@ const gO = granos(31);
         const p = stickyProgress(rect, vh);
         const W = objeto.offsetWidth;
         const ap = apertura(p);
-        // Posición actual de la bolsa: las capas escondidas salen DESDE ella (detrás).
         const kb = ease.outCubic(ap);
-        const bx = ABIERTO.bolsa.x * kb, by = ABIERTO.bolsa.y * kb;
+        const bx = ABIERTO.bolsa.x * kb;
+        const by = ABIERTO.bolsa.y * kb;
         for (const c of capas) {
           const id = c.dataset.capa!;
           const d = RETRASO[id];
@@ -267,7 +431,6 @@ const gO = granos(31);
           const y = oculta ? by + (a.y - by) * k : a.y * k;
           c.style.transform = `translate3d(${x * W}px, ${y * W}px, 0) rotate(${a.r * k}deg) scale(${s})`;
           if (oculta) c.style.opacity = String(clamp(e * 2.5));
-          // Los rótulos aparecen cuando la capa ya llegó.
           c.style.setProperty('--cap', String(clamp((e - 0.8) / 0.2)));
         }
       });
@@ -287,7 +450,6 @@ const gO = granos(31);
       });
     }
 
-    // Toque en un punto: lleva el scroll al cuadro (no lo bloquea, solo lo desplaza).
     botones.forEach((b) =>
       b.addEventListener('click', () => {
         const i = Number(b.dataset.evIr);
@@ -299,7 +461,7 @@ const gO = granos(31);
 
     function montar() {
       limpiar();
-      if (reducedMotion()) return; // se queda el diagrama estático
+      if (reducedMotion()) return;
       mq.matches ? escritorio() : movil();
     }
     mq.addEventListener('change', montar);
