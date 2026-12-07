@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import SchoolPage from '../../../components/ui/SchoolPage.astro';
+import { getDict } from '../../../i18n';
+import { getPageOg, organizationJsonLd } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getLogoAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+import { sectionAlternates } from '../../../lib/url';
+
+const lang = 'es';
+const [page] = await getCollection('paginas', ({ data }) => data.lang === lang && data.key === 'escuela');
+const og = getPageOg('escuela', lang);
+const t = getDict(lang).ui;
+const siteUrl = getSiteUrl(Astro.site);
+---
+
+<BaseLayout
+  lang={lang}
+  title={page?.data.title ?? og.title}
+  description={page?.data.description ?? og.description}
+  alternates={sectionAlternates('escuela')}
+  activeSection="escuela"
+  headerWhatsappMessage={t.whatsapp.escuela}
+  og={og}
+  jsonLd={organizationJsonLd({ siteUrl, lang, logoUrl: getLogoAbsUrl(Astro.site) })}
+>
+  <SchoolPage lang={lang} />
+</BaseLayout>

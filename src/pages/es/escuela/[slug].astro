@@ -1,0 +1,66 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { getAbsoluteLocaleUrl } from 'astro:i18n';
+import CourseDetailPage from '../../../components/ui/CourseDetailPage.astro';
+import { SECTION_PATHS } from '../../../config';
+import { getDict } from '../../../i18n';
+import { breadcrumbJsonLd, courseJsonLd, getCourseOg } from '../../../i18n/seo';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getDefaultOgImageAbsUrl, getSiteUrl } from '../../../lib/seo-helpers';
+
+export async function getStaticPaths() {
+  const all = await getCollection('cursos', ({ data }) => !data.draft);
+  const enByKey = Object.fromEntries(
+    all.filter((c) => c.data.lang === 'en').map((c) => [c.data.key, c.data.slug]),
+  );
+  return all
+    .filter((c) => c.data.lang === 'es')
+    .map((curso) => ({
+      params: { slug: curso.data.slug },
+      props: {
+        curso,
+        enSlug: enByKey[curso.data.key] ?? curso.data.slug,
+      },
+    }));
+}
+
+interface Props {
+  curso: CollectionEntry<'cursos'>;
+  enSlug: string;
+}
+
+const { curso, enSlug } = Astro.props;
+const lang = 'es';
+const t = getDict(lang).ui;
+const og = getCourseOg(curso.data, lang);
+const siteUrl = getSiteUrl(Astro.site);
+const pageUrl = getAbsoluteLocaleUrl(lang, `${SECTION_PATHS.escuela[lang]}/${curso.data.slug}`);
+const homeUrl = getAbsoluteLocaleUrl(lang, '');
+const schoolUrl = getAbsoluteLocaleUrl(lang, SECTION_PATHS.escuela[lang]);
+const imageUrl = getDefaultOgImageAbsUrl(Astro.site);
+
+const jsonLd = [
+  courseJsonLd(curso.data, { siteUrl, pageUrl, lang, imageUrl }),
+  breadcrumbJsonLd([
+    { name: 'Inicio', url: homeUrl },
+    { name: t.nav.escuela, url: schoolUrl },
+    { name: curso.data.program, url: pageUrl },
+  ]),
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={curso.data.title}
+  description={curso.data.description}
+  alternates={{
+    es: `${SECTION_PATHS.escuela.es}/${curso.data.slug}/`,
+    en: `${SECTION_PATHS.escuela.en}/${enSlug}/`,
+  }}
+  activeSection="escuela"
+  headerWhatsappMessage={curso.data.whatsappMessage ?? t.whatsapp.escuela}
+  og={og}
+  jsonLd={jsonLd}
+>
+  <CourseDetailPage lang={lang} curso={curso} />
+</BaseLayout>

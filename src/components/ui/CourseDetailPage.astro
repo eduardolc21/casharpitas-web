@@ -1,0 +1,290 @@
+---
+/**
+ * Plantilla de ficha de curso (/es/escuela/[slug]/ y /en/school/[slug]/).
+ * Fiel a docs/ux/wireframes/escuela-curso.md.
+ * - Un solo H1 = nombre oficial del curso (`curso.data.program`), seguido de `tagline`.
+ * - Caja de datos clave sticky en escritorio + MobileActionBar fija en móvil.
+ * - "Qué sigue después" con CourseFlipCard de A4.
+ * - FAQ reutiliza las 4 primeras preguntas de bloques.escuela.faq (revision-textos.md #2).
+ */
+import { Picture } from 'astro:assets';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import type { ImageMetadata } from 'astro';
+
+import cursoV60 from '../../assets/fotos/curso-v60.jpg';
+import escuelaGrupo from '../../assets/fotos/escuela-grupo.jpg';
+import fincaGrupo from '../../assets/fotos/finca-grupo.jpg';
+import rutaAMedida from '../../assets/fotos/ruta-a-tu-medida.jpg';
+import rutaBarra from '../../assets/fotos/ruta-barra.jpg';
+import rutaCata from '../../assets/fotos/ruta-cata.jpg';
+import rutaEmpieza from '../../assets/fotos/ruta-empieza-aqui.jpg';
+import rutaTuesteVerde from '../../assets/fotos/ruta-tueste-cafe-verde.jpg';
+
+import CourseFlipCard from '../motion/CourseFlipCard.astro';
+import MaskReveal from '../motion/MaskReveal.astro';
+
+import { WHATSAPP_NUMBER, type Locale } from '../../config';
+import { fmt, getDict } from '../../i18n';
+import { courseUrl, sectionUrl } from '../../lib/url';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Button from './Button.astro';
+import CtaBand from './CtaBand.astro';
+import FaqSection from './FaqSection.astro';
+import MobileActionBar from './MobileActionBar.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  curso: CollectionEntry<'cursos'>;
+}
+
+const { lang, curso } = Astro.props;
+const { Content } = await render(curso);
+
+const dict = getDict(lang);
+const t = dict.ui;
+const bEsc = dict.bloques.escuela;
+const bFicha = dict.bloques.cursoFicha;
+const rutaInfo = dict.bloques.rutas[curso.data.route];
+
+const routePhotos: Record<string, ImageMetadata> = {
+  'empieza-aqui': rutaEmpieza,
+  barra: rutaBarra,
+  cata: rutaCata,
+  'tueste-y-cafe-verde': rutaTuesteVerde,
+  'a-tu-medida': rutaAMedida,
+};
+
+const heroImg = curso.data.cover ?? routePhotos[curso.data.route] ?? rutaEmpieza;
+const heroAlt = curso.data.coverAlt ?? rutaInfo.fotoAlt;
+
+const allCursosLang = await getCollection(
+  'cursos',
+  ({ data }) => !data.draft && data.lang === lang,
+);
+const byKey = Object.fromEntries(allCursosLang.map((c) => [c.data.key, c]));
+const nextCourses = curso.data.next.map((k) => byKey[k]).filter(Boolean);
+
+const waMessage = curso.data.whatsappMessage ?? t.whatsapp.escuela;
+const formHref = `${sectionUrl(lang, 'contacto')}?tipo=curso&curso=${encodeURIComponent(curso.data.slug)}`;
+
+const galleryPhotos: ImageMetadata[] = [cursoV60, rutaCata, rutaTuesteVerde, fincaGrupo];
+
+function accentLastWord(name: string): string {
+  const parts = name.trim().split(/\s+/);
+  if (parts.length <= 1) return name;
+  const last = parts.pop();
+  return `${parts.join(' ')} *${last}*`;
+}
+---
+
+<!-- ═══════════════════ 1. CABECERA + DATOS CLAVE + CONTENIDO ═══════════════════ -->
+<section data-tema="papel" class="bg-tema-fondo text-tema-texto py-lg lg:py-xl border-b border-linea">
+  <div class="wrap space-y-6">
+    <Breadcrumbs
+      lang={lang}
+      items={[
+        { label: t.nav.escuela, href: sectionUrl(lang, 'escuela') },
+        { label: rutaInfo.nombre, href: sectionUrl(lang, 'escuela', curso.data.route) },
+        { label: curso.data.program },
+      ]}
+    />
+
+    <div class="grid gap-8 lg:grid-cols-12 lg:items-start">
+      <!-- Columna principal -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tipo-mono px-3 py-1 rounded-pildora bg-cafe text-crema font-bold">
+              {t.curso.certificadores[curso.data.certifier]}
+            </span>
+            <span class="tipo-mono text-cafe-2">{rutaInfo.nombre}</span>
+          </div>
+
+          <h1 class="tipo-titular text-h1 text-cafe">
+            {curso.data.program}
+          </h1>
+
+          {
+            curso.data.tagline && (
+              <p class="text-lead text-cafe-2 max-w-[46ch]">{curso.data.tagline}</p>
+            )
+          }
+        </div>
+
+        <figure>
+          <MaskReveal forma="cortina" radio="lg">
+            <Picture
+              src={heroImg}
+              alt={heroAlt}
+              widths={[540, 960, 1280]}
+              sizes="(min-width: 1024px) 58vw, 100vw"
+              formats={['avif', 'webp']}
+              loading="eager"
+              fetchpriority="high"
+              decoding="sync"
+              class="w-full aspect-[16/10] lg:aspect-[16/11] object-cover"
+            />
+          </MaskReveal>
+        </figure>
+
+        <!-- Cuerpo Markdown (Para quién es · Qué aprendes · Niveles · Requisitos · Dónde y cómo) -->
+        <div class="prose-editorial pt-2">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Caja de datos clave (sticky en escritorio) -->
+      <aside class="lg:col-span-5 lg:sticky lg:top-[92px]">
+        <div
+          data-tema="oscuro"
+          class="bg-tema-fondo text-tema-texto rounded-md p-6 sm:p-8 shadow-md space-y-6"
+        >
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-crema/20">
+            <p class="tipo-mono text-oro">{t.curso.certifica}</p>
+            <p class="text-sm font-bold text-crema text-right">
+              {t.curso.certificadoresLargo[curso.data.certifier]}
+            </p>
+          </div>
+
+          <dl class="divide-y divide-crema/15 text-sm">
+            {
+              curso.data.levels.length > 0 && (
+                <div class="py-3 flex flex-wrap justify-between gap-2">
+                  <dt class="tipo-mono text-crema/75">{t.curso.niveles}</dt>
+                  <dd class="font-semibold text-crema text-right">
+                    {curso.data.levels.join(' · ')}
+                  </dd>
+                </div>
+              )
+            }
+            <div class="py-3 flex justify-between gap-2">
+              <dt class="tipo-mono text-crema/75">{t.curso.duracion}</dt>
+              <dd class="font-semibold text-crema text-right">
+                {curso.data.duration ?? t.curso.consultar}
+              </dd>
+            </div>
+            <div class="py-3 flex justify-between gap-2">
+              <dt class="tipo-mono text-crema/75">{t.curso.modalidad}</dt>
+              <dd class="font-semibold text-crema text-right">
+                {t.curso.modalidades[curso.data.modality]}
+              </dd>
+            </div>
+            <div class="py-3 flex justify-between gap-2">
+              <dt class="tipo-mono text-crema/75">{t.curso.lugar}</dt>
+              <dd class="font-semibold text-crema text-right">{t.curso.lugarValor}</dd>
+            </div>
+            <div class="py-3 flex justify-between gap-2">
+              <dt class="tipo-mono text-crema/75">{t.curso.precioFechas}</dt>
+              <dd class="tipo-semi text-lg uppercase text-oro text-right">{curso.data.price}</dd>
+            </div>
+          </dl>
+
+          <p class="tipo-mono text-crema/80">{t.curso.cupos}</p>
+
+          <div class="space-y-3 pt-1">
+            <WhatsAppButton
+              lang={lang}
+              message={waMessage}
+              label={t.botones.inscribeteWhatsapp}
+              variant="whatsapp"
+              fullWidth={true}
+            />
+            <Button href={formHref} variant="claro-borde" fullWidth={true}>
+              {t.botones.prefieroFormulario}
+            </Button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 2. CÓMO ES EL CURSO (GALERÍA) ═══════════════════ -->
+<section class="bg-crema text-cafe py-2xl border-b border-linea">
+  <div class="wrap space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <h2 class="tipo-titular text-h2 text-cafe">{t.curso.comoEs}</h2>
+      <p class="tipo-mono text-cafe-2">{bFicha.donde}</p>
+    </div>
+
+    <div
+      class="carrusel-x grid grid-flow-col auto-cols-[80%] sm:auto-cols-[46%] lg:grid-flow-row lg:grid-cols-4 lg:auto-cols-auto gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-2 lg:pb-0 -mx-5 px-5 lg:mx-0 lg:px-0"
+    >
+      {
+        galleryPhotos.map((img, idx) => (
+          <figure class="snap-start">
+            <MaskReveal forma="cortina" radio="md">
+              <Picture
+                src={img}
+                alt={bFicha.galeriaAlt[idx] ?? bFicha.galeriaAlt[0]}
+                widths={[360, 640]}
+                sizes="(min-width: 1024px) 25vw, (min-width: 640px) 46vw, 80vw"
+                formats={['avif', 'webp']}
+                loading="lazy"
+                decoding="async"
+                class="w-full aspect-[4/3] object-cover"
+              />
+            </MaskReveal>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════ 3. QUÉ SIGUE DESPUÉS (COURSE FLIP CARDS A4) ═══════════════════ -->
+{
+  nextCourses.length > 0 && (
+    <section data-tema="papel" class="bg-tema-fondo text-tema-texto py-2xl border-b border-linea">
+      <div class="wrap space-y-8">
+        <h2 class="tipo-titular text-h2 text-cafe">{t.curso.queSigue}</h2>
+        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {nextCourses.map((nextCourse, idx) => (
+            <CourseFlipCard
+              nombre={accentLastWord(nextCourse.data.program)}
+              entidad={t.curso.certificadores[nextCourse.data.certifier]}
+              niveles={nextCourse.data.levels}
+              duracion={nextCourse.data.duration ?? t.curso.consultar}
+              modalidad={`${t.curso.modalidades[nextCourse.data.modality]} · Moyobamba`}
+              precio={nextCourse.data.price}
+              highlights={nextCourse.data.highlights}
+              whatsapp={WHATSAPP_NUMBER}
+              whatsappMessage={nextCourse.data.whatsappMessage}
+              hrefFicha={courseUrl(lang, nextCourse.data.slug)}
+              tema={idx % 2 === 0 ? 'oscuro' : 'verde'}
+              lang={lang}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<!-- ═══════════════════ 4. PREGUNTAS FRECUENTES (4 PRIMERAS DE ESCUELA) ═══════════════════ -->
+<FaqSection
+  lang={lang}
+  items={bEsc.faq.slice(0, 4)}
+  whatsappMessage={waMessage}
+  bg="crema"
+/>
+
+<!-- ═══════════════════ 5. BANDA CTA ═══════════════════ -->
+<CtaBand
+  lang={lang}
+  eyebrow={bEsc.hero.sobretitulo}
+  title={fmt(bFicha.bandaCta.titulo, { curso: curso.data.program })}
+  whatsappMessage={waMessage}
+  whatsappLabel={t.botones.inscribeteWhatsapp}
+  secondaryHref={formHref}
+  secondaryLabel={t.botones.prefieroFormulario}
+  backgroundImage={escuelaGrupo}
+/>
+
+<!-- Barra fija móvil (64 px + safe-area) -->
+<MobileActionBar
+  lang={lang}
+  label={t.botones.inscribeteWhatsapp}
+  whatsappMessage={waMessage}
+/>
