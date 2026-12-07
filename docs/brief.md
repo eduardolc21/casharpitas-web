@@ -54,20 +54,27 @@ Web actual: https://casharpitas.com (WordPress + Blocksy). Es plana y poco inter
 
 ## 5. Productos Perro Bravo (datos conocidos; los completa el inventario de activos)
 
-| Edición | Variedad | Notas en taza | Precio | Color de etiqueta (aprox.) |
+| Edición | Variedad | Notas en taza | Precio | Color de etiqueta (banda / ficha) |
 |---|---|---|---|---|
-| Old Times | Blend Caturra y Timor | chocolate · panela · toffee | S/ 25.00 | terracota `#B34A2A` / crema `#F8E7DA` |
-| Floral | Geisha | jazmín · hierba luisa · miel silvestre · bayas · acidez a pomarrosa | S/ 50.00 | celeste `#A8CCE4` / azul `#1D3B57` |
-| Funky | Marshell | aguaymanto · mandarina · frutos rojos · piña · nibs de cacao | S/ 40.00 | verde `#1F6B4B` / `#E8F0E5` |
-| (edición 4) | por confirmar | — | — | — |
-| (edición 5) | por confirmar | — | — | — |
+| Old Times | Blend Caturra y Timor | chocolate · panela · toffee | S/ 25.00 | terracota `#B34B28` / crema `#F9EBDD` |
+| Floral | Geisha | jazmín · hierba luisa · miel silvestre · bayas · acidez a pomarrosa | S/ 50.00 | celeste `#A8CDE4` (texto azul `#1D3B57`) / `#EBF2F6` |
+| Funky | Marshell | aguaymanto · mandarina · frutos rojos · piña · nibs de cacao | S/ 40.00 | verde `#23644D` / `#ECEFE1` |
+| Mieles Negras | Pache · Castillo Tambo, proceso Honey (TODO: confirmar) | taperibá · algarrobina · dátiles · té negro | S/ 40.00 | ciruela `#642D4D` / `#F2E6ED` |
+| Robusta (TODO: ¿o "Hefesto"?) | Café robusta | notas tostadas · chocolate negro · malta · madera; cuerpo denso, posgusto largo | S/ 35.00 | café negro `#2E2621` (acento `#F1C697`) / `#F1E8DD` |
 
+Fuente: `Catálogo/Catalogo cafes perro bravo.pdf` (precios y variedades) y las etiquetas que trae ese PDF (notas). Detalle en `docs/inventario-activos.md`.
 Todas: origen San Martín, 250 g, café tostado. Las etiquetas dicen "Envasado por Línea Verde Remasa S.A.C.".
-Los colores son aproximados: verificarlos con los archivos fuente de las etiquetas.
+Los colores se muestrearon de las etiquetas del catálogo PDF (no hay archivos fuente de etiquetas).
 
 ## 6. Activos
 
-Están en la carpeta de Casharpitas en la computadora de Eduardo: productos, fotos, logos y etiquetas. El Líder los copia a `assets/originales/` (sin editar) y hace un inventario en `docs/inventario-activos.md`.
+Copiados sin editar en `assets/originales/` (solo local, fuera de git). Inventario: `docs/inventario-activos.md`. Notas y capturas de diseño del cliente: `docs/referencias-cliente.md`.
+
+- A la web solo entran versiones optimizadas (AVIF/WebP, video comprimido); los originales nunca se suben.
+- `Fakes/` no se usa en la web (solo referencia de estilo).
+- Las imágenes generadas con IA (Gemini, mockups de ChatGPT) no se presentan como fotos reales sin aprobación de Eduardo.
+- `Fotos/Selección/` tiene prioridad para hero y portadas.
+- Textos de marca: `Casharpitas , poco floro, mas acción, mas café. (1).pdf` (historia, significado del nombre, equipo, logros).
 
 ## 7. Lo que nunca se hace
 

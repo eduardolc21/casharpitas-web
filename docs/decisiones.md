@@ -10,3 +10,10 @@
 | 2026-12-06 | Vista previa en GitHub Pages: repo eduardolc21/casharpitas-web | Eduardo |
 | 2026-12-06 | Efectos elegidos según docs/efectos.md | Propuesto; se confirma en la puerta 1 |
 | 2026-12-06 | Stack: Astro + Tailwind + islas React (21st.dev) + GSAP/Lenis | Propuesto |
+| 2026-12-06 | `assets/originales/` y `assets/referencias/` quedan fuera de git (repo público, 262 MB de material crudo y capturas de terceros). A la web solo entran versiones optimizadas | Eduardo (originales) · A0 (referencias) |
+| 2026-12-06 | `Fakes/` no se usa en la web; las imágenes IA (Gemini, mockups ChatGPT) no se presentan como fotos reales sin aprobación | Eduardo |
+| 2026-12-06 | `Fotos/Selección/` tiene prioridad para hero y portadas | Eduardo |
+| 2026-12-06 | Ediciones 4 y 5 = Mieles Negras (S/ 40.00) y Robusta (S/ 35.00), según el catálogo PDF; notas leídas de sus etiquetas | Eduardo (catálogo) |
+| 2026-12-06 | Contactos de Perro Bravo (WhatsApp, correo, Instagram) solo para Café hasta que Eduardo confirme si valen para la escuela | Pendiente de Eduardo |
+| 2026-12-06 | Logo: fuente vectorial = el `.ai` (calco automático, exportable a SVG); PNG de referencia = `Logo_Casharpitas.png` | A0 (propuesto) |
+| 2026-12-06 | Cada agente trabaja en su git worktree `../casharpitas-wt/<id>` con rama `agente/<id>-<tema>`; solo A0 fusiona en `main` | A0 |
