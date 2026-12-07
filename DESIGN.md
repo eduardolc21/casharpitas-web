@@ -6,34 +6,47 @@
 > Dirección aprobada en la Puerta 1: **A «Etiqueta»** (la etiqueta de la bolsa Perro Bravo como
 > lenguaje) + foto a sangre y alternancia papel/foto.
 
-**Idea rectora:** una escuela y laboratorio de café de campo, no una startup. Se ve como una ficha
-técnica impresa: papel cálido, titulares condensados como los de la etiqueta, datos en mono, una
-sola itálica de acento por titular. Nada de degradados decorativos, tarjetas flotantes con sombra
+**Idea rectora:** una escuela y laboratorio de café de campo, hecha por jóvenes. Se ve como una
+ficha técnica impresa a la que le pegaron stickers: papel claro, titulares condensados como los
+de la etiqueta, datos en mono, una sola itálica de acento por titular y bloques de color fruta. Nada de degradados decorativos, tarjetas flotantes con sombra
 genérica, ni fuentes por defecto (Inter, Roboto).
 
 ---
 
 ## 1. Color
 
-### 1.1 Paleta base
+### 1.1 Paleta base («fresca», ronda 2 · 7 dic 2026)
+
+El equipo es joven: la paleta deja el marrón como color dominante y pasa a **selva + fruta**.
+El texto es una tinta verde casi negra, los fondos oscuros son verde selva y las secciones se
+alternan con colores vivos de stickers (lima, cielo, mango, coral, rosa). Los nombres de token
+`--paleta-cafe` y `--paleta-oro` se conservan por compatibilidad, pero ahora valen **tinta** y **lima**.
 
 | Rol | Token | Hex | Uso |
 |---|---|---|---|
-| Café tostado (tierra) | `--paleta-cafe` | `#2B1F17` | Texto principal, fondos oscuros, botón primario |
-| Café medio | `--paleta-cafe-2` | `#5C4A3A` | Texto secundario, bajadas, rótulos |
-| Crema (pergamino) | `--paleta-crema` | `#F6EEE3` | Fondo principal |
-| Papel | `--paleta-papel` | `#FBF7F1` | Secciones alternas |
-| Crema hundida | `--paleta-crema-2` | `#EFE3D3` | Superficies hundidas, campos |
-| Verde botánico San Martín | `--paleta-verde` | `#23644D` | CTA WhatsApp, acento itálico, foco |
-| Verde (hover) | — | `#1C5340` | Hover del CTA verde |
-| Oro (acento sobre oscuro) | `--paleta-oro` | `#F1C697` | Acentos y foco sobre café/verde |
-| Beige del logo | `--paleta-beige` | `#C6A87F` | Detalles; **nunca** texto sobre claro |
-| Error | `--paleta-error` | `#A3261B` | Mensajes de error (siempre con texto e ícono) |
-| Regla fina | `--paleta-linea` | `rgb(43 31 23 / .2)` | Separadores, bordes de índice |
+| Tinta | `--paleta-cafe` | `#1C2B24` | Texto principal, botón primario, bordes de sticker |
+| Tinta suave | `--paleta-cafe-2` | `#4B5B52` | Texto secundario (en temas de color pasa a `#26352D`) |
+| Crema | `--paleta-crema` | `#FBF6EC` | Fondo principal |
+| Papel | `--paleta-papel` | `#FFFCF6` | Secciones alternas |
+| Crema hundida | `--paleta-crema-2` | `#F3ECDD` | Campos, superficies hundidas |
+| Verde San Martín | `--paleta-verde` | `#17704F` | CTA WhatsApp, enlaces, foco |
+| **Selva** | `--paleta-selva` | `#0E4A37` | Fondos oscuros: manifiesto, «Cómo trabajamos», bandas CTA, pie |
+| **Lima** | `--paleta-lima` (= `--paleta-oro`) | `#D6F06B` | Acentos sobre selva y fondo de sección |
+| **Mango** | `--paleta-mango` | `#FFC85C` | Fondo de sección y sticker |
+| **Coral** | `--paleta-coral` | `#FF7F5C` | Sticker (texto tinta) |
+| **Cielo** | `--paleta-cielo` | `#A9DCEF` | Fondo de sección y sticker |
+| **Rosa** | `--paleta-rosa` | `#FFB8C8` | Sticker |
+| Acento itálico | `--paleta-acento` | `#C7401F` | Itálica de acento sobre claro (coral tostado) |
+| Beige del logo | `--paleta-beige` | `#C6A87F` | Detalles; nunca texto sobre claro |
+| Error | `--paleta-error` | `#A3261B` | Mensajes de error (siempre con texto) |
 
-**Acento de alto contraste para CTAs:** el verde San Martín `#23644D` con texto blanco (7,0:1) es
-el CTA principal (WhatsApp). El primario neutro es café `#2B1F17` sobre crema (13,9:1). Sobre fondos
-oscuros, el CTA pasa a crema con texto café.
+**Temas de sección** (`data-tema`): `papel`, `oscuro` (selva + lima), `verde`, y los frescos
+`lima`, `mango`, `coral`, `cielo`, `rosa`. Los temas de color fijan texto tinta, oscurecen el
+secundario y cambian el verde de enlaces a selva para mantener AA. Ritmo sugerido por página:
+crema → color → crema → selva → color… nunca dos secciones de color seguidas del mismo tono.
+
+**CTA:** verde `#17704F` con texto blanco (6,1:1). Primario neutro: tinta sobre crema (13,7:1).
+Sobre selva, el CTA pasa a crema con texto tinta.
 
 ### 1.2 Colores de edición (Perro Bravo)
 
@@ -56,18 +69,20 @@ sobre-acento/acento; no cruzarlos.
 
 | Par | Ratio | Nivel |
 |---|---|---|
-| Café sobre crema | 13,93 | AAA |
-| Café-2 sobre crema / crema-2 | 7,32 / 6,65 | AAA / AA |
-| Verde sobre crema | 6,08 | AA |
-| Blanco sobre verde (CTA) | 7,00 | AAA |
-| Oro sobre café | 10,12 | AAA |
-| Terracota oscuro `#9A3E1F` sobre crema | 5,92 | AA |
-| Terracota `#B34B28` sobre crema | 4,62 | AA (solo ≥ 18 px) |
-| Error sobre crema | 6,41 | AA |
+| Tinta sobre crema | 13,73 | AAA |
+| Tinta suave sobre crema | 6,68 | AA |
+| Verde sobre crema / papel | 5,62 / 5,91 | AA |
+| Blanco sobre verde (CTA) | 6,06 | AA |
+| Crema sobre selva | 9,49 | AAA |
+| Lima sobre selva | 8,05 | AAA |
+| Tinta sobre lima / mango / cielo / rosa / coral | 11,64 / 9,62 / 9,98 / 9,11 / 5,94 | AA–AAA |
+| Selva sobre lima / mango / cielo | 8,05 / 6,66 / 6,90 | AA |
+| Acento `#C7401F` sobre crema / papel | 4,66 / 4,90 | AA |
+| Error sobre crema | ≈ 6,6 | AA |
 
-**Texto sobre fotografía:** el hero de Inicio usa un velo café de abajo arriba (92 % → 45 %) y, en
-escritorio, un segundo velo lateral bajo la columna de texto. Medido sobre la foto más clara: titular
-≥ 6,7:1, bajada ≥ 8,9:1, ceja ≥ 8,4:1 (percentil 95 del fondo bajo cada línea).
+**Texto sobre fotografía:** el hero de Inicio usa un velo de tinta de abajo arriba (92 % → 45 %) y, en
+escritorio, un segundo velo lateral bajo la columna de texto. Medido sobre la primera foto: titular
+≥ 7,1:1, bajada ≥ 9,5:1, ceja ≥ 9,0:1 (percentil 95 del fondo bajo cada línea).
 
 ---
 
@@ -125,7 +140,7 @@ Interlineado: titulares `.92`, títulos `1.0`, ajustado `1.25`, texto `1.55`.
 - **Titulares por frases, no por palabras.** `.tipo-titular` lleva `text-wrap: balance` y
   `hyphens: none`. Si un titular tiene dos frases, se parten en dos líneas con
   `splitFirstSentence()` (`src/lib/titulos.ts`), y la frase corta de acento con `splitAccent()`.
-- **Un solo acento** (Instrument Serif itálica, ~0,86 em, verde u oro) por titular.
+- **Un solo acento** (Instrument Serif itálica, ~0,86 em, coral tostado sobre claro o lima sobre oscuro) por titular.
 - Párrafos y listas con `text-wrap: pretty` (sin viudas).
 - **Cifras:** clase `.cifra` (o cualquier `<table>`) = `font-variant-numeric: tabular-nums
   lining-nums`. Obligatoria en métricas (150, 8), precios (S/ 25.00) y tablas de cursos.
@@ -154,12 +169,16 @@ Todos los interactivos miden **≥ 44 × 44 px** de área táctil.
 | Botón primario (`.btn-primario`) | café, texto crema, píldora, borde 2 px | `translateY(-2px) scale(1.02)` con `--curva-rebote` | anillo 3 px `--paleta-foco` + 3 px de separación | `scale(.99)` | opacidad .45, `not-allowed` |
 | Botón secundario | borde café, fondo transparente | se rellena de café, texto crema | ídem | ídem | ídem |
 | CTA WhatsApp (`.btn-whatsapp`) | verde `#23644D`, texto blanco | verde `#1C5340` + elevación | ídem | ídem | ídem |
-| Sobre oscuro (`.btn-claro`, `.btn-claro-borde`) | crema / borde crema | se invierte | anillo **oro** | ídem | ídem |
+| Sobre oscuro (`.btn-claro`, `.btn-claro-borde`) | crema / borde crema | se invierte | anillo **lima** | ídem | ídem |
 | Enlace de texto | verde, subrayado 2 px, offset 4 | pasa a café | anillo 3 px | — | — |
 | Pestañas de edición (Café) | píldora con borde y punto de color | sube 1 px | anillo 3 px | seleccionada: café sólido | — |
 | Índice editorial (servicios, pasos, cifras) | regla fina arriba, número grande en `tema-texto` | — (no es enlace, no se mueve) | — | — | — |
 | Ficha de edición | banda de etiqueta + `<dl>` con reglas | — | — | — | — |
 | Campos de formulario | fondo papel, borde café al 60 % (≥ 3:1), etiqueta visible arriba, alto ≥ 44 px | borde café | anillo 3 px verde | — | error (`aria-invalid`): borde `#A3261B` + mensaje en texto |
+
+| **Tarjetas vivas** (`TarjetasVivas.astro`) | sticker de color (lima, cielo, mango, coral, rosa en rotación), borde tinta 2 px, sombra sólida 4 px, giro ±0,6° | sube 3 px, sombra 8 px, número contorneado se rellena, ícono gira; inclinación 3D que sigue al puntero | ídem hover (`:focus-within`) | — | sin JS o reduced-motion: quietas |
+| **Mapa** (`MapaUbicacion.astro`) | OpenStreetMap embebido en diferido, marco tinta + sombra lima, sticker mango «Moyobamba» | el marco se levanta | — | — | — |
+| **Logo en fondo oscuro** | logo a color dentro de un sticker crema girado −3° con sombra lima | gira a +2° y crece 5 % | anillo lima | — | — |
 
 Patrones fijos: **banda de etiqueta** (firma visual de Café y fichas), **foto a sangre** con pie en
 mono, **ceja mono** antes de cada titular.
@@ -201,9 +220,19 @@ mono, **ceja mono** antes de cada titular.
 
 ## 7. Lo que no se hace
 
-- Degradados morados o decorativos, glassmorphism, tarjetas muy redondeadas con sombra genérica.
+- Degradados morados o decorativos, glassmorphism, tarjetas muy redondeadas con sombra difusa genérica
+  (las sombras de sticker son sólidas y en tinta o lima).
+- Volver al marrón como color dominante: el café queda en las fotos, el logo y la edición Robusta.
 - Inter, Roboto o una cuarta familia.
 - Más de un acento itálico por titular; titulares de una palabra por línea.
 - Texto crema o blanco sobre el celeste Floral; `#B34B28` para texto menor de 18 px sobre crema.
 - Cifras, testimonios, precios o aliados inventados (marcar `TODO:`).
 - Popups, intros repetidas, bloqueo de scroll, animaciones sin respetar `prefers-reduced-motion`.
+
+---
+
+## 8. Ubicación
+
+El mapa usa el punto que envió Eduardo (7 dic 2026): **CAPISAM · Moyobamba 22001 · plus code
+X23G+PQ Moyobamba** = `-6.0455625, -76.9829375`. La dirección escrita del pie sigue marcada
+«por confirmar» hasta que se valide.
