@@ -7,13 +7,13 @@
 | Inventario `docs/inventario-activos.md` | A0 | Hecho | — |
 | Referencias del cliente `docs/referencias-cliente.md` | A0 | Hecho (28 capturas en `assets/referencias/`, 4 enlaces) | — |
 | Tabla de productos del brief (5 ediciones) | A0 | Hecho (confirmado por Eduardo) | — |
-| Mapa de mensajes | A1 `estratega` | Entregado v3 con datos DEMO (rama agente/a1-mensajes, 823e680) | — |
+| Mapa de mensajes | A1 `estratega` | Entregado v3.1 con datos DEMO (rama agente/a1-mensajes); A1 en pausa hasta la fase 2 | — |
 | Esquemas con `demo`/`demoFields` (propuesta de A1) | A5 `frontend` | En curso | — |
 | Palabras clave ES/EN | A1 `estratega` | Entregado (fase 1 de A1 completa; A1 en pausa hasta la fase 2) | — |
 | Benchmark + mapa del sitio + recorridos + wireframes | A2 `arquitecto` | En curso (mapa de mensajes ya disponible) | — |
-| Moodboard + 2 direcciones visuales | A3 `arte` | En curso (fase 1) | — |
+| Moodboard + 2 direcciones visuales | A3 `arte` | Entregado (rama agente/a3-direcciones; recomienda A con foto a sangre de B); A3 en pausa | Elección de Eduardo en la Puerta 1 |
 | Infraestructura Astro + GitHub Pages ("en construcción") | A5 `frontend` | Entregado y fusionado en main (build local OK, revisado por A0) | Activar Pages + push: espera OK de Eduardo |
-| Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Pendiente | Entregas de A1, A2, A3, A5 |
+| Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Pendiente | Solo falta A2 (mapa del sitio, recorridos, wireframes) |
 
 ## Datos que faltan del cliente
 Simulado para la demo (`docs/datos-demo.md`, marcador DEMO): duraciones de los 4 programas del PDF, envíos, servicios B2B, quién tuesta, tono B2B, horario. Resuelto con fuentes: "Café del Huerto" = escuela de Casharpitas; CAPISAM se cita como en el PDF.
