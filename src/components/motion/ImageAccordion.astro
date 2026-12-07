@@ -62,6 +62,7 @@ export interface AccordionTextos {
   modalidad: string;
   inscribete: string;
   ver: string;
+  nuevaPestana: string;
   msg: (curso: string) => string;
 }
 
@@ -91,15 +92,17 @@ const baseTextos: Record<'es' | 'en', AccordionTextos> = {
     modalidad: 'Presencial · Moyobamba',
     inscribete: 'Inscríbete',
     ver: 'Ver curso',
+    nuevaPestana: 'abre en nueva pestaña',
     msg: (c: string) => `Hola, quiero inscribirme en el curso ${c}. ¿Cuándo es el próximo grupo?`,
   },
   en: {
     cursos: (n: number) => `${n} ${n === 1 ? 'course' : 'courses'}`,
     rutas: 'Learning paths',
-    precio: 'Price and dates: ask us',
+    precio: 'Price and dates: Inquire',
     modalidad: 'In person · Moyobamba',
     inscribete: 'Enroll',
     ver: 'See course',
+    nuevaPestana: 'opens in a new tab',
     msg: (c: string) => `Hi, I'd like to enroll in the ${c} course. When is the next group?`,
   },
 };
@@ -147,8 +150,8 @@ const wa = (c: Curso) => `https://wa.me/${whatsapp}?text=${encodeURIComponent(c.
                 <p class="acc__mono acc__meta">{c.duracion} · {c.modalidad ?? t.modalidad}</p>
                 <p class="acc__precio">{c.precio ?? t.precio}</p>
                 <div class="acc__acciones">
-                  <a class="acc__btn acc__btn--wa" href={wa(c)} target="_blank" rel="noopener">
-                    {t.inscribete}<span class="sr"> — {c.nombre} (WhatsApp)</span>
+                  <a class="acc__btn acc__btn--wa" href={wa(c)} target="_blank" rel="noopener noreferrer">
+                    {t.inscribete}<span class="sr"> — {c.nombre} (WhatsApp, {t.nuevaPestana})</span>
                   </a>
                   <a class="acc__btn" href={c.href ?? hrefCurso(c.slug)}>
                     {t.ver}<span class="sr"> — {c.nombre}</span>

@@ -11,7 +11,8 @@
  *
  * Estados (mejora progresiva)
  *   - Sin JS o prefers-reduced-motion: imagen visible por completo desde el primer frame.
- *   - Con JS: al entrar en pantalla abre la máscara con `--duracion-lenta` (600 ms) + `--curva-salida`.
+ *   - Con JS: `[data-mr]` (sin clip-path) es observado por IntersectionObserver; al entrar
+ *     en pantalla abre `.mr__inner` con `--duracion-lenta` (600 ms) + `--curva-salida`.
  */
 interface Props {
   forma?: 'circulo' | 'cortina';
@@ -33,7 +34,9 @@ const {
   data-mr
   style={`--mr-origen:${origen}`}
 >
-  <slot />
+  <div class="mr__inner">
+    <slot />
+  </div>
 </div>
 
 <style>
@@ -45,53 +48,58 @@ const {
   .mr--r-md { border-radius: var(--radio-md, 16px); }
   .mr--r-lg { border-radius: var(--radio-lg, 20px); }
 
-  .mr > :global(img),
-  .mr > :global(picture img) {
+  .mr__inner {
+    width: 100%;
+    height: 100%;
+  }
+  .mr__inner > :global(img),
+  .mr__inner > :global(picture img) {
     width: 100%;
     height: auto;
     display: block;
   }
 
-  /* Solo enmascara antes de entrar si JS lo armó fuera de reduced-motion */
-  .mr--armado.mr--circulo {
+  /* Solo enmascara el hijo .mr__inner antes de entrar si JS lo armó fuera de reduced-motion.
+     El contenedor [data-mr] queda sin clip-path para que IntersectionObserver mida su rect real. */
+  .mr--armado.mr--circulo .mr__inner {
     clip-path: circle(8% at var(--mr-origen, 50% 50%));
   }
-  .mr--armado.mr--cortina {
+  .mr--armado.mr--cortina .mr__inner {
     clip-path: inset(0 0 100% 0);
   }
-  .mr--armado > :global(img),
-  .mr--armado > :global(picture) {
+  .mr--armado .mr__inner > :global(img),
+  .mr--armado .mr__inner > :global(picture) {
     transform: scale(1.06);
   }
 
-  .mr--armado {
+  .mr--armado .mr__inner {
     transition: clip-path var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
     will-change: clip-path;
   }
-  .mr--armado > :global(img),
-  .mr--armado > :global(picture) {
+  .mr--armado .mr__inner > :global(img),
+  .mr--armado .mr__inner > :global(picture) {
     transition: transform var(--duracion-escena, 900ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
     will-change: transform;
   }
 
-  .mr--armado[data-visible="true"].mr--circulo {
+  .mr--armado[data-visible="true"].mr--circulo .mr__inner {
     clip-path: circle(110% at var(--mr-origen, 50% 50%));
   }
-  .mr--armado[data-visible="true"].mr--cortina {
+  .mr--armado[data-visible="true"].mr--cortina .mr__inner {
     clip-path: inset(0 0 0 0);
   }
-  .mr--armado[data-visible="true"] > :global(img),
-  .mr--armado[data-visible="true"] > :global(picture) {
+  .mr--armado[data-visible="true"] .mr__inner > :global(img),
+  .mr--armado[data-visible="true"] .mr__inner > :global(picture) {
     transform: scale(1);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .mr--armado {
+    .mr--armado .mr__inner {
       clip-path: none !important;
       transition: none !important;
     }
-    .mr--armado > :global(img),
-    .mr--armado > :global(picture) {
+    .mr--armado .mr__inner > :global(img),
+    .mr--armado .mr__inner > :global(picture) {
       transform: none !important;
       transition: none !important;
     }

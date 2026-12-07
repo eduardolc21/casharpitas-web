@@ -8,7 +8,8 @@
  * Props
  *   href       string                                             Si se pasa, renderiza <a>; si no, <button> (o <span> si variante='envolver')
  *   variante   'primario' | 'secundario' | 'whatsapp' | 'claro' | 'envolver'  Estilo visual (defecto 'primario')
- *   externo    boolean                                            Si true añade target="_blank" rel="noopener"
+ *   externo    boolean                                            Si true añade target="_blank" rel="noopener noreferrer" y aviso sr-only
+ *   lang       'es' | 'en'                                        Idioma del aviso de nueva pestaña (defecto 'es')
  *   tipo       'button' | 'submit'                                Tipo cuando renderiza <button> (defecto 'button')
  *   ariaLabel  string                                             Etiqueta accesible opcional
  *   class      string                                             Clases extra opcionales
@@ -21,6 +22,7 @@ interface Props {
   href?: string;
   variante?: 'primario' | 'secundario' | 'whatsapp' | 'claro' | 'envolver';
   externo?: boolean;
+  lang?: 'es' | 'en';
   tipo?: 'button' | 'submit';
   ariaLabel?: string;
   class?: string;
@@ -30,10 +32,14 @@ const {
   href,
   variante = 'primario',
   externo = false,
+  lang = 'es',
   tipo = 'button',
   ariaLabel,
   class: className,
 } = Astro.props;
+
+const nuevaPestana = lang === 'es' ? 'abre en nueva pestaña' : 'opens in a new tab';
+const ariaConAviso = ariaLabel && externo ? `${ariaLabel} (${nuevaPestana})` : ariaLabel;
 ---
 
 {variante === 'envolver' ? (
@@ -43,10 +49,11 @@ const {
     class:list={['ov', `ov--${variante}`, className]}
     href={href}
     target={externo ? '_blank' : undefined}
-    rel={externo ? 'noopener' : undefined}
-    aria-label={ariaLabel}
+    rel={externo ? 'noopener noreferrer' : undefined}
+    aria-label={ariaConAviso}
   >
     <slot />
+    {externo && !ariaLabel && <span class="ov__sr"> ({nuevaPestana})</span>}
   </a>
 ) : (
   <button
@@ -114,6 +121,14 @@ const {
     outline-offset: 3px;
   }
 
+  .ov__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   .ov-wrap {
     display: inline-flex;
   }

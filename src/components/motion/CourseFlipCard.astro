@@ -13,7 +13,7 @@
  *   highlights       string[]               Lista corta de lo que se aprende (3–5 puntos)
  *   niveles          string[]               Opcional: chips de nivel (['Foundation', 'Intermediate'])
  *   modalidad        string                 Opcional (defecto 'Presencial · Moyobamba' / 'In person · Moyobamba')
- *   precio           string                 Opcional (defecto 'Consultar' / 'Ask us')
+ *   precio           string                 Opcional (defecto 'Consultar' / 'Inquire')
  *   hrefConsultar    string                 Opcional: URL explícita para el CTA «Consultar» (si no, arma WhatsApp)
  *   hrefFicha        string                 Opcional: enlace «Ver curso» a la ficha completa
  *   whatsapp         string                 Número internacional sin '+' (defecto '51986429960')
@@ -48,6 +48,7 @@ export interface FlipCardTextos {
   temarioTitulo: string;
   consultar: string;
   verFicha: string;
+  nuevaPestana: string;
   msg: (curso: string) => string;
 }
 
@@ -95,17 +96,19 @@ const baseTextos: Record<'es' | 'en', FlipCardTextos> = {
     temarioTitulo: 'Qué vas a trabajar',
     consultar: 'Consultar por WhatsApp',
     verFicha: 'Ver curso',
+    nuevaPestana: 'abre en nueva pestaña',
     msg: (c: string) => `Hola, quiero consultar por el curso ${c}. ¿Cuándo es el próximo grupo?`,
   },
   en: {
     modalidad: 'In person · Moyobamba',
     precioEtiqueta: 'Price & dates',
-    precio: 'Ask us',
+    precio: 'Inquire',
     verTemario: 'See syllabus',
     volver: 'Back',
     temarioTitulo: 'What you will practice',
     consultar: 'Ask on WhatsApp',
     verFicha: 'See course',
+    nuevaPestana: 'opens in a new tab',
     msg: (c: string) => `Hi, I'd like to ask about the ${c} course. When is the next group?`,
   },
 };
@@ -182,9 +185,10 @@ const ctaHref =
           class="cfc__btn cfc__btn--wa"
           href={ctaHref}
           target={esExterno ? '_blank' : undefined}
-          rel={esExterno ? 'noopener' : undefined}
+          rel={esExterno ? 'noopener noreferrer' : undefined}
         >
           {t.consultar}
+          {esExterno && <span class="cfc__sr"> ({t.nuevaPestana})</span>}
         </a>
         <button
           type="button"
@@ -208,6 +212,7 @@ const ctaHref =
     font-family: var(--familia-texto, sans-serif);
   }
   .cfc h3, .cfc p, .cfc dl, .cfc dd, .cfc dt, .cfc ul { margin: 0; }
+  .cfc__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* ---------- Base (sin JS): ambas caras visibles apiladas ---------- */
   .cfc__escena {
@@ -254,10 +259,9 @@ const ctaHref =
     letter-spacing: var(--tracking-mono, 0.04em);
     text-transform: uppercase;
     color: var(--tema-texto, var(--paleta-crema, #F6EEE3));
-    opacity: 0.85;
+    opacity: 0.94;
   }
-  .cfc[data-tema="oscuro"] .cfc__ceja,
-  .cfc[data-tema="verde"] .cfc__ceja {
+  .cfc[data-tema="oscuro"] .cfc__ceja {
     color: var(--tema-acento, var(--paleta-oro, #F1C697));
     opacity: 1;
   }
@@ -298,7 +302,7 @@ const ctaHref =
     font-stretch: var(--ancho-mono, 87.5%);
     letter-spacing: var(--tracking-mono, 0.04em);
     text-transform: uppercase;
-    opacity: 0.78;
+    opacity: 0.94;
     margin-bottom: 0.15rem;
   }
   .cfc__datos dd {

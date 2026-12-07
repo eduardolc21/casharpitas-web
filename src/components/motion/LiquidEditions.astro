@@ -54,6 +54,7 @@ export interface LiquidTextos {
   pedir: (nombre: string) => string;
   verFicha: string;
   carrito: string;
+  nuevaPestana: string;
   msg: (nombre: string, precio: string) => string;
   alt: (nombre: string) => string;
 }
@@ -93,6 +94,7 @@ const baseTextos: Record<'es' | 'en', LiquidTextos> = {
     pedir: (n: string) => `Pedir ${n} por WhatsApp`,
     verFicha: 'Ver ficha',
     carrito: 'Agregar al carrito',
+    nuevaPestana: 'abre en nueva pestaña',
     msg: (n: string, p: string) =>
       `Hola, quiero pedir Perro Bravo ${n} (250 g, S/ ${p}). En grano o molido: ___ · Cantidad: ___ · Ciudad: ___`,
     alt: (n: string) => `Bolsa de café Perro Bravo ${n}, 250 g`,
@@ -103,6 +105,7 @@ const baseTextos: Record<'es' | 'en', LiquidTextos> = {
     pedir: (n: string) => `Order ${n} on WhatsApp`,
     verFicha: 'View details',
     carrito: 'Add to cart',
+    nuevaPestana: 'opens in a new tab',
     msg: (n: string, p: string) =>
       `Hi, I'd like to order Perro Bravo ${n} (250 g, S/ ${p}). Whole bean or ground: ___ · Quantity: ___ · City: ___`,
     alt: (n: string) => `Perro Bravo ${n} coffee bag, 250 g`,
@@ -168,8 +171,9 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
             {e.extra && <p class="liq__extra">{e.extra}</p>}
             <p class="liq__precio">S/ {e.precio}</p>
             <div class="liq__acciones">
-              <a class="liq__btn" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">
+              <a class="liq__btn" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener noreferrer">
                 {t.pedir(e.nombre)}
+                <span class="liq__sr"> ({t.nuevaPestana})</span>
               </a>
               {e.hrefFicha && (
                 <a class="liq__btn liq__btn--borde" href={e.hrefFicha}>{t.verFicha}</a>
@@ -189,6 +193,7 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
 
 <style>
   .liq h3, .liq p, .liq ul { margin: 0; }
+  .liq__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .liq__mono {
     font-family: var(--familia-mono, monospace);
     font-size: var(--texto-mono, 0.75rem);

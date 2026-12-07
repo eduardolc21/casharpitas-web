@@ -222,7 +222,11 @@ const n = Math.max(1, pasos.length);
     font-stretch: var(--ancho-mono, 87.5%);
     letter-spacing: var(--tracking-mono, 0.04em);
     text-transform: uppercase;
-    color: var(--tema-acento, var(--paleta-verde, #23644D));
+    color: var(--tema-texto, var(--paleta-cafe, #2B1F17));
+  }
+  :global([data-tema="oscuro"]) .ld__etiqueta,
+  .ld[data-tema="oscuro"] .ld__etiqueta {
+    color: var(--tema-acento, var(--paleta-oro, #F1C697));
   }
   .ld__titulo {
     font-family: var(--familia-display, sans-serif);
@@ -235,7 +239,7 @@ const n = Math.max(1, pasos.length);
   .ld__desc {
     font-size: var(--texto-sm, 0.95rem);
     line-height: var(--interlinea-texto, 1.55);
-    opacity: 0.85;
+    opacity: 0.94;
     max-width: 48ch;
   }
 
