@@ -39,6 +39,8 @@ Precio y fechas: **"Consultar"** (decisión ya aprobada; no cambia).
 
 - Sin volumen mínimo para el análisis; para asesorías, se acuerda por campaña.
 - **Visitas** al laboratorio y a Casharpitas Farm con cita previa por WhatsApp.
+- **Alcance (DEMO):** asesorías y capacitaciones en todo el Perú, con coordinación previa; en San Martín, con visita a finca o planta.
+- **Café verde (DEMO):** venta de lotes de café verde de productores acompañados, por consulta. Sin prometer volúmenes ni puntajes.
 - Envío de muestras: a la dirección de Moyobamba (`TODO: confirmar`), con nombre del productor, lote, variedad y proceso.
 
 ## 4. Producción de Perro Bravo (DEMO)

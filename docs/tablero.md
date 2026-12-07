@@ -7,7 +7,8 @@
 | Inventario `docs/inventario-activos.md` | A0 | Hecho | — |
 | Referencias del cliente `docs/referencias-cliente.md` | A0 | Hecho (28 capturas en `assets/referencias/`, 4 enlaces) | — |
 | Tabla de productos del brief (5 ediciones) | A0 | Hecho (confirmado por Eduardo) | — |
-| Mapa de mensajes | A1 `estratega` | Entregado v2 con respuestas de Eduardo (rama agente/a1-mensajes, d82d22a) | — |
+| Mapa de mensajes | A1 `estratega` | Entregado v3 con datos DEMO (rama agente/a1-mensajes, 823e680) | — |
+| Esquemas con `demo`/`demoFields` (propuesta de A1) | A5 `frontend` | En curso | — |
 | Palabras clave ES/EN | A1 `estratega` | Entregado (fase 1 de A1 completa; A1 en pausa hasta la fase 2) | — |
 | Benchmark + mapa del sitio + recorridos + wireframes | A2 `arquitecto` | En curso (mapa de mensajes ya disponible) | — |
 | Moodboard + 2 direcciones visuales | A3 `arte` | En curso (fase 1) | — |
