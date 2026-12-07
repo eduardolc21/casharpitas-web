@@ -1,0 +1,39 @@
+---
+/** Bloque "en construcción" (fase 1). Se borra cuando entren las páginas reales (fase 3). */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../../config';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+
+// Textos tomados del brief (concepto aprobado y lema de la marca). Nada inventado.
+const t = {
+  es: {
+    kicker: 'Sitio en construcción',
+    h1: 'Escuela y laboratorio de café de San Martín',
+    lead: 'Estamos preparando la nueva web de Casharpitas: cursos, laboratorio y el café Perro Bravo.',
+    motto: 'Poco floro, más acción, más café.',
+    other: 'Read in English',
+  },
+  en: {
+    kicker: 'Site under construction',
+    h1: 'Coffee school and lab from San Martín, Peru',
+    lead: "We're building the new Casharpitas website: courses, coffee lab and Perro Bravo coffee.",
+    motto: 'Poco floro, más acción, más café.',
+    other: 'Leer en español',
+  },
+}[lang];
+const other: Locale = lang === 'es' ? 'en' : 'es';
+---
+
+<section class="mx-auto flex max-w-3xl flex-col gap-6 px-5 py-20 sm:px-8 sm:py-32">
+  <p class="text-sm font-semibold tracking-widest text-neutral-600 uppercase">{t.kicker}</p>
+  <h1 class="text-4xl leading-tight font-bold text-balance sm:text-6xl">{t.h1}</h1>
+  <p class="max-w-prose text-lg text-pretty text-neutral-700">{t.lead}</p>
+  <p class="text-lg italic" lang="es-PE">{t.motto}</p>
+  <p>
+    <a class="underline underline-offset-4" href={getRelativeLocaleUrl(other, '')}>{t.other}</a>
+  </p>
+</section>

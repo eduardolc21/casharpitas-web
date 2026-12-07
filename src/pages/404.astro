@@ -1,0 +1,16 @@
+---
+/**
+ * 404 provisional (GitHub Pages sirve /casharpitas-web/404.html para cualquier ruta inexistente).
+ * Bilingüe porque no sabemos de qué idioma viene el visitante. La versión final llega en la fase 3.
+ */
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout lang="es" title="Página no encontrada" description="Esta página no existe." noindex>
+  <section class="mx-auto flex max-w-3xl flex-col gap-4 px-5 py-20 sm:px-8">
+    <h1 class="text-4xl font-bold">Página no encontrada</h1>
+    <p><a class="underline underline-offset-4" href={getRelativeLocaleUrl('es', '')}>Volver al inicio</a></p>
+    <p lang="en">Page not found. <a class="underline underline-offset-4" href={getRelativeLocaleUrl('en', '')}>Back to home</a></p>
+  </section>
+</BaseLayout>
