@@ -1,0 +1,41 @@
+/*
+ * TOKENS PROVISIONALES — solo para /lab/ (A4, fase 2).
+ * Copiados de la dirección A «Etiqueta» (docs/diseno/direccion-A.html) mientras
+ * A3 cierra src/styles/tokens.css. Cuando exista, este archivo se borra y el
+ * layout del laboratorio importa los tokens reales.
+ * Los componentes de src/components/motion/ usan estas variables CON valor de
+ * respaldo (var(--crema, #F6EEE3)), así que no se rompen si cambia un nombre.
+ */
+:root {
+  --crema: #F6EEE3; --crema-2: #EFE3D3; --cafe: #2B1F17; --cafe-2: #5C4A3A; --linea: #2B1F1733;
+  --verde: #23644D; --oro: #F1C697;
+  --f-display: "Archivo", "Arial Narrow", sans-serif;
+  --f-acento: "Instrument Serif", Georgia, serif;
+  --f-mono: "Martian Mono", ui-monospace, monospace;
+  --t-hero: clamp(3.5rem, 1rem + 11.11vw, 11rem);
+  --t-h2: clamp(2.5rem, 1.5rem + 4.44vw, 5.5rem);
+  --t-h3: clamp(1.5rem, 1.25rem + 1.11vw, 2.25rem);
+  --t-lead: clamp(1.125rem, 1rem + 0.56vw, 1.5rem);
+  --t-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
+  --t-mono: clamp(0.6875rem, 0.65rem + 0.17vw, 0.8125rem);
+  --radio: clamp(12px, 1.5vw, 20px);
+  /* Movimiento: propuesta de A4 para que A3 la incorpore a tokens.css */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-overshoot: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-rapida: 180ms;
+  --dur-media: 450ms;
+  --dur-lenta: 900ms;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--crema); color: var(--cafe); font-family: var(--f-display); font-size: var(--t-base); line-height: 1.55; }
+img { max-width: 100%; display: block; }
+.mono { font-family: var(--f-mono); font-size: var(--t-mono); letter-spacing: .04em; text-transform: uppercase; font-variation-settings: "wdth" 87.5; }
+.acento { font-family: var(--f-acento); font-style: italic; font-weight: 400; text-transform: none; }
+.lab-wrap { width: min(100% - 2.5rem, 84rem); margin-inline: auto; }
+.lab-cabecera { padding-block: 2rem 1rem; border-bottom: 1px solid var(--linea); }
+.lab-cabecera h1 { font-size: var(--t-h2); font-weight: 800; font-variation-settings: "wdth" 62; text-transform: uppercase; line-height: .95; margin: .5rem 0 1rem; }
+.lab-cabecera p { max-width: 60ch; margin: 0 0 .75rem; }
+.lab-cabecera a { color: inherit; }
+.lab-notas { background: var(--crema-2); border-radius: var(--radio); padding: 1.25rem 1.5rem; margin-block: 2rem; }
+.lab-notas ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+.lab-relleno { min-height: 70vh; display: grid; place-items: center; color: var(--cafe-2); }

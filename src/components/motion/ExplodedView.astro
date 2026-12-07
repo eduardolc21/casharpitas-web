@@ -1,0 +1,304 @@
+---
+/**
+ * ExplodedView — «De la cereza a la bolsa» (bloque Café de Inicio). A4.
+ *
+ * Con el scroll, la bolsa Perro Bravo se despieza: etiqueta → grano tostado →
+ * grano oro → cereza. Al seguir bajando se vuelve a armar.
+ *
+ * Props
+ *   edicion   'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta'  (defecto 'old-times')
+ *   nombre    Nombre visible de la edición (defecto 'Old Times')
+ *   variedad  Texto de variedad para el rótulo de la etiqueta
+ *   notas     Notas en taza (texto corto)
+ *   titulo    Título accesible de la escena (h2 lo pone la página; aquí va en aria-label)
+ *   lang      'es' | 'en' (rótulos)
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS o con prefers-reduced-motion: DIAGRAMA estático (bolsa + capas al lado, con rótulos).
+ *   - Escritorio (≥ 760 px): escena fijada (sticky) de 240 vh → recorrido de 1,4 pantallas (< 2).
+ *   - Móvil / táctil (< 760 px): secuencia de 3 cuadros con fundido (bolsa → granos → cereza)
+ *     y puntos táctiles para saltar a cada cuadro. No bloquea el scroll en ningún caso.
+ *
+ * Capas: bolsa-vacia.webp y etiqueta-<edicion>.webp se recortaron de la bolsa del catálogo PDF.
+ * TODO: grano tostado y grano oro son ILUSTRACIONES SVG provisionales: no hay fotos (inventario §1.1).
+ *       Reemplazar por recortes fotográficos (WebP con transparencia) cuando lleguen.
+ */
+import bolsaVacia from './img/bolsa-vacia.webp';
+import etOldTimes from './img/etiqueta-old-times.webp';
+import etFloral from './img/etiqueta-floral.webp';
+import etFunky from './img/etiqueta-funky.webp';
+import etMieles from './img/etiqueta-mieles-negras.webp';
+import etRobusta from './img/etiqueta-robusta.webp';
+import cereza from './img/cereza.webp';
+
+type Edicion = 'old-times' | 'floral' | 'funky' | 'mieles-negras' | 'robusta';
+interface Props {
+  edicion?: Edicion;
+  nombre?: string;
+  variedad?: string;
+  notas?: string;
+  titulo?: string;
+  lang?: 'es' | 'en';
+}
+const {
+  edicion = 'old-times',
+  nombre = 'Old Times',
+  variedad = 'Blend Caturra y Timor',
+  notas = 'chocolate · panela · toffee',
+  titulo = 'De la cereza a la bolsa',
+  lang = 'es',
+} = Astro.props;
+
+const etiquetas = {
+  'old-times': etOldTimes, floral: etFloral, funky: etFunky, 'mieles-negras': etMieles, robusta: etRobusta,
+};
+const etiqueta = etiquetas[edicion];
+
+const t = {
+  es: {
+    bolsa: 'La bolsa', bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
+    etiqueta: 'La etiqueta', etiquetaTxt: `${variedad} · ${notas}`,
+    tostado: 'Grano tostado', tostadoTxt: 'El que se muele para tu taza',
+    oro: 'Grano oro', oroTxt: 'Café verde, ya sin pergamino',
+    cereza: 'La cereza', cerezaTxt: 'Fruto maduro, cosechado a mano en San Martín',
+    pasos: ['Bolsa', 'Grano', 'Cereza'], ir: 'Ir a',
+  },
+  en: {
+    bolsa: 'The bag', bolsaTxt: `Perro Bravo ${nombre} · 250 g`,
+    etiqueta: 'The label', etiquetaTxt: `${variedad} · ${notas}`,
+    tostado: 'Roasted bean', tostadoTxt: 'What gets ground for your cup',
+    oro: 'Green bean', oroTxt: 'Green coffee, parchment removed',
+    cereza: 'The cherry', cerezaTxt: 'Ripe fruit, hand-picked in San Martín',
+    pasos: ['Bag', 'Bean', 'Cherry'], ir: 'Go to',
+  },
+}[lang];
+
+/* Granos ilustrados (provisional): racimo determinista de granos con su surco. */
+function granos(seed: number) {
+  const out: { x: number; y: number; r: number; s: number }[] = [];
+  let a = seed;
+  const rnd = () => ((a = (a * 9301 + 49297) % 233280) / 233280);
+  for (let i = 0; i < 9; i++) {
+    const ang = (i / 9) * Math.PI * 2 + rnd();
+    const d = i === 0 ? 0 : 22 + rnd() * 18;
+    out.push({ x: 60 + Math.cos(ang) * d, y: 60 + Math.sin(ang) * d, r: rnd() * 180, s: 0.85 + rnd() * 0.3 });
+  }
+  return out;
+}
+const gT = granos(7);
+const gO = granos(31);
+---
+
+<section class="ev" data-ev aria-label={titulo}>
+  <div class="ev__pista">
+    <div class="ev__escena">
+      <div class="ev__objeto">
+        <figure class="ev__capa ev__capa--bolsa" data-capa="bolsa">
+          <img src={bolsaVacia.src} width={bolsaVacia.width} height={bolsaVacia.height} alt="" loading="lazy" decoding="async" />
+          <figcaption><span class="mono">01 · {t.bolsa}</span>{t.bolsaTxt}</figcaption>
+        </figure>
+        <figure class="ev__capa ev__capa--etiqueta" data-capa="etiqueta">
+          <img src={etiqueta.src} width={etiqueta.width} height={etiqueta.height} alt={`Etiqueta Perro Bravo ${nombre}`} loading="lazy" decoding="async" />
+          <figcaption><span class="mono">02 · {t.etiqueta}</span>{t.etiquetaTxt}</figcaption>
+        </figure>
+        <figure class="ev__capa ev__capa--tostado" data-capa="tostado">
+          <svg viewBox="0 0 120 120" role="img" aria-label={t.tostado}>
+            {gT.map((g) => (
+              <g transform={`translate(${g.x} ${g.y}) rotate(${g.r}) scale(${g.s})`}>
+                <ellipse rx="13" ry="17" fill="#3B2417" />
+                <ellipse rx="13" ry="17" fill="url(#ev-brillo)" />
+                <path d="M0-14 C5-6 -5 6 0 14" stroke="#1C100A" stroke-width="2.2" fill="none" stroke-linecap="round" />
+              </g>
+            ))}
+            <defs>
+              <radialGradient id="ev-brillo" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".28" /><stop offset=".6" stop-color="#fff" stop-opacity="0" /></radialGradient>
+            </defs>
+          </svg>
+          <figcaption><span class="mono">03 · {t.tostado}</span>{t.tostadoTxt}</figcaption>
+        </figure>
+        <figure class="ev__capa ev__capa--oro" data-capa="oro">
+          <svg viewBox="0 0 120 120" role="img" aria-label={t.oro}>
+            {gO.map((g) => (
+              <g transform={`translate(${g.x} ${g.y}) rotate(${g.r}) scale(${g.s})`}>
+                <ellipse rx="13" ry="17" fill="#A9A47A" />
+                <ellipse rx="13" ry="17" fill="url(#ev-brillo)" />
+                <path d="M0-14 C5-6 -5 6 0 14" stroke="#6F6B48" stroke-width="2.2" fill="none" stroke-linecap="round" />
+              </g>
+            ))}
+          </svg>
+          <figcaption><span class="mono">04 · {t.oro}</span>{t.oroTxt}</figcaption>
+        </figure>
+        <figure class="ev__capa ev__capa--cereza" data-capa="cereza">
+          <img src={cereza.src} width={cereza.width} height={cereza.height} alt="Manos con cerezas de café maduras" loading="lazy" decoding="async" />
+          <figcaption><span class="mono">05 · {t.cereza}</span>{t.cerezaTxt}</figcaption>
+        </figure>
+      </div>
+      <ol class="ev__puntos" aria-label={titulo} hidden>
+        {t.pasos.map((p, i) => (
+          <li><button type="button" data-ev-ir={i} aria-label={`${t.ir} ${p}`}><span class="mono">{p}</span></button></li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ev { --ev-w: min(17rem, 19vw, 42vh); position: relative; }
+  .ev figure { margin: 0; }
+  .ev figcaption { display: grid; gap: .15rem; font-size: .95rem; line-height: 1.3; color: var(--cafe-2, #5C4A3A); max-width: 16rem; }
+  .ev figcaption .mono { color: var(--cafe, #2B1F17); }
+  .ev img, .ev svg { width: 100%; height: auto; display: block; }
+  .ev__capa--etiqueta img { border-radius: 10px; box-shadow: 0 18px 30px -18px #2b1f1766; }
+  .ev__capa--cereza img { border-radius: 50%; aspect-ratio: 1; object-fit: cover; }
+
+  /* ---- 1. DIAGRAMA ESTÁTICO (sin JS / reduced-motion): bolsa + capas al lado ---- */
+  .ev__objeto {
+    display: grid; gap: 1.5rem 2rem; align-items: center;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    padding-block: 2rem;
+  }
+  .ev__capa { display: grid; gap: .75rem; justify-items: start; }
+  .ev__capa--bolsa img { max-width: 14rem; }
+  .ev__capa--etiqueta img { max-width: 10rem; }
+  .ev__capa--tostado svg, .ev__capa--oro svg { max-width: 8rem; }
+  .ev__capa--cereza img { max-width: 9rem; }
+
+  /* ---- 2. ESCENA ANIMADA (JS añade .ev--anim) ---- */
+  .ev--anim .ev__pista { height: 240vh; }
+  .ev--anim .ev__escena { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; overflow: hidden; }
+  .ev--anim .ev__objeto { display: block; position: relative; width: var(--ev-w); aspect-ratio: 660 / 940; padding: 0; }
+  .ev--anim .ev__capa { position: absolute; will-change: transform, opacity; }
+  .ev--anim .ev__capa figcaption { position: absolute; top: calc(100% + .75rem); left: 0; width: 13rem; opacity: var(--cap, 0); transform: translateY(calc((1 - var(--cap, 0)) * 8px)); }
+  .ev--anim .ev__capa--bolsa { inset: 0; z-index: 1; }
+  .ev--anim .ev__capa--bolsa img, .ev--anim .ev__capa--etiqueta img { max-width: none; }
+  /* La etiqueta cae exacto sobre su lugar en la bolsa (recorte 127,226 → 534,760 de 660×940). */
+  .ev--anim .ev__capa--etiqueta { left: 19.24%; top: 24.04%; width: 61.67%; z-index: 5; }
+  .ev--anim .ev__capa--tostado, .ev--anim .ev__capa--oro, .ev--anim .ev__capa--cereza { left: 15%; top: 30%; width: 70%; z-index: 0; }
+  .ev--anim .ev__capa--tostado svg, .ev--anim .ev__capa--oro svg, .ev--anim .ev__capa--cereza img { max-width: none; }
+
+  /* ---- 3. SECUENCIA MÓVIL (JS añade .ev--seq): 3 cuadros con fundido ---- */
+  .ev--seq .ev__pista { height: 260vh; }
+  .ev--seq .ev__escena { position: sticky; top: 0; height: 100svh; display: grid; grid-template-rows: 1fr auto; place-items: center; padding-block: 1rem 1.5rem; overflow: hidden; }
+  .ev--seq .ev__objeto { display: block; position: relative; width: min(62vw, 15rem); aspect-ratio: 660 / 940; padding: 0; }
+  .ev--seq .ev__capa { position: absolute; transition: opacity var(--dur-media, 450ms) var(--ease-out, ease), transform var(--dur-media, 450ms) var(--ease-out, ease); }
+  .ev--seq .ev__capa figcaption { position: absolute; top: calc(100% + .5rem); left: 0; right: 0; max-width: none; text-align: center; justify-items: center; }
+  .ev--seq .ev__capa--bolsa { inset: 0; }
+  .ev--seq .ev__capa--bolsa img, .ev--seq .ev__capa--etiqueta img { max-width: none; }
+  .ev--seq .ev__capa--etiqueta { left: 19.24%; top: 24.04%; width: 61.67%; }
+  .ev--seq .ev__capa--etiqueta figcaption { display: none; }
+  .ev--seq .ev__capa--tostado { left: -8%; top: 12%; width: 62%; }
+  .ev--seq .ev__capa--oro { left: 46%; top: 40%; width: 62%; }
+  .ev--seq .ev__capa--tostado figcaption, .ev--seq .ev__capa--oro figcaption { display: none; }
+  .ev--seq .ev__capa--cereza { left: 0; top: 14%; width: 100%; }
+  .ev--seq .ev__capa--tostado svg, .ev--seq .ev__capa--oro svg, .ev--seq .ev__capa--cereza img { max-width: none; }
+  .ev--seq [data-capa] { opacity: 0; transform: scale(.96); pointer-events: none; }
+  .ev--seq[data-cuadro="0"] [data-capa="bolsa"], .ev--seq[data-cuadro="0"] [data-capa="etiqueta"],
+  .ev--seq[data-cuadro="1"] [data-capa="tostado"], .ev--seq[data-cuadro="1"] [data-capa="oro"],
+  .ev--seq[data-cuadro="2"] [data-capa="cereza"] { opacity: 1; transform: none; pointer-events: auto; }
+  .ev--seq .ev__puntos { display: flex; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+  .ev__puntos button {
+    font: inherit; min-height: 44px; min-width: 44px; padding: .5rem .9rem; border-radius: 999px; cursor: pointer;
+    border: 2px solid var(--cafe, #2B1F17); background: transparent; color: var(--cafe, #2B1F17);
+  }
+  .ev__puntos button[aria-current="step"] { background: var(--cafe, #2B1F17); color: var(--crema, #F6EEE3); }
+</style>
+
+<script>
+  import { trackScroll, stickyProgress, reducedMotion, onReducedMotionChange, clamp, ease } from './lib/motion';
+
+  // Posición de cada capa con la escena "abierta", en múltiplos del ancho de la bolsa (W).
+  // x, y = desplazamiento; r = giro (grados); s = escala. La bolsa se va a la izquierda
+  // y las capas salen en orden hacia la derecha: el camino de vuelta al origen.
+  const ABIERTO: Record<string, { x: number; y: number; r: number; s: number }> = {
+    bolsa: { x: -1.85, y: 0.02, r: -5, s: 0.92 },
+    etiqueta: { x: -0.75, y: -0.12, r: 6, s: 0.82 },
+    tostado: { x: 0.2, y: -0.18, r: 0, s: 0.95 },
+    oro: { x: 1.05, y: 0.06, r: 0, s: 0.95 },
+    cereza: { x: 1.9, y: -0.06, r: 0, s: 1 },
+  };
+  // Capas que nacen escondidas detrás de la bolsa: escala de partida.
+  const OCULTA: Record<string, number> = { tostado: 0.45, oro: 0.45, cereza: 0.4 };
+  // Orden de salida (escalonado) de cada capa, 0→1.
+  const RETRASO: Record<string, number> = { bolsa: 0, etiqueta: 0, tostado: 0.12, oro: 0.24, cereza: 0.36 };
+
+  /** p (0→1 del recorrido) → apertura e (0 cerrada, 1 abierta, y vuelta a 0). */
+  function apertura(p: number) {
+    if (p < 0.42) return ease.inOutCubic(p / 0.42);
+    if (p < 0.62) return 1;
+    return 1 - ease.inOutCubic((p - 0.62) / 0.38);
+  }
+
+  function init(root: HTMLElement) {
+    const objeto = root.querySelector<HTMLElement>('.ev__objeto')!;
+    const capas = [...root.querySelectorAll<HTMLElement>('[data-capa]')];
+    const puntos = root.querySelector<HTMLOListElement>('.ev__puntos')!;
+    const botones = [...root.querySelectorAll<HTMLButtonElement>('[data-ev-ir]')];
+    const mq = window.matchMedia('(min-width: 760px)');
+    let stop: (() => void) | null = null;
+
+    function limpiar() {
+      stop?.();
+      stop = null;
+      root.classList.remove('ev--anim', 'ev--seq');
+      root.removeAttribute('data-cuadro');
+      puntos.hidden = true;
+      capas.forEach((c) => { c.style.transform = ''; c.style.opacity = ''; c.style.removeProperty('--cap'); });
+    }
+
+    function escritorio() {
+      root.classList.add('ev--anim');
+      stop = trackScroll(root, (rect, vh) => {
+        const p = stickyProgress(rect, vh);
+        const W = objeto.offsetWidth;
+        for (const c of capas) {
+          const id = c.dataset.capa!;
+          const d = RETRASO[id];
+          const e = clamp((apertura(p) - d) / (1 - d));
+          const k = ease.outCubic(e);
+          const a = ABIERTO[id];
+          const s0 = OCULTA[id] ?? 1;
+          const s = s0 + (a.s - s0) * k;
+          c.style.transform = `translate3d(${a.x * W * k}px, ${a.y * W * k}px, 0) rotate(${a.r * k}deg) scale(${s})`;
+          if (id in OCULTA) c.style.opacity = String(clamp(e * 3));
+          // Los rótulos aparecen cuando la capa ya llegó.
+          c.style.setProperty('--cap', String(clamp((e - 0.8) / 0.2)));
+        }
+      });
+    }
+
+    function movil() {
+      root.classList.add('ev--seq');
+      puntos.hidden = false;
+      let actual = -1;
+      stop = trackScroll(root, (rect, vh) => {
+        const p = stickyProgress(rect, vh);
+        const cuadro = p < 0.34 ? 0 : p < 0.67 ? 1 : 2;
+        if (cuadro === actual) return;
+        actual = cuadro;
+        root.dataset.cuadro = String(cuadro);
+        botones.forEach((b, i) => (i === cuadro ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')));
+      });
+    }
+
+    // Toque en un punto: lleva el scroll al cuadro (no lo bloquea, solo lo desplaza).
+    botones.forEach((b) =>
+      b.addEventListener('click', () => {
+        const i = Number(b.dataset.evIr);
+        const top = root.getBoundingClientRect().top + window.scrollY;
+        const run = root.offsetHeight - window.innerHeight;
+        window.scrollTo({ top: top + run * [0.15, 0.5, 0.85][i], behavior: reducedMotion() ? 'auto' : 'smooth' });
+      }),
+    );
+
+    function montar() {
+      limpiar();
+      if (reducedMotion()) return; // se queda el diagrama estático
+      mq.matches ? escritorio() : movil();
+    }
+    mq.addEventListener('change', montar);
+    onReducedMotionChange(montar);
+    montar();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-ev]').forEach(init);
+</script>
