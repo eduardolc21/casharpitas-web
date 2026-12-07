@@ -10,6 +10,7 @@ includes:  # DEMO: datos-demo §3
   - "Práctica en campo, en barra o en la mesa de cata"
   - "Para cooperativas, cafeterías e instituciones"
 turnaround: "Según el programa"  # DEMO: datos-demo §3
+# coverAlt: TODO cuando A5 elija la foto del servicio
 price: "Consultar"
 audience: [cooperativa, cafeteria, institucion]
 order: 4

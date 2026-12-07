@@ -10,6 +10,7 @@ includes:  # DEMO: datos-demo §3
   - "Diagnóstico de fermentación y secado"
   - "Plan de mejora para la campaña"
 turnaround: "Según la campaña"  # DEMO: datos-demo §3
+# coverAlt: TODO cuando A5 elija la foto del servicio
 price: "Consultar"
 audience: [cooperativa, productor, institucion]
 order: 3

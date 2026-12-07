@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "empieza-aqui". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: introduction-to-coffee
 slug: introduction-to-coffee
 title: "Introduction to Coffee (SCA) en Moyobamba"
 description: "Tu primer curso de café: del cafetal a la taza en un día. Certificación SCA, presencial en Moyobamba. Precio y fechas: consultar."
+tagline: "Entiende el café de la planta a la taza en un solo día."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Introduction to Coffee"
 certifier: SCA
 group: programa
@@ -14,6 +14,7 @@ levels: ["Inicial"]  # DEMO: datos-demo §1
 duration: "1 día"  # DEMO: datos-demo §1
 modality: presencial  # DEMO: datos-demo §1
 prerequisite: "Ninguno. Es el punto de partida."  # DEMO: datos-demo §1
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

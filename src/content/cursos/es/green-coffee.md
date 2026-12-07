@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "tueste-y-cafe-verde". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: green-coffee
 slug: green-coffee
 title: "Curso SCA Green Coffee (café verde) en Moyobamba"
 description: "Todo sobre el café verde: variedades, procesos, defectos y calidad. Certificación SCA, niveles Foundation e Intermediate. 3 días en Moyobamba."
+tagline: "Conoce el café verde y sabe cuánto vale un lote."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Green Coffee"
 certifier: SCA
 group: sca
@@ -13,6 +13,7 @@ order: 9
 levels: ["Foundation", "Intermediate"]
 duration: "3 días"
 modality: presencial
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

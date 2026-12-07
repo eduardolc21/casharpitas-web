@@ -1,10 +1,10 @@
 ---
-# Puerta 1: ruta "cata". `route`, `highlights` y `next` esperan su campo en content.config.ts (pedido a A5).
 lang: es
 key: q-arabica-grader
 slug: q-arabica-grader
 title: "Curso Q Arabica Grader (CQI) en Moyobamba"
 description: "Prepárate para la licencia Q Arabica Grader del CQI, el estándar del catador profesional. 6 días, presencial en Moyobamba. Requiere experiencia."
+tagline: "Prepárate para la licencia del catador profesional."  # bajada bajo el H1 de la ficha (campo pedido a A5)
 program: "Q Arabica Grader"
 certifier: CQI
 group: programa
@@ -14,6 +14,7 @@ levels: ["Profesional"]  # DEMO: datos-demo §1
 duration: "6 días"  # DEMO: datos-demo §1
 modality: presencial  # DEMO: datos-demo §1
 prerequisite: "Experiencia previa en cata de café."  # DEMO: datos-demo §1
+# coverAlt: TODO cuando A5 elija la foto del curso
 price: "Consultar"
 dates: "Consultar"
 # Temario: redactado a partir del programa público de la entidad que certifica. TODO: validar con los instructores de Casharpitas.

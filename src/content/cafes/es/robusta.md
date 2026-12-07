@@ -23,7 +23,7 @@ color:
   card: "#F1E8DD"
   text: "#F1C697"
 order: 5
-whatsappMessage: "Hola, vi en la web Perro Bravo Robusta (250 g, S/ 35.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."  # campo pedido a A5
+whatsappMessage: "Hola, vi en la web Perro Bravo Robusta (250 g, S/ 35.00). Quiero pedirlo. ¿Grano o molido?: ___. Cantidad: ___. Ciudad: ___."
 demo: true
 demoFields: [grind, roastDateOnBag]
 ---

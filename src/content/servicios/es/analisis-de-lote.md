@@ -11,6 +11,7 @@ includes:  # DEMO: datos-demo §3
   - "Informe en PDF con recomendaciones para la finca"
 sample: "1 kg de pergamino o 350 g de café oro"  # DEMO: datos-demo §3
 turnaround: "5 días hábiles, informe en PDF"  # DEMO: datos-demo §3
+# coverAlt: TODO cuando A5 elija la foto del servicio
 price: "Consultar"
 audience: [cooperativa, productor, tostador]
 order: 1
