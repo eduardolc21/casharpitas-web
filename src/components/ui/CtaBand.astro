@@ -1,0 +1,111 @@
+---
+/**
+ * Banda CTA reutilizable antes del pie de página (docs/ux/mapa-del-sitio.md §5).
+ * Admite foto a sangre oscura con velo o fondo liso de tema (`oscuro` / `verde`).
+ */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Locale } from '../../config';
+import Button from './Button.astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  lang: Locale;
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  whatsappMessage?: string;
+  whatsappLabel?: string;
+  primaryHref?: string;
+  primaryLabel?: string;
+  secondaryHref?: string;
+  secondaryLabel?: string;
+  backgroundImage?: ImageMetadata;
+  backgroundAlt?: string;
+  theme?: 'oscuro' | 'verde';
+}
+
+const {
+  lang,
+  eyebrow,
+  title,
+  text,
+  whatsappMessage,
+  whatsappLabel,
+  primaryHref,
+  primaryLabel,
+  secondaryHref,
+  secondaryLabel,
+  backgroundImage,
+  backgroundAlt = '',
+  theme = 'oscuro',
+} = Astro.props;
+---
+
+<section
+  data-tema={theme}
+  class="relative overflow-hidden bg-tema-fondo text-tema-texto py-2xl"
+>
+  {
+    backgroundImage && (
+      <div aria-hidden="true" class="absolute inset-0 pointer-events-none">
+        <Picture
+          src={backgroundImage}
+          alt={backgroundAlt}
+          widths={[640, 1280, 1920]}
+          sizes="100vw"
+          formats={['avif', 'webp']}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-full object-cover object-center"
+        />
+        <div class="absolute inset-0 bg-cafe/80" />
+      </div>
+    )
+  }
+
+  <div class="wrap relative z-10 text-center flex flex-col items-center">
+    {
+      eyebrow && (
+        <p class="tipo-mono text-oro mb-3">{eyebrow}</p>
+      )
+    }
+    <h2 class="tipo-titular text-h2 text-crema max-w-[20ch]">
+      {title}
+    </h2>
+    {
+      text && (
+        <p class="text-lead text-crema/90 max-w-[44ch] mt-4">
+          {text}
+        </p>
+      )
+    }
+
+    <div class="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto">
+      {
+        whatsappMessage && (
+          <WhatsAppButton
+            lang={lang}
+            message={whatsappMessage}
+            label={whatsappLabel}
+            variant="whatsapp"
+          />
+        )
+      }
+      {
+        !whatsappMessage && primaryHref && primaryLabel && (
+          <Button href={primaryHref} variant="claro">
+            {primaryLabel}
+          </Button>
+        )
+      }
+      {
+        secondaryHref && secondaryLabel && (
+          <Button href={secondaryHref} variant="claro-borde">
+            {secondaryLabel}
+          </Button>
+        )
+      }
+    </div>
+  </div>
+</section>

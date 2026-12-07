@@ -1,20 +1,32 @@
 ---
 /**
  * Layout base de todas las páginas.
- * - <html lang> correcto, título, descripción, canonical, Open Graph.
+ * - <html lang> correcto, título (sin duplicar "· Casharpitas"), descripción, canonical, Open Graph.
+ * - Precarga de fonts/archivo-latin.woff2 con withBase().
  * - <link rel="alternate" hreflang> para es, en y x-default.
- * - Enlace "saltar al contenido", cabecera con selector de idioma y <main id="contenido">.
- * - El H1 lo pone CADA PÁGINA (uno solo); el layout no usa ningún H1.
+ * - Enlace "saltar al contenido", cabecera global, <main id="contenido"> y pie de página.
+ * - El H1 lo pone CADA PÁGINA (uno solo); el layout nunca usa H1.
  */
 import { getAbsoluteLocaleUrl } from 'astro:i18n';
-import LanguageSwitcher from '../components/ui/LanguageSwitcher.astro';
-import { DEFAULT_LOCALE, HTML_LANG, LOCALES, OG_LOCALE, SITE_NAME, type Locale } from '../config';
+import faviconSvg from '../assets/logo/casharpitas.svg';
+import Footer from '../components/ui/Footer.astro';
+import Header from '../components/ui/Header.astro';
+import {
+  DEFAULT_LOCALE,
+  HTML_LANG,
+  LOCALES,
+  OG_LOCALE,
+  SITE_NAME,
+  type Locale,
+  type SectionKey,
+} from '../config';
+import { getDict } from '../i18n';
 import { pathWithoutLocale, withBase } from '../lib/url';
 import './global.css';
 
 interface Props {
   lang: Locale;
-  /** Título de la página (sin el nombre del sitio). */
+  /** Título SEO de la página. Si ya incluye "Casharpitas", no se duplica el sufijo. */
   title: string;
   description: string;
   /**
@@ -22,10 +34,31 @@ interface Props {
    * Ej.: { es: 'escuela/', en: 'school/' }. Por defecto, la misma ruta en ambos.
    */
   alternates?: Partial<Record<Locale, string>>;
+  activeSection?: SectionKey;
+  /** Mensaje prellenado para el botón WhatsApp de la cabecera. */
+  headerWhatsappMessage?: string;
+  /** Cabecera superpuesta con texto/logo claro sobre un hero fotográfico oscuro. */
+  transparentHero?: boolean;
+  /** Tema opcional para <body> (p. ej. edición Perro Bravo). */
+  bodyTema?: string;
   noindex?: boolean;
+  showHeader?: boolean;
+  showFooter?: boolean;
 }
 
-const { lang, title, description, alternates = {}, noindex = false } = Astro.props;
+const {
+  lang,
+  title,
+  description,
+  alternates = {},
+  activeSection,
+  headerWhatsappMessage,
+  transparentHero = false,
+  bodyTema,
+  noindex = false,
+  showHeader = true,
+  showFooter = true,
+} = Astro.props;
 
 const currentPath = pathWithoutLocale(Astro.url.pathname);
 const pathFor = (l: Locale) => alternates[l] ?? currentPath;
@@ -33,8 +66,9 @@ const hrefs = Object.fromEntries(
   LOCALES.map((l) => [l, getAbsoluteLocaleUrl(l, pathFor(l))]),
 ) as Record<Locale, string>;
 
-const fullTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
-const skipLabel = lang === 'es' ? 'Saltar al contenido' : 'Skip to content';
+const alreadyHasBrand = new RegExp(`\\b${SITE_NAME}\\b`, 'i').test(title);
+const fullTitle = alreadyHasBrand ? title : `${title} · ${SITE_NAME}`;
+const t = getDict(lang).ui;
 ---
 
 <!doctype html>
@@ -49,8 +83,14 @@ const skipLabel = lang === 'es' ? 'Saltar al contenido' : 'Skip to content';
     {LOCALES.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={hrefs[l]} />)}
     <link rel="alternate" hreflang="x-default" href={hrefs[DEFAULT_LOCALE]} />
     <link rel="sitemap" href={withBase('sitemap-index.xml')} />
-    <!-- TODO: favicon real cuando A3 exporte el logo a SVG. data:, evita el 404 de /favicon.ico. -->
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href={faviconSvg.src} />
+    <link
+      rel="preload"
+      href={withBase('fonts/archivo-latin.woff2')}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -58,31 +98,45 @@ const skipLabel = lang === 'es' ? 'Saltar al contenido' : 'Skip to content';
     <meta property="og:description" content={description} />
     <meta property="og:url" content={hrefs[lang]} />
     <meta property="og:locale" content={OG_LOCALE[lang]} />
-    {LOCALES.filter((l) => l !== lang).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
-    <!-- TODO: og:image cuando haya imagen optimizada aprobada. -->
-    <meta name="twitter:card" content="summary" />
+    {
+      LOCALES.filter((l) => l !== lang).map((l) => (
+        <meta property="og:locale:alternate" content={OG_LOCALE[l]} />
+      ))
+    }
+    <!-- TODO: og:image definitiva cuando A1/A3 cierren la portada social -->
+    <meta name="twitter:card" content="summary_large_image" />
     <slot name="head" />
   </head>
-  <body class="min-h-dvh flex flex-col bg-crema text-cafe antialiased">
+  <body
+    data-tema={bodyTema}
+    class="min-h-dvh flex flex-col bg-crema text-cafe antialiased overflow-x-clip"
+  >
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-neutral-900 focus:px-4 focus:py-2 focus:text-white"
-      >{skipLabel}</a
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[var(--z-foco)] focus:rounded-pildora focus:bg-cafe focus:px-5 focus:py-3 focus:text-crema focus:font-bold"
+      >{t.a11y.saltarAlContenido}</a
     >
 
-    <header class="flex items-center justify-between gap-4 px-5 py-4 sm:px-8">
-      <span class="font-semibold tracking-wide uppercase">{SITE_NAME}</span>
-      <LanguageSwitcher lang={lang} hrefs={hrefs} />
-    </header>
+    {
+      showHeader && (
+        <Header
+          lang={lang}
+          hrefs={hrefs}
+          activeSection={activeSection}
+          whatsappMessage={headerWhatsappMessage}
+          transparentHero={transparentHero}
+        />
+      )
+    }
 
-    <main id="contenido" tabindex="-1" class="flex-1">
+    <main
+      id="contenido"
+      tabindex="-1"
+      class:list={['flex-1 outline-none', showHeader && !transparentHero && 'pt-[56px] lg:pt-[72px]']}
+    >
       <slot />
     </main>
 
-    <footer class="px-5 py-6 text-sm text-neutral-600 sm:px-8">
-      <slot name="footer">
-        <p>© {new Date().getFullYear()} {SITE_NAME} · Moyobamba, San Martín, Perú</p>
-      </slot>
-    </footer>
+    {showFooter && <Footer lang={lang} hrefs={hrefs} />}
   </body>
 </html>

@@ -1,0 +1,74 @@
+---
+/**
+ * Botón o enlace reutilizable con los tokens del sistema de diseño (docs/diseno/sistema.md §4).
+ * Área táctil mínima 44 px, píldora, borde 2 px, hover con --duracion-media y --curva-rebote.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Variant = 'primario' | 'secundario' | 'claro' | 'claro-borde' | 'whatsapp';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit' | 'reset';
+  variant?: Variant;
+  fullWidth?: boolean;
+  size?: 'md' | 'sm';
+  class?: string;
+  target?: HTMLAttributes<'a'>['target'];
+  rel?: string;
+  disabled?: boolean;
+  ariaLabel?: string;
+  id?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primario',
+  fullWidth = false,
+  size = 'md',
+  class: className = '',
+  target,
+  rel,
+  disabled = false,
+  ariaLabel,
+  id,
+} = Astro.props;
+
+const variantClasses: Record<Variant, string> = {
+  primario: 'btn-primario',
+  secundario: 'btn-secundario',
+  claro: 'btn-claro',
+  'claro-borde': 'btn-claro-borde',
+  whatsapp: 'btn-whatsapp',
+};
+
+const sizeClasses = size === 'sm' ? 'px-4 py-2 text-[0.8125rem]' : '';
+const classes = ['btn-ui', variantClasses[variant], sizeClasses, fullWidth ? 'w-full' : '', className];
+const computedRel = target === '_blank' ? (rel ?? 'noopener noreferrer') : rel;
+---
+
+{
+  href ? (
+    <a
+      id={id}
+      href={href}
+      target={target}
+      rel={computedRel}
+      aria-label={ariaLabel}
+      class:list={classes}
+    >
+      <slot />
+    </a>
+  ) : (
+    <button
+      id={id}
+      type={type}
+      disabled={disabled}
+      aria-label={ariaLabel}
+      class:list={classes}
+    >
+      <slot />
+    </button>
+  )
+}
