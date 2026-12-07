@@ -250,16 +250,23 @@ const gO = granos(31);
       stop = trackScroll(root, (rect, vh) => {
         const p = stickyProgress(rect, vh);
         const W = objeto.offsetWidth;
+        const ap = apertura(p);
+        // Posición actual de la bolsa: las capas escondidas salen DESDE ella (detrás).
+        const kb = ease.outCubic(ap);
+        const bx = ABIERTO.bolsa.x * kb, by = ABIERTO.bolsa.y * kb;
         for (const c of capas) {
           const id = c.dataset.capa!;
           const d = RETRASO[id];
-          const e = clamp((apertura(p) - d) / (1 - d));
+          const e = clamp((ap - d) / (1 - d));
           const k = ease.outCubic(e);
           const a = ABIERTO[id];
+          const oculta = id in OCULTA;
           const s0 = OCULTA[id] ?? 1;
           const s = s0 + (a.s - s0) * k;
-          c.style.transform = `translate3d(${a.x * W * k}px, ${a.y * W * k}px, 0) rotate(${a.r * k}deg) scale(${s})`;
-          if (id in OCULTA) c.style.opacity = String(clamp(e * 3));
+          const x = oculta ? bx + (a.x - bx) * k : a.x * k;
+          const y = oculta ? by + (a.y - by) * k : a.y * k;
+          c.style.transform = `translate3d(${x * W}px, ${y * W}px, 0) rotate(${a.r * k}deg) scale(${s})`;
+          if (oculta) c.style.opacity = String(clamp(e * 2.5));
           // Los rótulos aparecen cuando la capa ya llegó.
           c.style.setProperty('--cap', String(clamp((e - 0.8) / 0.2)));
         }
