@@ -491,6 +491,12 @@ const t: LiquidTextos = { ...baseTextos[lang], ...textos };
         else fin?.();
       };
       raf = requestAnimationFrame(paso);
+      // Salvaguarda: si el navegador no entrega frames (pestaña en segundo plano, renderer
+      // congelado), la ficha nueva igual se muestra al terminar el tiempo del vertido.
+      const cierre = fin;
+      setTimeout(() => {
+        if (fin === cierre) cierre?.();
+      }, duracion + 250);
     }
 
     tabs.forEach((b, i) => {
