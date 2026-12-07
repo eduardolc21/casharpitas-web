@@ -15,18 +15,16 @@
 | Puerta 1 (`docs/entregas/puerta-1.md`) | A0 | Pendiente | Entregas de A1, A2, A3, A5 |
 
 ## Datos que faltan del cliente
+Simulado para la demo (`docs/datos-demo.md`, marcador DEMO): duraciones de los 4 programas del PDF, envíos, servicios B2B, quién tuesta, tono B2B, horario. Resuelto con fuentes: "Café del Huerto" = escuela de Casharpitas; CAPISAM se cita como en el PDF.
 Resuelto el 6 dic: contactos (valen para todo), cursos (ambas listas), Robusta, Mieles Negras = Pache, imágenes IA aprobadas para la demo.
 - TODO: confirmar la dirección (candidata: Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba, de la web actual)
-- TODO: duración de Q Grader, Sensory Professional, CVA for Cuppers e Introduction to Coffee
 - Bolsas: se usan las de `Catálogo/` (extraídas en `assets/extraidos/bolsas-catalogo/`). TODO: grano tostado y grano oro reales para el exploded view
 - TODO: retratos del equipo y apellidos de Jens y Tito (A1 encontró "Keys Valdez, Catador / Gerente Comercial" en la web actual)
 - TODO: permisos de uso de imagen (hay menores en Eventos)
-- TODO: qué es "Café del Huerto"; aliados que se puedan nombrar (CAPISAM)
 - TODO: logo Perro Bravo en vector
 - TODO: instalar ffmpeg para los videos (fase 3)
 - TODO: Node local 22.22.1 < 22.23.4 que pide Astro 7 (se compila con `npx -p node@24`; el CI usa Node 24)
 - TODO: testimonios reales con permiso (si no hay, esa sección no se muestra)
-- TODO (de A1): tarifas, alcance, protocolo de muestras, volumen y visitas B2B; envíos (costo, tiempo, molienda, fecha de tueste); quién tuesta Perro Bravo; ¿B2B de "usted" o tuteo?; entidad de Q Grader en la web (CQI)
 
 ## Cierre de fases
 **Fase 0 (2026-12-06):** cerrada: activos copiados y verificados, inventario, referencias, brief y decisiones al día.

@@ -46,6 +46,7 @@ Web actual: https://casharpitas.com (WordPress + Blocksy). Es plana y poco inter
 - **Cursos:** valen las dos listas y las duraciones de la maqueta. SCA (presencial): Barista Skills · 3 días; Coffee Cupping · 2–3 días; Roasting · 3 días; Green Coffee · 3 días; Brewing · 2 días; cursos personalizados · variable. Además, los programas del PDF de marca: Q Grader, Sensory Professional, CVA for Cuppers, Introduction to Coffee (duración: TODO). Ojo al redactar: Q Grader es un programa de CQI.
 - **Ediciones:** la 5.ª se llama **Robusta** (no Hefesto). Mieles Negras: variedad **Pache**, proceso Honey.
 - **Imágenes IA:** se usan (la vista previa es una demo para el cliente).
+- **Datos de demo:** lo que falta se puede simular para la demo, siguiendo `docs/datos-demo.md` (marcador `DEMO:`). No se simulan testimonios, aliados ni logos, premios ni cifras de impacto, ni datos personales.
 
 ## 4. Mapa del sitio (etapa 1) — el Arquitecto UX lo detalla
 
@@ -85,6 +86,6 @@ Copiados sin editar en `assets/originales/` (solo local, fuera de git). Inventar
 
 ## 7. Lo que nunca se hace
 
-- Inventar cifras, testimonios, logos de aliados, fechas o precios. Lo que falte se marca `TODO:` y se lista en el tablero.
+- Inventar cifras, testimonios, logos de aliados, fechas o precios. Lo que falte se marca `TODO:` y se lista en el tablero. Excepción aprobada para la demo: los datos operativos de `docs/datos-demo.md`, siempre marcados `DEMO:`.
 - Copiar textos, fotos, ilustraciones o código de Grain & Grains, de Awwwards o de cualquier sitio. Se toman ideas, no material.
 - Bloquear el scroll, poner popups al entrar o una intro que se repita en cada página.

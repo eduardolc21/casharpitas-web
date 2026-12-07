@@ -25,3 +25,4 @@
 | 2026-12-06 | Imágenes de producto = bolsas del catálogo PDF (extraídas con transparencia) y mockups IA; el mockup "Hefesto" no se usa | Eduardo · A0 |
 | 2026-12-06 | Dueño de `src/lib/` y `src/assets/`: A5 (frontend). `src/content.config.ts` (esquemas): A5 lo mantiene, A1 decide los campos | A0 |
 | 2026-12-06 | Infraestructura de A5 fusionada en main sin A6 (QA aún no activo en fase 1); revisión y build hechos por A0 | A0 |
+| 2026-12-06 | La vista previa es una demo: los datos operativos que faltan se simulan según `docs/datos-demo.md`, marcados DEMO. No se simulan testimonios, aliados, premios, cifras de impacto ni datos personales | Eduardo (simular) · A0 (límites) |
