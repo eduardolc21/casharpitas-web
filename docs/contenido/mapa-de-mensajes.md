@@ -3,6 +3,9 @@
 > A1 (Estratega de contenido), 2026-12-06. Para A2 (Arquitecto UX): una ficha por público y lo que cada puerta debe decir.
 > Fuente principal: `Casharpitas , poco floro, mas acción, mas café. (1).pdf` (PDF de marca, abreviado **[PDF]**). También: catálogo Perro Bravo **[CAT]**, web actual casharpitas.com **[WEB]**, `docs/inventario-activos.md` y `docs/brief.md`.
 > Regla: las pruebas son solo hechos dichos por el cliente. Las cifras van tal cual, sin "+" ni redondeos. Lo que falta está marcado `TODO:`.
+> **Actualizado** con las respuestas de Eduardo (main `7dd359f`): contactos para todo el sitio, las dos listas de cursos, Robusta, Mieles Negras = Pache (Honey).
+
+**Contacto único del sitio** (Escuela, Laboratorio, Café, Contacto e inscripciones): WhatsApp **986 429 960** · correo **infoperrobravo@gmail.com** · Instagram **@perrobravofarm**. Dirección: *Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba* — `TODO: confirmar` (el mapa muestra Moyobamba sin prometer la ubicación exacta).
 
 ---
 
@@ -53,14 +56,14 @@
 > EN: *Get certified in coffee, right here in San Martín.*
 
 **3 pruebas**
-1. Somos instructores autorizados por la SCA (Specialty Coffee Association). [PDF] — `TODO:` confirmar qué cursos exactos dictan (ver objeción 4).
+1. Somos instructores autorizados por la SCA (Specialty Coffee Association). [PDF]
 2. Organizamos las primeras certificaciones oficiales SCA en Moyobamba; antes nadie en la zona había accedido a ellas. [PDF, logro 6]
 3. Formamos 8 jóvenes en catación y barismo que hoy trabajan en empresas del sector café. [PDF, logro 2]
 
 Pruebas de reserva: un alumno quedó 3.er lugar en un concurso regional de catadores [PDF, logro 9]; nuestra CEO, Leslie Guerra, ganó un torneo macrorregional de filtrados en Cajamarca [PDF, logro 10]; organizamos el primer concurso de catadores de San Martín [PDF, logro 5].
 
 **CTA**
-- Principal: **Inscríbete por WhatsApp** (mensaje prellenado por curso). `TODO:` número de WhatsApp de la escuela.
+- Principal: **Inscríbete por WhatsApp** al 986 429 960 (mensaje prellenado por curso).
 - Secundario: **Pide información** (formulario).
 - Precio y fechas: **Consultar** (decisión de Eduardo).
 
@@ -68,12 +71,29 @@ Pruebas de reserva: un alumno quedó 3.er lugar en un concurso regional de catad
 
 | Objeción | Respuesta |
 |---|---|
-| "¿El certificado es oficial?" | Somos instructores autorizados por la SCA y organizamos las primeras certificaciones oficiales SCA en Moyobamba. `TODO:` confirmar quién emite el certificado de cada curso. |
-| "No tengo experiencia." | `TODO:` confirmar si hay curso de entrada (el PDF menciona *Introduction to Coffee*). Si se confirma: "Hay un curso para empezar desde cero." |
+| "¿El certificado es oficial?" | Somos instructores autorizados por la SCA y organizamos las primeras certificaciones oficiales SCA en Moyobamba. Los cursos SCA los certifica la SCA. Q Grader es un programa del CQI. |
+| "No tengo experiencia." | Empieza por *Introduction to Coffee* o por el nivel Foundation de cualquier curso SCA. |
 | "¿Cuánto cuesta y cuándo empieza?" | Precio y fechas: consultar. Escríbenos por WhatsApp y te respondemos con la próxima fecha. |
-| "¿Qué cursos dan?" | `TODO:` **la lista no coincide**: el brief y la web actual dicen Barista Skills, Coffee Cupping, Roasting, Green Coffee, Brewing; el PDF dice Q Grader, Sensory Professional, CVA for Cuppers, Introduction to Coffee. Eduardo decide la lista final. Q Grader es programa de CQI: no publicar "SCA Q Grader". |
+| "¿Qué cursos dan?" | Ver la lista de abajo. Q Grader es programa de CQI: no publicar "SCA Q Grader". |
 | "¿Sirve para conseguir trabajo?" | 8 jóvenes que formamos ya trabajan en empresas del sector café. |
 | "¿Es solo teoría?" | Aprendes en la barra, en la mesa de cata y en la finca. [PDF: "capacitación práctica en campo"] |
+
+**Oferta de cursos (confirmada por Eduardo, 6 dic)** — precio y fechas: Consultar.
+
+| Curso | Entidad | Niveles | Duración | Modalidad |
+|---|---|---|---|---|
+| Barista Skills | SCA | Foundation · Intermediate · Professional | 3 días | Presencial |
+| Coffee Cupping | SCA | Foundation · Intermediate · Professional | 2–3 días | Presencial |
+| Roasting | SCA | Foundation · Intermediate | 3 días | Presencial |
+| Green Coffee | SCA | Foundation · Intermediate | 3 días | Presencial |
+| Brewing | SCA | Foundation · Intermediate | 2 días | Presencial |
+| Cursos personalizados | — | Según necesidad | Variable | Presencial |
+| Q Grader | CQI (el PDF dice SCA; `TODO:` confirmar) | — | `TODO` | `TODO` |
+| Sensory Professional | SCA [PDF] | — | `TODO` | `TODO` |
+| CVA for Cuppers | SCA [PDF] | — | `TODO` | `TODO` |
+| Introduction to Coffee | SCA | — | `TODO` | `TODO` |
+
+Niveles y duraciones de los 5 SCA: maqueta del cliente y web actual. Entidad de los 4 programas: el PDF los lista como dictados por instructores autorizados SCA.
 
 ---
 
@@ -96,14 +116,14 @@ Pruebas de reserva: un alumno quedó 3.er lugar en un concurso regional de catad
 > EN: *Five editions. One origin: San Martín.*
 
 **3 pruebas**
-1. Cinco ediciones con su variedad y sus notas en la etiqueta: Old Times (Caturra y Timor), Floral (Geisha), Funky (Marshell), Mieles Negras, Robusta. [CAT]
+1. Cinco ediciones con su variedad y sus notas en la etiqueta: Old Times (Caturra y Timor), Floral (Geisha), Funky (Marshell), Mieles Negras (Pache, Honey), Robusta. [CAT]
 2. Lo respalda un equipo certificado en cata y tueste: Q Grader, Roasting Professional y Brewing Intermediate. [PDF] — `TODO:` confirmar quién tuesta Perro Bravo (la etiqueta dice "Envasado por Línea Verde Remasa S.A.C.").
 3. Envíos a todo el Perú, pedidos directos. [CAT]
 
 Prueba de reserva: "Muchas personas creen, por el nombre, que promovemos café de baja calidad. Cuando prueban nuestro café, la percepción cambia." [PDF]
 
 **CTA**
-- Por edición: **Pedir por WhatsApp** (mensaje prellenado con edición y precio). WhatsApp de Perro Bravo: 986 429 960 [CAT] (aprobado solo para Café).
+- Por edición: **Pedir por WhatsApp** (mensaje prellenado con edición y precio). WhatsApp 986 429 960.
 - Secundario: **Ver las 5 ediciones** / Instagram @perrobravofarm.
 
 **Objeciones y respuestas**
@@ -117,7 +137,7 @@ Prueba de reserva: "Muchas personas creen, por el nombre, que promovemos café d
 | "¿Qué tiene que ver Perro Bravo con Casharpitas?" | Perro Bravo es la marca de café de Casharpitas. [brief] |
 | "¿'Casharpitas' no es café malo?" | Es el nombre del café de descarte, y lo usamos a propósito: ningún café merece llamarse malo. Pruébalo. |
 
-Datos de producto pendientes: `TODO:` ¿Robusta o Hefesto?; variedad de Mieles Negras (Pache · Castillo Tambo, proceso Honey); fotos reales de las bolsas.
+Datos de producto (confirmados por Eduardo): la 5.ª edición es **Robusta** (no Hefesto); Mieles Negras es variedad **Pache**, proceso **Honey**. Las imágenes de bolsa son mockups IA, aprobados para la vista previa.
 
 ---
 
@@ -167,7 +187,7 @@ Resultado [WEB]: *Menos pérdidas. Más criterio. Más valor.*
 
 **CTA**
 - Principal: **Hablemos de tu lote** (formulario B2B: organización, tipo, servicio de interés, volumen aproximado, mensaje).
-- Secundario: **Escríbenos por WhatsApp**. `TODO:` número para B2B.
+- Secundario: **Escríbenos por WhatsApp** al 986 429 960, o a infoperrobravo@gmail.com.
 - Para tostadores/importadores: **Visita San Martín** (el PDF pide que los compradores conozcan las fincas). `TODO:` confirmar si ofrecen visitas de compradores.
 
 **Objeciones y respuestas**
@@ -200,24 +220,24 @@ Resultado [WEB]: *Menos pérdidas. Más criterio. Más valor.*
 | Bajada "Hijos de productores formados con estándares internacionales…" | Cifras 500+, 25+, 200+ Websites, 5+, 88+, 100% (sin fuente) |
 | 6 pilares (Calidad en taza, Formación que aterriza, Procesamiento preciso, Trazabilidad útil, Relevo con orgullo, Más valor al mercado) | Frase "The journey of a thousand miles…" |
 | 6 servicios y método en 4 pasos | Fotos de stock e imágenes IA |
-| "Menos pérdidas. Más criterio. Más valor." | Duraciones de cursos (3 días, 2–3 días…): `TODO:` confirmar |
+| "Menos pérdidas. Más criterio. Más valor." | |
 | Cita de Nosotros: "No medimos el éxito en quintales, sino en el porcentaje de jóvenes que eligen quedarse en la finca porque ahora es rentable." | |
 
 ## 6. Datos nuevos encontrados (para el Líder)
 
-- **Dirección** en la web actual: *Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba, San Martín, Perú.* `TODO:` Eduardo confirma que sigue vigente (resolvería el mapa de Contacto).
+- **Dirección** en la web actual: *Prol. Manuel del Águila S/N, Barrio Calvario, Moyobamba, San Martín, Perú.* Se usa marcada `TODO: confirmar` (Eduardo no la conoce).
 - **Apellido de Keys:** la web actual dice *"Keys Valdez, Catador / Gerente Comercial"*. `TODO:` confirmar (el PDF solo dice "Keys").
 - En la web actual, el menú "Contáctanos" apunta a `/contacto/` (`/contactanos/` da 404). A tener en cuenta para redirecciones al migrar a Hostinger.
 
 ## 7. TODO de este documento (resumen)
 
-1. Lista final de cursos, nivel, duración y modalidad (brief/web vs PDF).
-2. Quién emite cada certificado (SCA/CQI) y si hay curso de entrada.
-3. WhatsApp, correo y redes de la escuela y del laboratorio (hoy solo hay los de Perro Bravo).
+1. Duración y modalidad de Q Grader, Sensory Professional, CVA for Cuppers e Introduction to Coffee.
+2. Entidad de Q Grader en la web (el PDF dice SCA; en realidad es CQI).
+3. ~~Contactos~~ → resuelto: 986 429 960 · infoperrobravo@gmail.com · @perrobravofarm para todo el sitio.
 4. Envíos de café: costo, tiempo, molienda, fecha de tueste.
 5. B2B: tarifas, qué es gratuito, alcance geográfico, protocolo de muestras, venta por volumen, visitas de compradores, capacitación a cafeterías.
 6. Permiso para nombrar a CAPISAM.
 7. Tuteo o "usted" en B2B.
-8. Dirección y apellido de Keys (sección 6).
-9. Robusta o Hefesto; variedad de Mieles Negras.
+8. Dirección (confirmar) y apellido de Keys (sección 6).
+9. ~~Robusta o Hefesto; Mieles Negras~~ → resuelto: Robusta; Pache, Honey.
 10. Quién tuesta Perro Bravo y relación con Línea Verde Remasa S.A.C.

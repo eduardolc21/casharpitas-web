@@ -7,7 +7,7 @@
 ## Criterios
 - Cada página tiene **una palabra clave principal** (va en `title`, H1 y URL) y 3–6 secundarias (H2, texto, alt).
 - Apostamos por **long tail local** (Moyobamba, San Martín): poca competencia y la intención más clara. Los términos amplios ("curso de barista") los dominan Lima y las escuelas grandes.
-- Los nombres de cursos dependen del `TODO:` de la lista final. Ninguna keyword de curso se usa hasta que esté confirmada.
+- Lista de cursos confirmada por Eduardo (6 dic): 5 SCA + personalizados + 4 programas del PDF.
 - Nada de keywords que prometan lo que no hay ("tienda online", "comprar café en línea con tarjeta": eso llega en la etapa 2).
 
 ---
@@ -42,7 +42,21 @@
 ### Ficha por curso — `/es/escuela/<curso>/`
 Patrón: **"curso [nombre oficial] [ciudad]"** + "certificación [entidad]".
 Ejemplos (si el curso se confirma): `curso SCA Barista Skills Moyobamba`, `curso Coffee Cupping SCA Perú`, `curso Q Grader Perú` (ojo: CQI, no SCA), `curso Sensory Professional Perú`.
-`TODO:` armar la tabla cuando Eduardo confirme la lista de cursos.
+
+| Curso | Palabra clave principal ES | EN |
+|---|---|---|
+| Barista Skills | curso SCA Barista Skills Perú | SCA Barista Skills course Peru |
+| Coffee Cupping | curso de catación SCA Moyobamba | SCA coffee cupping course Peru |
+| Roasting | curso de tostado de café SCA Perú | SCA coffee roasting course Peru |
+| Green Coffee | curso de café verde SCA Perú | SCA green coffee course Peru |
+| Brewing | curso de métodos de filtrado SCA Perú | SCA brewing course Peru |
+| Personalizados | capacitación en café para empresas San Martín | custom coffee training Peru |
+| Q Grader | curso Q Grader Perú | Q Grader course Peru |
+| Sensory Professional | curso Sensory Professional Perú | Sensory Professional course Peru |
+| CVA for Cuppers | curso CVA catadores Perú | CVA for Cuppers course Peru |
+| Introduction to Coffee | curso introducción al café SCA | Introduction to Coffee SCA Peru |
+
+Todas con volumen estimado Bajo o Muy bajo, salvo "curso Q Grader Perú" (Medio, est.).
 
 ## Laboratorio — `/es/laboratorio/` · `/en/lab/`
 
@@ -80,8 +94,8 @@ Patrón: **"café [edición] Perro Bravo"** + variedad + origen. Ejemplos:
 - Floral → `café Geisha San Martín`
 - Funky → `café Marshell` (variedad poco buscada; vale como diferenciador)
 - Old Times → `café Caturra San Martín`
-- Mieles Negras → `café honey Perú` (`TODO:` proceso y variedad)
-- Robusta → `café robusta Perú` (`TODO:` Robusta o Hefesto)
+- Mieles Negras → `café honey Perú`, `café Pache`
+- Robusta → `café robusta Perú`
 
 ## Nosotros — `/es/nosotros/` · `/en/about/`
 
@@ -100,7 +114,7 @@ Patrón: **"café [edición] Perro Bravo"** + variedad + origen. Ejemplos:
 | ES | escuela de café Moyobamba dirección | secundaria | L |
 | EN | Casharpitas contact | principal | N |
 
-La palabra clave local se trabaja sobre todo con el **perfil de Google Business** y los datos NAP (nombre, dirección, teléfono) iguales en todo el sitio. `TODO:` dirección y teléfono confirmados.
+La palabra clave local se trabaja sobre todo con el **perfil de Google Business** y los datos NAP (nombre, dirección, teléfono) iguales en todo el sitio. Teléfono/WhatsApp: 986 429 960. `TODO:` confirmar dirección (Prol. Manuel del Águila S/N, Barrio Calvario).
 
 ---
 
