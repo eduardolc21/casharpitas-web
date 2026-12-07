@@ -1,0 +1,192 @@
+---
+/**
+ * ParallaxDepth — profundidad suave en fotos de finca y catación (Nosotros y Laboratorio). A4.
+ *
+ * Combina desplazamiento parallax contenido con el scroll (`trackScroll`) y una inclinación
+ * 3D sutil con el puntero solo en escritorio con ratón fino (`!isCoarse()`).
+ *
+ * Props
+ *   img            ImageMetadata         Imagen optimizada importada en Astro
+ *   alt            string                Texto alternativo descriptivo
+ *   pie            string                Opcional: pie de foto en tipografía mono debajo
+ *   intensidad     'sutil' | 'media'     Amplitud del desplazamiento parallax (defecto 'sutil')
+ *   inclinacion3d  boolean               Si true, inclinación 3D sutil con el mouse en escritorio (defecto true)
+ *   proporcion     string                Relación de aspecto CSS (defecto '4 / 3')
+ *   aSangre        boolean               Si true, sin border-radius (receta foto a sangre de sistema.md §4)
+ *   prioridad      boolean               Si true, loading="eager" y fetchpriority="high" (para hero)
+ *   class          string                Clases extra opcionales
+ *
+ * Estados (mejora progresiva)
+ *   - Sin JS o prefers-reduced-motion: foto completamente estática, sin transform ni perspectiva.
+ *   - Móvil / táctil: parallax vertical muy leve sin inclinación 3D; nunca bloquea el scroll.
+ *   - 0 CLS: relación de aspecto reservada y `overflow: hidden`.
+ */
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  img: ImageMetadata;
+  alt: string;
+  pie?: string;
+  intensidad?: 'sutil' | 'media';
+  inclinacion3d?: boolean;
+  proporcion?: string;
+  aSangre?: boolean;
+  prioridad?: boolean;
+  class?: string;
+}
+
+const {
+  img,
+  alt,
+  pie,
+  intensidad = 'sutil',
+  inclinacion3d = true,
+  proporcion = '4 / 3',
+  aSangre = false,
+  prioridad = false,
+  class: className,
+} = Astro.props;
+
+const rangoPx = intensidad === 'media' ? 28 : 16;
+---
+
+<figure
+  class:list={['pd', { 'pd--sangre': aSangre }, className]}
+  data-pd
+  data-pd-rango={rangoPx}
+  data-pd-3d={inclinacion3d ? '1' : '0'}
+  style={`--pd-ratio:${proporcion}`}
+>
+  <div class="pd__marco">
+    <img
+      class="pd__img"
+      src={img.src}
+      width={img.width}
+      height={img.height}
+      alt={alt}
+      loading={prioridad ? 'eager' : 'lazy'}
+      fetchpriority={prioridad ? 'high' : undefined}
+      decoding="async"
+    />
+  </div>
+  {pie && <figcaption class="pd__pie">{pie}</figcaption>}
+</figure>
+
+<style>
+  .pd {
+    margin: 0;
+    position: relative;
+    perspective: 1000px;
+  }
+  .pd__marco {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: var(--pd-ratio, 4 / 3);
+    border-radius: var(--radio-lg, 20px);
+    background: var(--paleta-crema-2, #EFE3D3);
+    box-shadow: var(--sombra-md, 0 20px 40px -24px rgb(43 31 23 / 0.35));
+    transform: rotateX(var(--pd-rx, 0deg)) rotateY(var(--pd-ry, 0deg));
+    transition: transform var(--duracion-media, 350ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1));
+    will-change: transform;
+  }
+  .pd--sangre .pd__marco {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .pd__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: translate3d(0, var(--pd-y, 0px), 0) scale(var(--pd-s, 1));
+    will-change: transform;
+  }
+  .pd__pie {
+    margin-top: var(--espacio-2xs, 0.5rem);
+    font-family: var(--familia-mono, monospace);
+    font-size: var(--texto-mono, 0.75rem);
+    font-stretch: var(--ancho-mono, 87.5%);
+    letter-spacing: var(--tracking-mono, 0.04em);
+    line-height: var(--interlinea-mono, 1.5);
+    text-transform: uppercase;
+    color: var(--paleta-cafe-2, #5C4A3A);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pd__marco,
+    .pd__img {
+      transform: none !important;
+      transition: none !important;
+      will-change: auto;
+    }
+  }
+</style>
+
+<script>
+  import { trackScroll, passProgress, reducedMotion, onReducedMotionChange, isCoarse } from './lib/motion';
+
+  function init(root: HTMLElement) {
+    const marco = root.querySelector<HTMLElement>('.pd__marco')!;
+    const rangoBase = Number(root.dataset.pdRango ?? '16');
+    const permite3d = root.dataset.pd3d === '1';
+    let stopScroll: (() => void) | null = null;
+    let onMove: ((e: PointerEvent) => void) | null = null;
+    let onLeave: (() => void) | null = null;
+
+    function limpiar() {
+      stopScroll?.();
+      stopScroll = null;
+      if (onMove) marco.removeEventListener('pointermove', onMove);
+      if (onLeave) marco.removeEventListener('pointerleave', onLeave);
+      onMove = null;
+      onLeave = null;
+      root.style.removeProperty('--pd-y');
+      root.style.removeProperty('--pd-s');
+      root.style.removeProperty('--pd-rx');
+      root.style.removeProperty('--pd-ry');
+    }
+
+    function montar() {
+      limpiar();
+      if (reducedMotion()) return;
+      const coarse = isCoarse();
+      const rango = coarse ? Math.round(rangoBase * 0.5) : rangoBase;
+      // Escala mínima para que el borde de la imagen nunca se despegue del marco
+      const escala = 1 + (rango * 2.2) / Math.max(240, marco.offsetHeight || 400);
+      root.style.setProperty('--pd-s', escala.toFixed(3));
+
+      let ultimo = NaN;
+      stopScroll = trackScroll(root, (rect, vh) => {
+        const p = passProgress(rect, vh, 1, 0);
+        const y = Math.round(((p - 0.5) * 2 * rango) * 10) / 10;
+        if (y !== ultimo) {
+          ultimo = y;
+          root.style.setProperty('--pd-y', `${y}px`);
+        }
+      });
+
+      if (permite3d && !coarse) {
+        onMove = (e: PointerEvent) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = marco.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          const nx = (e.clientX - r.left) / r.width - 0.5;
+          const ny = (e.clientY - r.top) / r.height - 0.5;
+          root.style.setProperty('--pd-rx', `${(-ny * 5).toFixed(2)}deg`);
+          root.style.setProperty('--pd-ry', `${(nx * 5).toFixed(2)}deg`);
+        };
+        onLeave = () => {
+          root.style.setProperty('--pd-rx', '0deg');
+          root.style.setProperty('--pd-ry', '0deg');
+        };
+        marco.addEventListener('pointermove', onMove);
+        marco.addEventListener('pointerleave', onLeave);
+      }
+    }
+
+    onReducedMotionChange(montar);
+    montar();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-pd]').forEach(init);
+</script>

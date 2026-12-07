@@ -1,0 +1,69 @@
+---
+import LabLayout from './_LabLayout.astro';
+import ParallaxDepth from '../../components/motion/ParallaxDepth.astro';
+import fincaEquipo from '../../components/motion/img/finca-equipo.webp';
+import labCata from '../../components/motion/img/lab-cata.webp';
+---
+<LabLayout
+  title="Parallax depth"
+  intro="Nosotros y Laboratorio: profundidad suave en fotos de finca y catación con desplazamiento parallax e inclinación 3D sutil en escritorio."
+>
+  <div slot="notas" class="lab-notas">
+    <p class="mono">Cómo probar</p>
+    <ul>
+      <li>Haz scroll para ver el desplazamiento suave de las fotos dentro de su marco (0 CLS, sin bloquear scroll).</li>
+      <li>En escritorio, mueve el cursor sobre la primera foto para ver la inclinación 3D sutil (≤ 2.5°).</li>
+      <li>En móvil (táctil): la inclinación 3D se apaga y el parallax se reduce a la mitad.</li>
+      <li>Reduced-motion o sin JS: fotos completamente estáticas sin transform.</li>
+    </ul>
+  </div>
+
+  <div class="lab-relleno"><p class="mono">↓ scroll</p></div>
+
+  <section class="lab-wrap lab-seccion pd-grid">
+    <div>
+      <p class="mono" style="margin:0 0 var(--espacio-2xs)">Nosotros · intensidad="media" + inclinacion3d</p>
+      <ParallaxDepth
+        img={fincaEquipo}
+        alt="Equipo de Casharpitas en una finca cafetalera de San Martín"
+        pie="Finca cafetalera · San Martín, Perú"
+        intensidad="media"
+        inclinacion3d={true}
+      />
+    </div>
+    <div>
+      <p class="mono" style="margin:0 0 var(--espacio-2xs)">Laboratorio · intensidad="sutil" · solo scroll</p>
+      <ParallaxDepth
+        img={labCata}
+        alt="Sesión de catación en la sala de laboratorio en Moyobamba"
+        pie="Mesa de cata · Moyobamba"
+        intensidad="sutil"
+        inclinacion3d={false}
+      />
+    </div>
+  </section>
+
+  <section class="lab-seccion">
+    <div class="lab-wrap">
+      <p class="mono" style="margin:0 0 var(--espacio-2xs)">Foto a sangre (receta sistema.md §4)</p>
+    </div>
+    <ParallaxDepth
+      img={fincaEquipo}
+      alt="Cafetal en las montañas de San Martín"
+      proporcion="21 / 9"
+      intensidad="sutil"
+      inclinacion3d={false}
+      aSangre={true}
+    />
+  </section>
+
+  <div class="lab-relleno"><p class="mono">fin</p></div>
+</LabLayout>
+
+<style>
+  .pd-grid {
+    display: grid;
+    gap: var(--espacio-lg);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  }
+</style>

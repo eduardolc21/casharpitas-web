@@ -1,0 +1,87 @@
+---
+/**
+ * LightSweep — microinteracción de brillo diagonal que cruza una etiqueta o tarjeta
+ * al pasar el mouse o enfocar (p. ej. etiquetas Perro Bravo). A4.
+ *
+ * Props
+ *   as          'div' | 'span' | 'figure'  Elemento contenedor (defecto 'div')
+ *   intensidad  'sutil' | 'media'          Opacidad del haz de luz (defecto 'sutil')
+ *   alEntrar    boolean                    Si true, hace una pasada única al entrar en pantalla (defecto false)
+ *   class       string                     Clases extra opcionales
+ *
+ * Estados
+ *   - Sin JS: funciona por completo en :hover y :focus-within (CSS puro).
+ *   - prefers-reduced-motion: brillo desactivado por completo.
+ */
+interface Props {
+  as?: 'div' | 'span' | 'figure';
+  intensidad?: 'sutil' | 'media';
+  alEntrar?: boolean;
+  class?: string;
+}
+
+const {
+  as: Tag = 'div',
+  intensidad = 'sutil',
+  alEntrar = false,
+  class: className,
+} = Astro.props;
+---
+
+<Tag
+  class:list={['ls', `ls--${intensidad}`, className]}
+  data-ls={alEntrar ? 'entrar' : undefined}
+>
+  <slot />
+</Tag>
+
+<style>
+  .ls {
+    position: relative;
+    display: inline-block;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .ls--sutil { --ls-alfa: 0.28; }
+  .ls--media { --ls-alfa: 0.45; }
+
+  .ls::after {
+    content: "";
+    position: absolute;
+    inset: -20% -60%;
+    pointer-events: none;
+    z-index: 2;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgb(255 255 255 / var(--ls-alfa, 0.28)) 50%,
+      transparent 62%
+    );
+    transform: translate3d(-110%, 0, 0);
+  }
+
+  .ls:hover::after,
+  .ls:focus-within::after,
+  .ls[data-visible="true"]::after {
+    animation: ls-barrido var(--duracion-lenta, 600ms) var(--curva-salida, cubic-bezier(0.22, 1, 0.36, 1)) 1 both;
+  }
+
+  @keyframes ls-barrido {
+    from { transform: translate3d(-110%, 0, 0); }
+    to   { transform: translate3d(110%, 0, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ls::after { display: none; }
+  }
+</style>
+
+<script>
+  import { observeOnce, reducedMotion } from './lib/motion';
+
+  if (!reducedMotion()) {
+    document.querySelectorAll<HTMLElement>('[data-ls="entrar"]').forEach((el) => {
+      observeOnce(el, () => el.setAttribute('data-visible', 'true'));
+    });
+  }
+</script>
