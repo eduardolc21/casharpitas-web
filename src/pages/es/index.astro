@@ -1,12 +1,26 @@
 ---
+import { getCollection } from 'astro:content';
+import HomePage from '../../components/ui/HomePage.astro';
+import { getDict } from '../../i18n';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import EnConstruccion from '../../components/ui/EnConstruccion.astro';
+import { sectionAlternates } from '../../lib/url';
+
+const [page] = await getCollection('paginas', ({ data }) => data.lang === 'es' && data.key === 'inicio');
+const title = page?.data.title ?? 'Casharpitas · Escuela y laboratorio de café de San Martín';
+const description =
+  page?.data.description ??
+  'Escuela y laboratorio de café en Moyobamba, San Martín: cursos SCA y CQI, catación y análisis de lotes, y el café Perro Bravo.';
+const t = getDict('es').ui;
 ---
 
 <BaseLayout
   lang="es"
-  title="Casharpitas"
-  description="Casharpitas, escuela y laboratorio de café de San Martín (Moyobamba, Perú). Sitio en construcción."
+  title={title}
+  description={description}
+  alternates={sectionAlternates('inicio')}
+  activeSection="inicio"
+  headerWhatsappMessage={t.whatsapp.general}
+  transparentHero={true}
 >
-  <EnConstruccion lang="es" />
+  <HomePage lang="es" />
 </BaseLayout>
